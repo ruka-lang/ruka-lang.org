@@ -11,6 +11,7 @@ import type { TokenClass } from "./themes";
 
 const KEYWORDS = new Set([
 	"and",
+	"as",
 	"break",
 	"catch",
 	"const",
@@ -42,7 +43,7 @@ const KEYWORDS = new Set([
 ]);
 
 // Word keywords that read as operators rather than statement keywords.
-const WORD_OPERATORS = new Set(["and", "or", "not", "in"]);
+const WORD_OPERATORS = new Set(["and", "as", "or", "not", "in"]);
 
 // Longest operators first so `..=` wins over `..` and `=>` over `=`.
 const OPERATORS = [

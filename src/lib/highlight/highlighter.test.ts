@@ -93,6 +93,12 @@ describe("numbers", () => {
 	});
 });
 
+describe("patterns", () => {
+	it("highlights as like the other word operators", () => {
+		expect(spans(highlight("x as px"))).toEqual([["op", "as"]]);
+	});
+});
+
 describe("builtins and literals", () => {
 	it("highlights @builtin names", () => {
 		expect(spans(highlight("@import"))).toEqual([["lbl", "@import"]]);
