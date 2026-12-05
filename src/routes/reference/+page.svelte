@@ -333,6 +333,10 @@
 					"title": "Inferred compile-time arguments"
 				},
 				{
+					"id": "record-literals-in-generic-arguments",
+					"title": "Record literals in generic arguments"
+				},
+				{
 					"id": "lazy-analysis",
 					"title": "Lazy analysis"
 				}
@@ -584,7 +588,10 @@ let r: range(int) = 1..=5`} />
     .{key = "ana", value = 31}
     .{key = "bo", value = 27}
 })
-let ana: ?int = ages["ana"]`} />
+let ana: ?int = ages["ana"]
+
+let scores = std.map(string, int).from(.{dave = 35, george = 27})`} />
+<p>The record form works because <code>from</code> takes its argument's type as an inferred <code>const</code> parameter (see <a href="#record-literals-in-generic-arguments">Record literals in generic arguments</a>).</p>
 </section>
 <section id="memory-model">
 <h2 id="memory-model">Memory model</h2>
@@ -873,7 +880,7 @@ let cleanup = move () => file.close()`} />
 }`} />
 <p><code>record &#123;&#125;</code> with no fields is an error; files are Ruka's namespaces, and <code>void</code> is the empty type.</p>
 <h3 id="building-records">Building records</h3>
-<p>A record literal names its fields in any order. With a type prefix it is <code>config.&#123;…&#125;</code>; without one, its type comes from the result location. Fields with defaults may be omitted.</p>
+<p>A record literal names its fields in any order. With a type prefix it is <code>config.&#123;…&#125;</code>; without one, its type comes from the result location, or from its own fields when it is passed to an inferred type parameter (see <a href="#record-literals-in-generic-arguments">Record literals in generic arguments</a>). Fields with defaults may be omitted.</p>
 <CodeBlock code={`let c = config.{title = "app"}
 let p: point = .{y = 2.0, x = 1.0}`} />
 <p>Shorthand <code>.&#123;x, y&#125;</code> uses local variables whose names match the fields, and may be mixed with <code>name = value</code>:</p>
@@ -1064,6 +1071,25 @@ const empty = (const t: type): [..]t => .{}
 max(4, 9)                 // t = int
 max(f64, 4, 9)            // t = f64
 let xs: [..]i32 = empty() // t = i32`} />
+<h3 id="record-literals-in-generic-arguments">Record literals in generic arguments</h3>
+<p>A record literal normally takes its type from the result location. When the result location is a type that a <code>const</code> parameter is still inferring, there is no type to take, so the literal gets an inline record type built from its own fields: <code>.&#123;dave = 35, george = 27&#125;</code> becomes <code>record &#123; dave: int, george: int &#125;</code>. Only the type is fixed at compile time; the field values may be runtime values.</p>
+<p>This is how a function accepts records of any shape. It inspects the inferred type with <code>@type_info</code> and reads the fields with <code>@field</code>, and anything it cannot handle is a compile error:</p>
+<CodeBlock code={`const from (map) = (const t: type, values: t): map {
+    var result = map.empty()
+
+    const if record_info(info) = @type_info(t) {
+        const for field in info.fields {
+            result.set(field.name, @field(values, field.name))
+        }
+    } else {
+        @error("map.from expects a record, got {t}")
+    }
+
+    result
+}
+
+let scores = std.map(string, int).from(.{dave = 35, george = 27})   // t inferred`} />
+<p>Everywhere else a record literal with no result location is an error: <code>let p = .&#123;x = 1&#125;</code> asks for an annotation or a type prefix.</p>
 <h3 id="lazy-analysis">Lazy analysis</h3>
 <p>Only declarations reachable from <code>main</code>, tests, or a package's public API are fully analysed. Unreferenced declarations are parsed and produce an "unused" warning.</p>
 </section>
