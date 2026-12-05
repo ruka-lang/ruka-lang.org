@@ -9,7 +9,9 @@
 
 	const links: NavLink[] = [
 		{ href: "/reference", label: "Reference" },
-		{ href: "/grammar", label: "Grammar" }
+		{ href: "/grammar", label: "Grammar" },
+		{ href: "/bloom", label: "Bloom" },
+		{ href: "/root", label: "Root" }
 	];
 
 	function isActive(href: string): boolean {

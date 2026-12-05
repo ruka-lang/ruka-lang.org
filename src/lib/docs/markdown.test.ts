@@ -79,6 +79,16 @@ describe("convertMarkdown", () => {
 		);
 	});
 
+	it("maps the extension pages and their anchors to routes", () => {
+		const page = convertMarkdown(
+			"# T\n\nSee [Bloom](./web.md), [Root](./hdl.md), and [tasks](./reference.md#asynchronous-code)."
+		);
+
+		expect(page.body).toContain(
+			'See <a href="/bloom">Bloom</a>, <a href="/root">Root</a>, and <a href="/reference#asynchronous-code">tasks</a>.'
+		);
+	});
+
 	it("does not treat operators inside inline code as emphasis", () => {
 		const page = convertMarkdown("# T\n\nUse `a * b` and `**`.");
 

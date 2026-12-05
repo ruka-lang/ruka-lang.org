@@ -325,6 +325,24 @@
 			]
 		},
 		{
+			"id": "asynchronous-code",
+			"title": "Asynchronous code",
+			"children": [
+				{
+					"id": "concurrency",
+					"title": "Concurrency"
+				},
+				{
+					"id": "lifetime-and-cancellation",
+					"title": "Lifetime and cancellation"
+				},
+				{
+					"id": "select",
+					"title": "Select"
+				}
+			]
+		},
+		{
 			"id": "type-inference",
 			"title": "Type inference",
 			"children": [
@@ -395,8 +413,8 @@
 			"title": "Prelude and std"
 		},
 		{
-			"id": "future-extensions",
-			"title": "Future extensions"
+			"id": "extensions",
+			"title": "Extensions"
 		}
 	];
 </script>
@@ -435,7 +453,7 @@ const point = record { x: f64, y: f64 }`} />
 <h2 id="names">Names</h2>
 <p>Names consist of letters, digits, and underscores and cannot start with a digit. Casing carries no meaning. A name beginning with <code>_</code>, or <code>_</code> alone, marks a value as intentionally unused.</p>
 <p>Keywords cannot be used as names:</p>
-<p><code>and</code> <code>as</code> <code>break</code> <code>catch</code> <code>const</code> <code>continue</code> <code>defer</code> <code>else</code> <code>errdefer</code> <code>false</code> <code>for</code> <code>if</code> <code>in</code> <code>interface</code> <code>let</code> <code>local</code> <code>match</code> <code>move</code> <code>not</code> <code>or</code> <code>override</code> <code>private</code> <code>record</code> <code>return</code> <code>self</code> <code>test</code> <code>true</code> <code>var</code> <code>variant</code> <code>while</code></p>
+<p><code>and</code> <code>as</code> <code>async</code> <code>await</code> <code>break</code> <code>catch</code> <code>const</code> <code>continue</code> <code>defer</code> <code>else</code> <code>errdefer</code> <code>false</code> <code>for</code> <code>if</code> <code>in</code> <code>interface</code> <code>let</code> <code>local</code> <code>match</code> <code>move</code> <code>not</code> <code>or</code> <code>override</code> <code>private</code> <code>record</code> <code>return</code> <code>select</code> <code>self</code> <code>test</code> <code>true</code> <code>var</code> <code>variant</code> <code>while</code></p>
 <p>The built-in type names (<code>int</code>, <code>uint</code>, <code>float</code>, <code>i8</code> … <code>i128</code>, <code>u8</code> … <code>u128</code>, any <code>iN</code>/<code>uN</code>, <code>f32</code>, <code>f64</code>, <code>bool</code>, <code>rune</code>, <code>string</code>, <code>void</code>, <code>never</code>, <code>type</code>) and the constructors <code>some</code>, <code>none</code>, <code>ok</code>, and <code>err</code> are also reserved and cannot be redeclared.</p>
 </section>
 <section id="builtins">
@@ -533,10 +551,10 @@ let q = point.{x = 3.0, y = 4.0}          // record, typed by its prefix`} />
 <tr><td>Floats</td><td><code>f32 f64</code>, <code>float</code> (always <code>f64</code>)</td></tr>
 <tr><td>Other primitives</td><td><code>bool</code>, <code>rune</code>, <code>string</code>, <code>void</code>, <code>never</code>, <code>type</code></td></tr>
 <tr><td>Arrays</td><td><code>[..]T</code> (dynamic), <code>[N]T</code> (fixed), <code>[]T</code> (view)</td></tr>
-<tr><td>Prelude generics</td><td><code>?T</code> (option), <code>!T</code> / <code>T!E</code> (result), <code>ref(T)</code>, <code>range(T)</code></td></tr>
+<tr><td>Prelude generics</td><td><code>?T</code> (option), <code>!T</code> / <code>T!E</code> (result), <code>ref(T)</code>, <code>range(T)</code>, <code>task(T)</code></td></tr>
 </tbody>
 </table>
-<p>Integer widths may be any size from 1 bit, such as <code>u3</code> or <code>i17</code>.</p>
+<p>Integer widths may be any size from 1 bit, such as <code>u3</code> or <code>i17</code>. A width computed at compile time is written with the builtins <code>@uint(width)</code> and <code>@int(width)</code>: <code>@uint(8)</code> is <code>u8</code>, and <code>@int(n + 1)</code> is a signed integer one bit wider than <code>n</code>.</p>
 <p>From the developer's point of view every built-in type is an ordinary record or variant with methods defined in the <a href="#prelude-and-std">prelude</a>. Operators, equality, interpolation, iteration, and casts on built-in types go through the same <a href="#interfaces">interfaces</a> as user types.</p>
 <h3 id="numeric-conversions">Numeric conversions</h3>
 <p>Only lossless conversions happen implicitly: to a wider integer of the same signedness, from unsigned to a wider signed integer (<code>u8</code> to <code>i16</code>), to a wider float, and from an integer to a float that represents every value exactly (<code>i16</code> to <code>f32</code>, <code>i32</code> to <code>f64</code>). Every other conversion uses <a href="#casting"><code>@cast</code></a>.</p>
@@ -563,7 +581,11 @@ let grid: [4][4]f32 = ...             // nested fixed arrays`} />
 <p>Views come only from slicing. <code>xs[a..b]</code> produces a <code>[]T</code> sharing the original memory; writes through a <code>var</code> view are visible in the original. Fixed and dynamic arrays convert to a view automatically when passed, so functions that only read or write elements take <code>[]T</code>:</p>
 <CodeBlock code={`const sum = (values: []int): int {
     var total = 0
-    for v in values => total = total + v
+
+    for (v in values) {
+        total = total + v
+    }
+
     total
 }
 
@@ -580,7 +602,7 @@ let missing: ?int = none
 const parse = (text: string): int!string => ...`} />
 <h3 id="ranges">Ranges</h3>
 <p><code>a..b</code> is half-open and <code>a..=b</code> is inclusive. Ranges are values of type <code>range(T)</code> and are iterable. Either end may be omitted in patterns and slices (<code>..5</code>, <code>3..</code>).</p>
-<CodeBlock code={`for i in 0..10 => println("{i}")
+<CodeBlock code={`for (i in 0..10) println("{i}")
 let r: range(int) = 1..=5`} />
 <h3 id="maps-and-sets">Maps and sets</h3>
 <p>Maps and sets are standard library types, <code>std.map(K, V)</code> and <code>std.set(T)</code>, not built-in syntax. A map can be built from an array of key/value records, or from a record whose field names are the (string) keys. <code>m[k]</code> returns <code>?V</code>. Iteration order is unspecified.</p>
@@ -613,7 +635,9 @@ var ys = xs         // error: use xs.clone()
 var zs = xs.clone() // fine`} />
 <h3 id="var-parameters"><code>var</code> parameters</h3>
 <p>A plain parameter is read-only. A <code>var</code> parameter is <em>in-out</em>: it refers to the caller's variable, so changes are visible to the caller. The argument must itself be mutable and is marked <code>var</code> at the call site. A method with a <code>var self</code> receiver is called without a marker.</p>
-<CodeBlock code={`const bump = (var p: point) => p.x = p.x + 1
+<CodeBlock code={`const bump = (var p: point) {
+    p.x = p.x + 1
+}
 
 var q = point.{x = 0.0, y = 0.0}
 bump(var q)                       // q.x is now 1.0`} />
@@ -668,8 +692,8 @@ consume(move data)`} />
 <tr><td>11</td><td><code>+</code> <code>-</code> <code>+%</code> <code>-%</code></td><td>left</td></tr>
 <tr><td>12</td><td><code>*</code> <code>/</code> <code>%</code> <code>*%</code></td><td>left</td></tr>
 <tr><td>13</td><td><code>**</code></td><td>right</td></tr>
-<tr><td>14</td><td><code>not</code> <code>-</code> (prefix)</td><td>prefix</td></tr>
-<tr><td>15</td><td>call <code>f(x)</code>, field <code>x.f</code>, index <code>x[i]</code>, typed literal <code>T.&#123;…&#125;</code>, <code>?</code>, <code>!</code></td><td>postfix</td></tr>
+<tr><td>14</td><td><code>not</code> <code>-</code> <code>async</code> (prefix)</td><td>prefix</td></tr>
+<tr><td>15</td><td>call <code>f(x)</code>, field <code>x.f</code>, index <code>x[i]</code>, typed literal <code>T.&#123;…&#125;</code>, <code>.await</code>, <code>?</code>, <code>!</code></td><td>postfix</td></tr>
 </tbody>
 </table>
 <ul>
@@ -696,53 +720,70 @@ consume(move data)`} />
 </section>
 <section id="blocks">
 <h2 id="blocks">Blocks</h2>
-<p><code>=&gt; expr</code> is a single-expression body; it may also hold a single statement such as an assignment, in which case its value is <code>void</code>. <code>&#123; … &#125;</code> is a block of statements whose value is its last expression. Both forms follow every construct that takes a body: functions, <code>if</code> and <code>else</code>, <code>while</code>, <code>for</code>, <code>match</code> arms, <code>catch</code>, and trailing functions. A block is itself an expression; a bare <code>&#123; … &#125;</code> inside a function is a scoping block.</p>
+<p><code>&#123; … &#125;</code> is a block of statements whose value is its last expression. A block is itself an expression; a bare <code>&#123; … &#125;</code> inside a function is a scoping block.</p>
+<p>Functions, closures, <code>match</code> and <code>select</code> arms, <code>catch</code>, and trailing functions take either a block or <code>=&gt; expr</code>, a single-expression body. A <code>=&gt;</code> body may also hold a single statement such as an assignment, in which case its value is <code>void</code>. It suits short bodies, such as a function that only returns an expression or a type; anything that does more is clearer as a block.</p>
+<p><code>if</code>, <code>while</code>, and <code>for</code> put their head in parentheses, so their branches need no marker: each branch is a block or a single expression (see <a href="#control-flow">Control flow</a>).</p>
 <CodeBlock code={`const double = (x: int): int => x * 2
 
 const describe = (n: int): string {
-    let kind = if n % 2 == 0 => "even" else => "odd"
+    let kind = if (n % 2 == 0) "even" else "odd"
+
     "{n} is {kind}"
 }`} />
 </section>
 <section id="control-flow">
 <h2 id="control-flow">Control flow</h2>
 <h3 id="if">If</h3>
-<p><code>if</code> is an expression. Each branch body is <code>=&gt; expr</code> or a block, and <code>else if</code> chains. Forms may be mixed per branch.</p>
-<CodeBlock code={`let sign = if n > 0 => 1 else if n < 0 => -1 else => 0
+<p><code>if</code> is an expression. Its condition is in parentheses, and each branch is a block or a single expression; <code>else if</code> chains. Within one chain, either every branch is a block or every branch is a single expression: mixing them is a compile error.</p>
+<CodeBlock code={`let sign = if (n > 0) 1 else if (n < 0) -1 else 0
 
-if ready {
+if (ready) {
     start()
-} else if waiting {
+} else if (waiting) {
     wait()
-} else => stop()`} />
-<p>An <code>if</code> without <code>else</code> has type <code>void</code> and cannot be used as a value.</p>
+} else {
+    stop()
+}`} />
+<p>A single-expression branch extends as far as an expression can, so <code>if (a) b else c + 1</code> is <code>if (a) b else (c + 1)</code>. An <code>if</code> without <code>else</code> has type <code>void</code> and cannot be used as a value.</p>
 <h3 id="while-and-for">While and for</h3>
+<p><code>while</code> takes a condition and <code>for</code> takes a loop header, both in parentheses. Like <code>if</code>, a loop body is a block or a single expression.</p>
 <CodeBlock code={`var i = 0
-while i < 10 {
+while (i < 10) {
     println("{i}")
     i = i + 1
 }
 
-for name in names => println(name)
-for 0..3 => println("tick")       // no pattern: repeat`} />
-<p><code>for</code> iterates anything <a href="#iteration">iterable</a>. The loop pattern is immutable unless written <code>var</code> (<code>for var x in xs</code>).</p>
+for (name in names) {
+    println(name)
+}
+
+for (0..3) println("tick")       // no pattern: repeat`} />
+<p><code>for</code> iterates anything <a href="#iteration">iterable</a>. The loop pattern is immutable unless written <code>var</code> (<code>for (var x in xs)</code>).</p>
 <h3 id="pattern-conditions">Pattern conditions</h3>
 <p><code>if</code>, <code>while</code>, and <code>for</code> accept refutable patterns:</p>
 <ul>
-<li><code>if pattern = expr</code> runs the branch only if the pattern matches, with its names in scope.</li>
-<li><code>while pattern = expr</code> re-evaluates <code>expr</code> each iteration and stops at the first mismatch.</li>
-<li><code>for pattern in iter</code> skips elements that don't match.</li>
+<li><code>if (pattern = expr)</code> runs the branch only if the pattern matches, with its names in scope.</li>
+<li><code>while (pattern = expr)</code> re-evaluates <code>expr</code> each iteration and stops at the first mismatch.</li>
+<li><code>for (pattern in iter)</code> skips elements that don't match.</li>
 </ul>
-<CodeBlock code={`if some(name) = lookup(id) => println("hello, {name}") else => println("unknown")
+<CodeBlock code={`if (some(name) = lookup(id)) {
+    println("hello, {name}")
+} else {
+    println("unknown")
+}
 
-while some(line) = stream.next() => process(line)
+while (some(line) = stream.next()) {
+    process(line)
+}
 
-for ok(row) in rows => handle(row)`} />
+for (ok(row) in rows) {
+    handle(row)
+}`} />
 <h3 id="labels-break-and-continue">Labels, break, and continue</h3>
 <p><code>break</code> and <code>continue</code> apply to the innermost loop, or to a labelled loop. A label is a name and <code>:</code> before the loop. <code>break value</code> makes the loop produce a value: a loop that breaks with a value has type <code>?T</code>, which is <code>some(value)</code> when broken and <code>none</code> when the loop finishes normally. Other loops have type <code>void</code>.</p>
-<CodeBlock code={`let first_negative = outer: for row in grid {
-    for x in row {
-        if x < 0 => break outer x
+<CodeBlock code={`let first_negative = outer: for (row in grid) {
+    for (x in row) {
+        if (x < 0) break outer x
     }
 }                                    // ?int`} />
 <p>If the name after <code>break</code> is an enclosing loop's label, it is the label; otherwise it is the value.</p>
@@ -799,8 +840,8 @@ let .{quot, rem} = divmod(7, 2)`} />
 </section>
 <section id="match">
 <h2 id="match">Match</h2>
-<p><code>match value &#123; … &#125;</code> dispatches on a value. Each arm is a pattern, an optional guard, and a body (<code>=&gt; expr</code> or a block). <code>else</code> is a catch-all arm. Match is an expression; every arm must produce the same type, and the arms together must be exhaustive.</p>
-<CodeBlock code={`let label = match c {
+<p><code>match (value) &#123; … &#125;</code> dispatches on a value. Each arm is a pattern, an optional guard, and a body (<code>=&gt; expr</code> or a block). <code>else</code> is a catch-all arm. Match is an expression; every arm must produce the same type, and the arms together must be exhaustive.</p>
+<CodeBlock code={`let label = match (c) {
     'a' or 'e' or 'i' or 'o' or 'u' => "vowel"
     'a'..='z' => "consonant"
     n if n == ' ' or n == '\\t' => "space"
@@ -829,8 +870,9 @@ let name = "Ruka"
 greet("Hello", name = "World")
 greet("Hello", name)                 // shorthand`} />
 <p>A named parameter of type <code>?T</code> is optional: omitted, it is <code>none</code>; given a plain value, the value is wrapped in <code>some</code>. There are no other default values.</p>
-<CodeBlock code={`const label = (~name: string, ~title: ?string): string =>
-    if some(t) = title => "{t} {name}" else => name
+<CodeBlock code={`const label = (~name: string, ~title: ?string): string {
+    if (some(t) = title) "{t} {name}" else name
+}
 
 label(name = "Ruka")
 label(name = "Ruka", title = "Dr.")`} />
@@ -845,7 +887,7 @@ xs.each() (x) {
 timed() {
     heavy_work()
 }`} />
-<p>The call's own <code>()</code> is always required. In the condition or iterator of <code>if</code>, <code>while</code>, <code>for</code>, and <code>match</code>, a <code>&#123;</code> always starts the body; wrap a call in parentheses to pass it a trailing block there.</p>
+<p>The call's own <code>()</code> is always required. Trailing functions work anywhere a call does, including inside the parenthesized head of an <code>if</code> or loop: <code>if (items.any() (x) =&gt; x &gt; 3) &#123; … &#125;</code>.</p>
 <h3 id="function-types">Function types</h3>
 <p>A function type lists parameter types and the return type. Named parameters keep their labels because they are part of how the function is called.</p>
 <CodeBlock code={`const apply = (f: (int) -> int, x: int): int => f(x)
@@ -906,7 +948,7 @@ let .{quot, rem} = divmod(7, 2)`} />
     empty
 }`} />
 <p>A tag is constructed like a call, <code>circle(2.0)</code>, or written bare when it has no payload, <code>empty</code>. A record payload is an ordinary record literal: <code>rect(.&#123;w = 2.0, h = 3.0&#125;)</code>. The tag resolves against the result location; <code>shape.circle(2.0)</code> names the type explicitly.</p>
-<CodeBlock code={`const area = (s: shape): f64 => match s {
+<CodeBlock code={`const area = (s: shape): f64 => match (s) {
     circle(r) => 3.14159 * r * r
     rect(.{w, h}) => w * h
     empty => 0.0
@@ -982,12 +1024,18 @@ const main = () {
 <p>An interface used as the type of a <code>const</code> type parameter is a <strong>constraint</strong>: the function is compiled separately for each type, with static dispatch.</p>
 <CodeBlock code={`const total_area = (const t: shape, items: []t): f64 {
     var total = 0.0
-    for item in items => total = total + item.area()
+
+    for (item in items) {
+        total = total + item.area()
+    }
+
     total
 }`} />
 <p>An interface used as an ordinary type is a <strong>runtime value</strong> carrying a method table, so values of different types can be mixed:</p>
 <CodeBlock code={`const describe_all = (items: []shape) {
-    for item in items => println("{item.area()}")
+    for (item in items) {
+        println("{item.area()}")
+    }
 }
 
 let shapes: [..]shape = .{circle_a, square_b}`} />
@@ -1031,7 +1079,11 @@ let shapes: [..]shape = .{circle_a, square_b}`} />
 <p>Ruka has no exceptions. A function that can fail returns <code>!T</code>, which holds either <code>ok(value)</code> or <code>err(error)</code>. The error type can be any type; for <code>!T</code> it is inferred from the body, and every error the body produces must have the same type. <code>T!E</code> states it explicitly.</p>
 <CodeBlock code={`const parse_port = (text: string): !u16 {
     let n = text.parse_int()?
-    if n < 1 or n > 65535 => return err("port out of range: {n}")
+
+    if (n < 1 or n > 65535) {
+        return err("port out of range: {n}")
+    }
+
     ok(@cast(n))
 }`} />
 <h3 id="propagation">Propagation</h3>
@@ -1052,6 +1104,50 @@ let value = parse(s) catch => continue`} />
 <h3 id="panics">Panics</h3>
 <p>A panic (overflow, out-of-bounds index, failed <code>!</code>, division by zero, <code>@panic("…")</code>) prints its message and a stack trace and exits the program with a non-zero code. Panics cannot be caught and do not run <code>defer</code>s. Expected failures should be results; panics are for bugs.</p>
 </section>
+<section id="asynchronous-code">
+<h2 id="asynchronous-code">Asynchronous code</h2>
+<p>Any call can run as a task. <code>async f(x)</code> starts the call and gives a <code>task(T)</code>, where <code>T</code> is the function's return type, and the caller carries on. Postfix <code>.await</code> waits for a task and gives its value. A plain call <code>f(x)</code> runs the call and waits for it. Functions are not marked as asynchronous, so every function can be called either way.</p>
+<CodeBlock code={`const fetch_both = (a: string, b: string): !record { first: page, second: page } {
+    let first = async fetch_page(a)
+    let second = async fetch_page(b)
+
+    .{first = first.await?, second = second.await?}
+}`} />
+<p><code>async</code> applies to the call it precedes, so <code>async f(x)?</code> is an error: the task is not a result. To use a task's value, await it: <code>t.await?</code>. A task may be awaited more than once; once it has finished, <code>.await</code> gives its value immediately.</p>
+<h3 id="concurrency">Concurrency</h3>
+<p>Tasks are concurrent on one thread: one task runs at a time, and another can run only while it waits, at an <code>.await</code> or inside a waiting operation such as file or network I/O. Shared handles therefore have no data races. A program's <code>main</code> runs as its first task. Running work on several threads in parallel is a separate feature, not yet designed.</p>
+<h3 id="lifetime-and-cancellation">Lifetime and cancellation</h3>
+<p>Tasks are structured: a task cannot outlive the block that started it. It cannot be returned from that block, stored somewhere that outlives it, or captured by an escaping closure. A task that is still unfinished when its block exits is cancelled.</p>
+<p>A cancelled task stops at the wait it is parked on and unwinds, running its <code>defer</code>s and <code>errdefer</code>s; a task that has not started yet never runs. The wait never returns, and the task cannot catch the cancellation. Unlike a <a href="#panics">panic</a>, cancellation runs cleanup, and it ends only the cancelled task, whatever that task's return type.</p>
+<CodeBlock code={`const warm_cache = (urls: []string) {
+    let first = async fetch_page(urls[0])
+    let second = async fetch_page(urls[1])
+
+    cache.put(first.await!)
+}   // second is cancelled here if it is still running`} />
+<h3 id="select">Select</h3>
+<p><code>select &#123; … &#125;</code> waits for whichever of several tasks finishes first. Each arm names a task, optionally matching its result with a pattern condition (<code>pattern = task</code>), and has a body. The first task to finish runs the first of its arms whose pattern matches, or the <code>else</code> arm. Like <code>match</code>, a <code>select</code> is an expression, and it must be exhaustive: each task's arms together cover all of its results, unless there is an <code>else</code> arm. An arm without a pattern covers every result of its task.</p>
+<CodeBlock code={`const fetch_with_timeout = (url: string): !page {
+    let request = async fetch_page(url)
+
+    select {
+        result = request => result
+        timeout(5000) => err("timed out after five seconds")
+    }
+}
+
+const fetch_mirrored = (url: string, mirror_url: string): !page {
+    let primary = async fetch_page(url)
+    let mirror = async fetch_page(mirror_url)
+
+    select {
+        ok(page) = primary => ok(page)
+        ok(page) = mirror => ok(page)
+        else => err("a server failed")
+    }
+}`} />
+<p>When an arm runs, tasks that the <code>select</code> started itself, such as <code>timeout(5000)</code> above, are cancelled. Tasks named in its arms keep running under their own block's lifetime: in <code>fetch_mirrored</code>, the slower request is cancelled when the function returns.</p>
+</section>
 <section id="type-inference">
 <h2 id="type-inference">Type inference</h2>
 <p>Inference works from two directions: from how a value is used, and from its <strong>result location</strong>, the type expected where the value ends up (a declaration's annotation, a parameter's type, a field, a return type).</p>
@@ -1065,7 +1161,10 @@ let value = parse(s) catch => continue`} />
 let ys: [..]i32 = .{}                           // typed by the annotation`} />
 <h3 id="inferred-compile-time-arguments">Inferred compile-time arguments</h3>
 <p>A <code>const</code> argument may be left out when the other arguments or the result location determine it. The remaining arguments fill the other parameters in order. Passing it explicitly forces it.</p>
-<CodeBlock code={`const max = (const t: comparable, a: t, b: t): t => if a > b => a else => b
+<CodeBlock code={`const max = (const t: comparable, a: t, b: t): t {
+    if (a > b) a else b
+}
+
 const empty = (const t: type): [..]t => .{}
 
 max(4, 9)                 // t = int
@@ -1077,8 +1176,8 @@ let xs: [..]i32 = empty() // t = i32`} />
 <CodeBlock code={`const from (map) = (const t: type, values: t): map {
     var result = map.empty()
 
-    const if record_info(info) = @type_info(t) {
-        const for field in info.fields {
+    const if (record_info(info) = @type_info(t)) {
+        const for (field in info.fields) {
             result.set(field.name, @field(values, field.name))
         }
     } else {
@@ -1100,7 +1199,10 @@ let scores = std.map(string, int).from(.{dave = 35, george = 27})   // t inferre
 <p>A <code>const</code> initialiser runs at compile time, including blocks, loops, and function calls. Code that runs at compile time uses <code>let</code>, <code>var</code>, <code>if</code>, and <code>for</code> normally.</p>
 <CodeBlock code={`const squares = {
     var table: [..]int = .{}
-    for i in 0..16 => table.push(i * i)
+    for (i in 0..16) {
+        table.push(i * i)
+    }
+
     table
 }`} />
 <p>Compile-time code may run any Ruka code, and may read files and list directories within the package (<code>@read_file</code>, <code>@list_dir</code>, <code>@embed</code>). The compiler records every path read and rebuilds when they change. It may not write files, use the network, read clocks, or generate random numbers. A configurable step limit stops runaway evaluation.</p>
@@ -1136,8 +1238,8 @@ let numbers: list(int) = list(int).empty()`} />
 <p>Inside runtime code, <code>const if</code> evaluates its condition at compile time and compiles only the taken branch, and <code>const for</code> runs at compile time and copies its body once per item, so each iteration may work with a different type. A plain <code>if</code> or <code>for</code> is always runtime and type-checks every branch on every target.</p>
 <CodeBlock code={`const to_text = (const t: type, value: t): string {
     var out = ""
-    const if record_info(info) = @type_info(t) {
-        const for field in info.fields {
+    const if (record_info(info) = @type_info(t)) {
+        const for (field in info.fields) {
             out = out + "{field.name} = {@field(value, field.name)} "
         }
     } else {
@@ -1198,23 +1300,29 @@ test "add combines two numbers" {
 <tr><td><code>@list_dir(path)</code></td><td>List a directory at compile time.</td></tr>
 <tr><td><code>@target()</code></td><td>The target's operating system and architecture.</td></tr>
 <tr><td><code>@size_of(t)</code>, <code>@align_of(t)</code></td><td>Size and alignment of a type.</td></tr>
+<tr><td><code>@uint(width)</code>, <code>@int(width)</code></td><td>An unsigned or signed integer type with a compile-time width.</td></tr>
 <tr><td><code>@location()</code></td><td>The current file and line.</td></tr>
 </tbody>
 </table>
 </section>
 <section id="prelude-and-std">
 <h2 id="prelude-and-std">Prelude and std</h2>
-<p>The <strong>prelude</strong> is Ruka source shipped with the compiler and available in every file without importing. It contains the built-in types and their methods (<code>x.sqrt()</code>, <code>n.abs()</code>, <code>a.min(b)</code>, <code>s.trim()</code>, …), <code>?T</code> with <code>some</code>/<code>none</code>, <code>!T</code> with <code>ok</code>/<code>err</code>, <code>ref</code>, <code>range</code>, <code>ordering</code>, the <a href="#built-in-interfaces">built-in interfaces</a>, and <code>print</code> and <code>println</code>.</p>
+<p>The <strong>prelude</strong> is Ruka source shipped with the compiler and available in every file without importing. It contains the built-in types and their methods (<code>x.sqrt()</code>, <code>n.abs()</code>, <code>a.min(b)</code>, <code>s.trim()</code>, …), <code>?T</code> with <code>some</code>/<code>none</code>, <code>!T</code> with <code>ok</code>/<code>err</code>, <code>ref</code>, <code>range</code>, <code>task</code> and <code>timeout(milliseconds)</code>, <code>ordering</code>, the <a href="#built-in-interfaces">built-in interfaces</a>, and <code>print</code> and <code>println</code>.</p>
 <p>The <strong>standard library</strong> is always available as <code>std</code> (it may be shadowed). It holds everything else, including <code>std.io</code>, <code>std.math</code> (constants such as <code>pi</code>, random numbers), <code>std.map</code>, <code>std.set</code>, <code>std.fs</code>, and <code>std.testing</code>. Other packages must be imported.</p>
 </section>
-<section id="future-extensions">
-<h2 id="future-extensions">Future extensions</h2>
-<p>Two extensions are planned on top of the base language and are not part of this specification:</p>
+<section id="extensions">
+<h2 id="extensions">Extensions</h2>
+<p>Extensions add language features for a domain. They are part of the compiler, not libraries: an extension can add syntax, builtins, and prelude items, and nothing of it lives in <code>std</code>. A package enables extensions in its manifest, and every file in the package can then use them:</p>
+<CodeBlock code={`.{
+    name = "todo-app"
+    version = "0.1.0"
+    extensions = .{"bloom"}
+}`} />
+<p>Two extensions are planned, and each has its own page:</p>
 <ul>
-<li><strong>Web:</strong> an HTML-focused component framework in the style of Svelte, with components declared and instantiated using Ruka syntax.</li>
-<li><strong>Hardware description:</strong> components written in Ruka syntax, instantiated like UI components, and synthesised for FPGAs by a bundled tool. Software running on a board such as the Xilinx Zynq would load the hardware, send it inputs, and wait on its outputs from ordinary Ruka functions.</li>
+<li><strong><a href="/bloom">Bloom</a>:</strong> a web framework. Components are Ruka functions returning HTML-like markup, with fine-grained reactivity, scoped CSS, file-based routing, and server functions.</li>
+<li><strong><a href="/root">Root</a>:</strong> hardware description. Logic blocks are Ruka functions composed like components, synthesised for FPGAs, and loaded from software, which uses their ports like a record's fields.</li>
 </ul>
-<p>The base language keeps these possible through compile-time evaluation, arbitrary-width integers, and variants with backing integer types.</p>
 </section>
 </DocsShell>
 

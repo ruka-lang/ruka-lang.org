@@ -28,6 +28,13 @@ describe("keywords", () => {
 		expect(keywords.map(([, text]) => text)).toEqual(source.split(" "));
 	});
 
+	it("highlights the async keywords, including postfix .await", () => {
+		const highlighted = spans(highlight("let t = async fetch(url)\nselect { r = t.await => r }"));
+		const keywords = highlighted.filter(([cls]) => cls === "kw").map(([, text]) => text);
+
+		expect(keywords).toEqual(["let", "async", "select", "await"]);
+	});
+
 	it("no longer treats do, end, with, or behaviour as keywords", () => {
 		const highlighted = spans(highlight("do end with behaviour"));
 

@@ -19,7 +19,9 @@ const main = () {
     let name = "Ruka"
     println("Hello, {name}!")
 
-    for i in 1..=3 => println("count: {i}")
+    for (i in 1..=3) {
+        println("count: {i}")
+    }
 }`,
 		output: `\
 Hello, Ruka!
@@ -31,12 +33,16 @@ count: 3`
 		id: "fibonacci",
 		label: "Fibonacci",
 		source: `\
-const fib = (n: int): int =>
-    if n < 2 => n else => fib(n - 1) + fib(n - 2)
+const fib = (n: int): int {
+    if (n < 2) n else fib(n - 1) + fib(n - 2)
+}
 
 const main = () {
     var numbers: [..]int = .{}
-    for i in 0..10 => numbers.push(fib(i))
+
+    for (i in 0..10) {
+        numbers.push(fib(i))
+    }
 
     println("{numbers}")
 }`,
@@ -52,7 +58,7 @@ const shape = variant {
     empty
 }
 
-const area (self) = (): f64 => match self {
+const area (self) = (): f64 => match (self) {
     circle(r) => 3.14159 * r * r
     rect(.{w, h}) => w * h
     empty => 0.0
@@ -65,7 +71,9 @@ const main = () {
         shape.empty
     }
 
-    for s in shapes => println("{s} has area {s.area()}")
+    for (s in shapes) {
+        println("{s} has area {s.area()}")
+    }
 }`,
 		output: `\
 circle(1.0) has area 3.14159
@@ -78,13 +86,17 @@ empty has area 0.0`
 		source: `\
 const parse_port = (text: string): !u16 {
     let n = text.parse_int() catch => return err("not a number: {text}")
-    if n < 1 or n > 65535 => return err("port out of range: {n}")
+
+    if (n < 1 or n > 65535) {
+        return err("port out of range: {n}")
+    }
+
     ok(@cast(n))
 }
 
 const main = () {
-    for text in .{"8080", "70000", "http"} {
-        let message = match parse_port(text) {
+    for (text in .{"8080", "70000", "http"}) {
+        let message = match (parse_port(text)) {
             ok(port) => "port {port}"
             err(e) => "error: {e}"
         }

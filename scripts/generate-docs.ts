@@ -1,4 +1,4 @@
-// Regenerates the reference and grammar routes from the spec in ../docs.
+// Regenerates the reference, grammar, and extension routes from ../ruka/docs.
 // docs/ is the source of truth; edit it, then run `bun run docs`.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,9 @@ const docsRoot = fileURLToPath(new URL("../../ruka/docs/", import.meta.url));
 
 const pages = [
 	{ source: "reference.md", route: "src/routes/reference/+page.svelte" },
-	{ source: "grammar.md", route: "src/routes/grammar/+page.svelte" }
+	{ source: "grammar.md", route: "src/routes/grammar/+page.svelte" },
+	{ source: "web.md", route: "src/routes/bloom/+page.svelte" },
+	{ source: "hdl.md", route: "src/routes/root/+page.svelte" }
 ];
 
 // Each rule is emitted only when the page uses its elements, since Svelte

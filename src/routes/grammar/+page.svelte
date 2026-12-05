@@ -111,6 +111,10 @@
 					"title": "Match"
 				},
 				{
+					"id": "select",
+					"title": "Select"
+				},
+				{
 					"id": "patterns",
 					"title": "Patterns"
 				}
@@ -168,7 +172,7 @@ identifier    ::=  letter ( letter | digit )*
                    -- must not be a keyword or a reserved name`}</code></pre>
 <h3 id="keywords-and-reserved-names">Keywords and reserved names</h3>
 <p>Keywords:</p>
-<p><code>and</code> <code>as</code> <code>break</code> <code>catch</code> <code>const</code> <code>continue</code> <code>defer</code> <code>else</code> <code>errdefer</code> <code>false</code> <code>for</code> <code>if</code> <code>in</code> <code>interface</code> <code>let</code> <code>local</code> <code>match</code> <code>move</code> <code>not</code> <code>or</code> <code>override</code> <code>private</code> <code>record</code> <code>return</code> <code>self</code> <code>test</code> <code>true</code> <code>var</code> <code>variant</code> <code>while</code></p>
+<p><code>and</code> <code>as</code> <code>async</code> <code>await</code> <code>break</code> <code>catch</code> <code>const</code> <code>continue</code> <code>defer</code> <code>else</code> <code>errdefer</code> <code>false</code> <code>for</code> <code>if</code> <code>in</code> <code>interface</code> <code>let</code> <code>local</code> <code>match</code> <code>move</code> <code>not</code> <code>or</code> <code>override</code> <code>private</code> <code>record</code> <code>return</code> <code>select</code> <code>self</code> <code>test</code> <code>true</code> <code>var</code> <code>variant</code> <code>while</code></p>
 <p>Reserved names, which are identifiers that cannot be declared:</p>
 <p><code>int</code> <code>uint</code> <code>float</code> <code>i8</code> <code>i16</code> <code>i32</code> <code>i64</code> <code>i128</code> <code>u8</code> <code>u16</code> <code>u32</code> <code>u64</code> <code>u128</code> <code>f32</code> <code>f64</code> <code>bool</code> <code>rune</code> <code>string</code> <code>void</code> <code>never</code> <code>type</code> <code>some</code> <code>none</code> <code>ok</code> <code>err</code>, and every <code>i</code> or <code>u</code> followed by decimal digits (<code>u3</code>, <code>i17</code>).</p>
 <h3 id="builtin-names">Builtin names</h3>
@@ -259,10 +263,14 @@ errdefer-stmt ::=  "errdefer" ( identifier "=>" )? expr
 
 type-annot    ::=  ":" type`}</code></pre>
 <h3 id="bodies">Bodies</h3>
-<p>Every construct that takes a body accepts either form.</p>
+<p>Functions, closures, <code>match</code> and <code>select</code> arms, and <code>catch</code> take a <code>body</code>. <code>if</code>, <code>while</code>, and <code>for</code> delimit their heads with parentheses instead, so their bodies are a <code>branch</code> with no marker.</p>
 <pre class="ebnf"><code>{`body          ::=  "=>" ( expr | assignment )
                    -- a single expression; an assignment body has type void
-               |   block`}</code></pre>
+               |   block
+
+branch        ::=  block
+               |   expr
+               |   assignment                           -- an assignment branch has type void`}</code></pre>
 <h3 id="types">Types</h3>
 <p>Types are compile-time expressions; any compile-time expression yielding a <code>type</code> is valid in type position, including calls such as <code>list(int)</code> and <code>ref(point)</code>.</p>
 <pre class="ebnf"><code>{`type          ::=  type-and
@@ -337,6 +345,8 @@ mul-expr      ::=  pow-expr ( ( "*" | "/" | "%" | "*%" ) pow-expr )*
 pow-expr      ::=  unary-expr ( "**" pow-expr )?
 
 unary-expr    ::=  ( "not" | "-" ) unary-expr
+               |   "async" postfix-expr
+                   -- the operand must end in a call, which starts as a task
                |   postfix-expr`}</code></pre>
 <table>
 <thead><tr><th>Level</th><th>Operators</th><th>Associativity</th></tr></thead>
@@ -354,16 +364,17 @@ unary-expr    ::=  ( "not" | "-" ) unary-expr
 <tr><td>11</td><td><code>+</code> <code>-</code> <code>+%</code> <code>-%</code></td><td>left</td></tr>
 <tr><td>12</td><td><code>*</code> <code>/</code> <code>%</code> <code>*%</code></td><td>left</td></tr>
 <tr><td>13</td><td><code>**</code></td><td>right</td></tr>
-<tr><td>14</td><td><code>not</code> <code>-</code></td><td>prefix</td></tr>
-<tr><td>15 (highest)</td><td>call, field, index, typed literal, <code>?</code>, <code>!</code></td><td>postfix</td></tr>
+<tr><td>14</td><td><code>not</code> <code>-</code> <code>async</code></td><td>prefix</td></tr>
+<tr><td>15 (highest)</td><td>call, field, index, typed literal, <code>.await</code>, <code>?</code>, <code>!</code></td><td>postfix</td></tr>
 </tbody>
 </table>
-<p>A <code>=&gt;</code> body extends as far as an expression can, so <code>x catch =&gt; 0 + 1</code> is <code>x catch =&gt; (0 + 1)</code>.</p>
+<p>A <code>=&gt;</code> body or a single-expression branch extends as far as an expression can, so <code>x catch =&gt; 0 + 1</code> is <code>x catch =&gt; (0 + 1)</code>, and <code>if (a) b else c + 1</code> is <code>if (a) b else (c + 1)</code>.</p>
 <h3 id="postfix-expressions">Postfix expressions</h3>
 <pre class="ebnf"><code>{`postfix-expr  ::=  primary postfix-op*
 
 postfix-op    ::=  "(" arg-list? ")" trailing-fn?       -- call
                |   "." identifier                       -- field, method, tag, or associated name
+               |   "." "await"                          -- wait for a task
                |   "[" expr "]"                         -- index or slice
                |   data-lit                             -- typed literal: point.{…}
                |   "?"                                  -- propagate
@@ -374,8 +385,7 @@ arg           ::=  ( "var" | "move" )? expr             -- positional; marker fo
                |   identifier "=" expr                  -- named argument
 
 trailing-fn   ::=  function-expr
-               |   block                                -- zero-parameter trailing function
-                   -- not recognised inside the condition or iterator of if/while/for/match`}</code></pre>
+               |   block                                -- zero-parameter trailing function`}</code></pre>
 <p>A bare identifier argument after all positional parameters are filled is shorthand for <code>name = name</code>; this is resolved by the type checker.</p>
 <h3 id="primary-expressions">Primary expressions</h3>
 <pre class="ebnf"><code>{`primary       ::=  literal
@@ -389,6 +399,7 @@ trailing-fn   ::=  function-expr
                |   block
                |   if-expr
                |   match-expr
+               |   select-expr
                |   loop-expr
                |   return-expr
                |   break-expr
@@ -421,13 +432,14 @@ param         ::=  "~"? param-qual* identifier type-annot?
 param-qual    ::=  "local" | "var" | "move" | "const"
                    -- order: local, then var; move and var never combine`}</code></pre>
 <h3 id="control-flow">Control flow</h3>
-<pre class="ebnf"><code>{`if-expr       ::=  "const"? "if" condition body ( "else" ( if-expr | body ) )?
+<pre class="ebnf"><code>{`if-expr       ::=  "const"? "if" "(" condition ")" branch ( "else" ( if-expr | branch ) )?
+                   -- in one if / else if / else chain, either every branch is a block or none is
 
 condition     ::=  expr
                |   pattern "=" expr                     -- pattern condition
 
-loop-expr     ::=  label? "while" condition body
-               |   label? "const"? "for" ( pattern "in" )? expr body
+loop-expr     ::=  label? "while" "(" condition ")" branch
+               |   label? "const"? "for" "(" ( pattern "in" )? expr ")" branch
 
 label         ::=  identifier ":"
 
@@ -435,10 +447,17 @@ return-expr   ::=  "return" expr?
 
 break-expr    ::=  "break" identifier? expr?
                    -- an identifier naming an enclosing label is the label; otherwise it is the value`}</code></pre>
+<p>A head ends at its closing parenthesis, and whatever follows is the branch: in <code>if (a) (b)</code>, <code>(b)</code> is the branch. So <code>if (a).ready &#123; … &#125;</code> is an error; write <code>if ((a).ready) &#123; … &#125;</code>.</p>
 <h3 id="match">Match</h3>
-<pre class="ebnf"><code>{`match-expr    ::=  "match" expr "{" arm ( newline arm )* "}"
+<pre class="ebnf"><code>{`match-expr    ::=  "match" "(" expr ")" "{" arm ( newline arm )* "}"
 
 arm           ::=  pattern ( "if" expr )? body
+               |   "else" body`}</code></pre>
+<h3 id="select">Select</h3>
+<pre class="ebnf"><code>{`select-expr   ::=  "select" "{" select-arm ( newline select-arm )* "}"
+
+select-arm    ::=  ( pattern "=" )? expr body
+                   -- expr is a task; an arm without a pattern covers all of its results
                |   "else" body`}</code></pre>
 <h3 id="patterns">Patterns</h3>
 <pre class="ebnf"><code>{`pattern       ::=  alt-pattern ( "as" alt-pattern )*

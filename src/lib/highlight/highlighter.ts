@@ -12,6 +12,8 @@ import type { TokenClass } from "./themes";
 const KEYWORDS = new Set([
 	"and",
 	"as",
+	"async",
+	"await",
 	"break",
 	"catch",
 	"const",
@@ -34,6 +36,7 @@ const KEYWORDS = new Set([
 	"private",
 	"record",
 	"return",
+	"select",
 	"self",
 	"test",
 	"true",

@@ -40,14 +40,21 @@ function escapeTemplate(text: string): string {
 	return text.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
 }
 
+// Doc files that have a route on the site, so links between them keep
+// working after conversion.
+const docRoutes: Record<string, string> = {
+	"./reference.md": "/reference",
+	"./grammar.md": "/grammar",
+	"./web.md": "/bloom",
+	"./hdl.md": "/root"
+};
+
 function linkTarget(href: string): string {
-	if (href === "./grammar.md") return "/grammar";
-	if (href === "./reference.md") return "/reference";
-	if (href.startsWith("./grammar.md#"))
-		return "/grammar" + href.slice("./grammar.md".length);
-	if (href.startsWith("./reference.md#"))
-		return "/reference" + href.slice("./reference.md".length);
-	return href;
+	const [file, anchor] = href.split("#", 2);
+	const route = docRoutes[file!];
+	if (route === undefined) return href;
+
+	return anchor === undefined ? route : `${route}#${anchor}`;
 }
 
 // Inline code is cut out first so operators like `*` inside it are never
