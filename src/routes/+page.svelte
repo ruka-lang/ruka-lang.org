@@ -2,61 +2,7 @@
 	import ExampleViewer from "$lib/components/ExampleViewer.svelte";
 	import CodeBlock from "$lib/components/ui/codeBlock.svelte";
 	import { Button } from "$lib/components/ui";
-	import { examples } from "$lib/examples";
-
-	const snippets = {
-		inference: `\
-let name = "Ruka"
-let answer = 42
-var scores: [..]int = .{}
-scores.push(answer)            // [..]int, from the annotation`,
-
-		expressions: `\
-let label = if score >= 60 => "pass" else => "fail"
-
-let grade = match score {
-    90..=100 => "A"
-    80..=89 => "B"
-    else => "C"
-}`,
-
-		control: `\
-const fill = (var buf: [..]u8, byte: u8) {   // in-out parameter
-    buf.push(byte)
-}
-
-local var scratch: [64]u8 = ...              // guaranteed on the stack
-const close (move self) = () { ... }         // consumes its receiver
-const table = build_table()                  // evaluated at compile time`,
-
-		interfaces: `\
-const shape = interface {
-    area(self): () -> f64
-    perimeter(self): () -> f64
-}
-
-const describe = (s: shape) {
-    println("area = {s.area()}")
-}`,
-
-		patterns: `\
-let .{x, y} = point                  // record destructuring
-let .{quot, rem} = divmod(7, 2)
-
-if some(name) = lookup(id) {
-    println("hello, {name}")
-}
-
-for ok(row) in rows => handle(row)   // non-matching rows are skipped`,
-
-		testing: `\
-const add = (a: int, b: int): int => a + b
-
-test "add combines two numbers" {
-    std.testing.expect_eq(add(1, 2), 3)
-    std.testing.expect_eq(add(0, 0), 0)
-}`
-	};
+	import { examples, snippets } from "$lib/home.generated";
 </script>
 
 <svelte:head><title>Home 💐 Ruka Programming Langauge</title></svelte:head>
@@ -77,86 +23,94 @@ test "add combines two numbers" {
 	</header>
 
 	<section class="examples" aria-labelledby="examples-heading">
-		<h2 id="examples-heading" class="section-title">A taste</h2>
-		<p class="section-lede">Pick an example to see the program and what it prints.</p>
-		<ExampleViewer height="400px" {examples} />
+		<h2 id="examples-heading" class="section-title">Examples</h2>
+		<ExampleViewer
+			{examples}
+			description="Pick an example to see the program and what it prints."
+		/>
 	</section>
 
 	<section class="overview" aria-labelledby="overview-heading">
-		<h2 id="overview-heading" class="section-title">The language, briefly.</h2>
-		<p class="section-lede">A few features that shape how Ruka feels to write.</p>
+		<h2 id="overview-heading" class="section-title">At a glance</h2>
 
 		<div class="features">
 			<div class="feature">
 				<div class="feature-meta">
-					<h3 class="feature-title">Inference-first types</h3>
+					<h3 class="feature-title">Type inference</h3>
 					<p class="feature-desc">
-						Ruka is statically typed throughout. Type annotations are only required when
-						inference needs a nudge — in practice, most code is annotation-free.
+						Every value has a type, and Ruka finds it from how the value is used. Write a
+						type only when you want a different one.
 					</p>
 				</div>
-				<div class="feature-code"><CodeBlock code={snippets.inference} /></div>
+				<CodeBlock html={snippets.inference} />
 			</div>
 
 			<div class="feature">
 				<div class="feature-meta">
-					<h3 class="feature-title">Expression-based</h3>
+					<h3 class="feature-title">Expression based</h3>
 					<p class="feature-desc">
-						<code>if</code>, <code>match</code>, loops and blocks all produce values. The
-						same forms work everywhere an expression is expected.
+						<code>if</code>, <code>match</code>, and loops can go anywhere a value is
+						needed, so there is less to name and reassign.
 					</p>
 				</div>
-				<div class="feature-code"><CodeBlock code={snippets.expressions} /></div>
+				<CodeBlock html={snippets.expressions} />
+			</div>
+
+			<div class="feature">
+				<div class="feature-meta">
+					<h3 class="feature-title">Pattern matching</h3>
+					<p class="feature-desc">
+						Pull the fields out of a record, or test a value and unpack it in one step, in
+						a declaration, an <code>if</code>, or a loop.
+					</p>
+				</div>
+				<CodeBlock html={snippets.patterns} />
+			</div>
+
+			<div class="feature">
+				<div class="feature-meta">
+					<h3 class="feature-title">Error handling</h3>
+					<p class="feature-desc">
+						A function that can fail says so in what it returns. Pass the error on with <code
+							>?</code
+						>, or give a fallback with <code>catch</code>.
+					</p>
+				</div>
+				<CodeBlock html={snippets.errors} />
 			</div>
 
 			<div class="feature">
 				<div class="feature-meta">
 					<h3 class="feature-title">Opt-in control</h3>
 					<p class="feature-desc">
-						Values are garbage collected and immutable by default. One keyword each opts
-						into mutation (<code>var</code>), stack storage (<code>local</code>),
-						ownership transfer (<code>move</code>), or compile-time evaluation (<code
-							>const</code
-						>).
+						Nothing changes unless it is a <code>var</code>. <code>move</code> hands a
+						value over for good, <code>local</code> keeps one on the stack, and
+						<code>const</code> is worked out before the program runs.
 					</p>
 				</div>
-				<div class="feature-code"><CodeBlock code={snippets.control} /></div>
+				<CodeBlock html={snippets.control} />
 			</div>
 
 			<div class="feature">
 				<div class="feature-meta">
-					<h3 class="feature-title">Interfaces</h3>
+					<h3 class="feature-title">Compile-time metaprogramming</h3>
 					<p class="feature-desc">
-						An interface declares a set of method signatures. Any type whose methods cover
-						them satisfies it, with no <code>implements</code> declaration. Use one as a constraint
-						for static dispatch, or as a type for dynamic dispatch.
+						Types are values while the program compiles. A function that takes a type and
+						returns one makes a data structure that works for any type.
 					</p>
 				</div>
-				<div class="feature-code"><CodeBlock code={snippets.interfaces} /></div>
-			</div>
-
-			<div class="feature">
-				<div class="feature-meta">
-					<h3 class="feature-title">Patterns everywhere</h3>
-					<p class="feature-desc">
-						Patterns destructure values in any declaration. Patterns slot directly into
-						<code>if</code>, <code>while</code>, and <code>for</code> — no nested
-						<code>match</code> required.
-					</p>
-				</div>
-				<div class="feature-code"><CodeBlock code={snippets.patterns} /></div>
+				<CodeBlock html={snippets.compileTime} />
 			</div>
 
 			<div class="feature">
 				<div class="feature-meta">
 					<h3 class="feature-title">Built-in testing</h3>
 					<p class="feature-desc">
-						<code>test</code> blocks live alongside the code they test and can use
-						<code>private</code> declarations directly. They are compiled out entirely in release
-						builds — no runtime cost in production.
+						A <code>test</code> lives in the same file as the code it checks.
+						<code>ruka test</code> runs them all.
 					</p>
 				</div>
-				<div class="feature-code"><CodeBlock code={snippets.testing} /></div>
+				<CodeBlock html={snippets.testing} />
 			</div>
 		</div>
 
@@ -167,20 +121,23 @@ test "add combines two numbers" {
 </section>
 
 <style>
+	/* The same frame as the documentation pages: page edges, cards, and the
+	 * spacing scale in tokens.css. */
 	.landing {
-		max-width: 1040px;
+		max-width: 1560px;
 		margin: 0 auto;
-		padding: 96px 32px 128px;
+		padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) * 2);
 		display: flex;
 		flex-direction: column;
-		gap: 96px;
+		gap: var(--space-lg);
 	}
 
 	.hero {
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
+		gap: var(--space-md);
 		max-width: 720px;
+		padding: var(--space-xl) 0;
 	}
 
 	.hero-title {
@@ -201,121 +158,100 @@ test "add combines two numbers" {
 
 	.hero-actions {
 		display: flex;
-		gap: 12px;
-		margin-top: 8px;
+		gap: var(--space-xs);
 	}
 
-	.examples {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
+	.examples,
+	.overview {
+		padding: var(--space-lg);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--card-radius);
 	}
 
 	.section-title {
 		font-size: var(--fs-xl);
-	}
-
-	.section-lede {
-		color: var(--fg-muted);
-		max-width: 60ch;
-		margin-bottom: 16px;
-	}
-
-	.overview {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-
-	.features {
-		display: flex;
-		flex-direction: column;
-		border: 1px solid var(--border);
-		border-radius: var(--ui-border-radius);
-		overflow: hidden;
-		margin-top: 8px;
-	}
-
-	/* Each card: label/desc on left, code on right. */
-	.feature {
-		display: grid;
-		grid-template-columns: 280px 1fr;
-		grid-template-rows: auto 1fr;
-		column-gap: 0;
+		padding-bottom: var(--space-sm);
+		margin-bottom: var(--space-md);
 		border-bottom: 1px solid var(--border);
 	}
 
-	.feature:last-child {
-		border-bottom: none;
+	/* One feature to a row: what it is on the left, the code that shows it on
+	 * the right, with a rule between rows. */
+	.feature {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: var(--space-lg);
+		align-items: start;
+	}
+
+	.feature + .feature {
+		margin-top: var(--space-lg);
+		padding-top: var(--space-lg);
+		border-top: 1px solid var(--border);
 	}
 
 	.feature-meta {
-		grid-column: 1;
-		grid-row: 1 / -1;
-		padding: 24px 28px;
-		border-right: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: var(--space-xs);
 	}
 
-	.feature-code {
-		grid-column: 2;
-		grid-row: 1 / -1;
-		/* Prevent CodeBlock's margin from creating gaps. */
-		display: flex;
-		align-items: stretch;
-	}
-
-	/* Strip CodeBlock's own margin/border/radius so it flush-fills the cell. */
-	.feature-code :global(.ruka-code) {
-		flex: 1;
+	.feature :global(.ruka-code) {
 		margin: 0;
-		border: none;
-		border-radius: 0;
 	}
 
 	.feature-title {
-		font-size: var(--fs-base);
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: var(--fs-md);
 		font-weight: 600;
-		color: var(--fg);
+	}
+
+	.feature-title::before {
+		content: "";
+		flex: none;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
 	}
 
 	.feature-desc {
-		font-size: var(--fs-sm);
 		color: var(--fg-muted);
-		line-height: 1.6;
 	}
 
 	.feature-desc code {
 		font-family: var(--font-mono);
-		font-size: 13px;
+		padding: 1px 5px;
 		color: var(--fg);
+		background: var(--bg-elevated);
+		border: 1px solid var(--border);
+		border-radius: var(--ui-border-radius);
 	}
 
 	.overview-footer {
-		margin-top: 16px;
+		margin-top: var(--space-lg);
+		padding-top: var(--space-md);
+		border-top: 1px solid var(--border);
 		display: flex;
 		justify-content: flex-end;
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 880px) {
+		.landing {
+			padding: var(--space-lg) var(--space-sm) var(--space-xl);
+		}
+
+		.examples,
+		.overview {
+			padding: var(--space-sm);
+		}
+
 		.feature {
-			grid-template-columns: 1fr;
-			grid-template-rows: auto auto;
-		}
-
-		.feature-meta {
-			grid-column: 1;
-			grid-row: 1;
-			border-right: none;
-			border-bottom: 1px solid var(--border);
-			padding-bottom: 16px;
-		}
-
-		.feature-code {
-			grid-column: 1;
-			grid-row: 2;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-sm);
 		}
 	}
 </style>

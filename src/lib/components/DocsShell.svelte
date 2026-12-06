@@ -1,95 +1,70 @@
 <script lang="ts" module>
-	export type TocSection = {
-		id: string;
+	export type TocLink = {
+		// A path with an anchor, or an anchor on the current page.
+		href: string;
 		title: string;
-		children?: TocSection[];
+		children?: TocLink[];
+	};
+
+	// A group with a title and href is a page of its own: its title links to
+	// it, and its contents start collapsed unless it is the current page. A
+	// group without them is the contents of the page being shown.
+	export type TocGroup = {
+		title?: string;
+		href?: string;
+		sections: TocLink[];
 	};
 </script>
 
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { page } from "$app/state";
 
 	type Props = {
 		title: string;
-		sections: TocSection[];
+		groups: TocGroup[];
 		children: Snippet;
 	};
 
-	let { title, sections, children }: Props = $props();
-
-	// Active-section highlight in the sidebar. We watch all section anchors
-	// with IntersectionObserver and mark whichever one's heading is closest to
-	// the top of the viewport. Pure progressive enhancement — without JS the
-	// TOC is still a working list of jump links.
-	let activeId = $state<string | null>(null);
-
-	$effect(() => {
-		if (typeof IntersectionObserver === "undefined") return;
-
-		const ids = collectIds(sections);
-		const targets = ids
-			.map((id) => document.getElementById(id))
-			.filter((el): el is HTMLElement => el !== null);
-
-		if (targets.length === 0) return;
-
-		// rootMargin biases the "active" zone toward the top third of the
-		// viewport so a heading is highlighted just before it scrolls past
-		// the header, not after.
-		const observer = new IntersectionObserver(
-			(entries) => {
-				const visible = entries
-					.filter((e) => e.isIntersecting)
-					.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-				if (visible.length > 0) {
-					activeId = visible[0].target.id;
-				}
-			},
-			{
-				rootMargin: "-80px 0px -66% 0px",
-				threshold: 0
-			}
-		);
-
-		for (const el of targets) observer.observe(el);
-		return () => observer.disconnect();
-	});
-
-	function collectIds(items: TocSection[]): string[] {
-		const out: string[] = [];
-		for (const item of items) {
-			out.push(item.id);
-			if (item.children) out.push(...collectIds(item.children));
-		}
-		return out;
-	}
+	let { title, groups, children }: Props = $props();
 </script>
 
+{#snippet sectionList(sections: TocLink[])}
+	<ul class="toc">
+		{#each sections as section (section.href)}
+			<li>
+				<a href={section.href}>{section.title}</a>
+				{#if section.children && section.children.length > 0}
+					<ul class="toc-sub">
+						{#each section.children as child (child.href)}
+							<li><a href={child.href}>{child.title}</a></li>
+						{/each}
+					</ul>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <div class="docs">
-	<aside class="sidebar" aria-label="On this page">
+	<aside class="sidebar" aria-label="Contents">
 		<p class="sidebar-title">{title}</p>
 		<nav>
-			<ul class="toc">
-				{#each sections as section (section.id)}
-					<li>
-						<a href="#{section.id}" data-active={activeId === section.id}>
-							{section.title}
-						</a>
-						{#if section.children && section.children.length > 0}
-							<ul class="toc-sub">
-								{#each section.children as child (child.id)}
-									<li>
-										<a href="#{child.id}" data-active={activeId === child.id}>
-											{child.title}
-										</a>
-									</li>
-								{/each}
-							</ul>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+			{#each groups as group (group.href ?? "")}
+				{#if group.title && group.href}
+					{@const isCurrent = page.url.pathname === group.href}
+					<details class="group" open={isCurrent}>
+						<summary>
+							<a href={group.href} aria-current={isCurrent ? "page" : undefined}>
+								{group.title}
+							</a>
+						</summary>
+						{@render sectionList(group.sections)}
+					</details>
+				{:else}
+					{@render sectionList(group.sections)}
+				{/if}
+			{/each}
 		</nav>
 	</aside>
 
@@ -101,11 +76,11 @@
 <style>
 	.docs {
 		display: grid;
-		grid-template-columns: 240px minmax(0, 1fr);
-		gap: 48px;
-		max-width: 1280px;
+		grid-template-columns: 272px minmax(0, 1fr);
+		gap: var(--space-lg);
+		max-width: 1560px;
 		margin: 0 auto;
-		padding: 48px 32px 96px;
+		padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) * 2);
 		align-items: start;
 	}
 
@@ -113,7 +88,38 @@
 		position: sticky;
 		/* Site header is sticky at top:0 (~57px tall); offset to clear it. */
 		top: 80px;
+		/* The list is longer than the window; it scrolls on its own. */
+		max-height: calc(100vh - 96px);
+		overflow-y: auto;
 		font-size: var(--fs-sm);
+		/* The same surface as the content's section cards. */
+		padding: var(--space-sm);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--card-radius);
+	}
+
+	.group + .group {
+		margin-top: 8px;
+	}
+
+	.group summary {
+		padding: 6px 8px;
+		cursor: pointer;
+	}
+
+	.group summary a {
+		font-weight: 600;
+		color: var(--fg);
+		text-decoration: none;
+	}
+
+	.group summary a[aria-current="page"] {
+		color: var(--accent);
+	}
+
+	.group .toc {
+		margin: 4px 0 12px 8px;
 	}
 
 	.sidebar-title {
@@ -150,10 +156,7 @@
 		padding: 4px 8px;
 		color: var(--fg-muted);
 		text-decoration: none;
-		border-left: 2px solid transparent;
-		transition:
-			color 120ms ease,
-			border-color 120ms ease;
+		transition: color 120ms ease;
 	}
 
 	.toc-sub a {
@@ -165,40 +168,66 @@
 		color: var(--fg);
 	}
 
-	.toc a[data-active="true"] {
-		color: var(--accent);
-		border-left-color: var(--accent);
+	.content {
+		min-width: 0;
 	}
 
-	.content {
-		max-width: 960px;
-		min-width: 0;
-		justify-self: center;
-		width: 100%;
+	.content :global(h1) {
+		margin-bottom: var(--space-sm);
+	}
+
+	/* Each section is a card on a plain surface, so where one topic ends and
+	 * the next begins is visible at a glance. */
+	.content :global(section) {
+		margin-top: var(--space-lg);
+		/* Less at the bottom: the last block inside brings its own margin. */
+		padding: var(--space-lg) var(--space-lg) var(--space-sm);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--card-radius);
 	}
 
 	.content :global(h2) {
-		font-family: var(--font-display);
 		font-size: var(--fs-xl);
-		margin-top: 48px;
-		margin-bottom: 16px;
-		scroll-margin-top: 80px;
+		padding-bottom: var(--space-sm);
+		margin-bottom: var(--space-md);
+		border-bottom: 1px solid var(--border);
+		scroll-margin-top: 96px;
 	}
 
-	.content :global(h2:first-child) {
-		margin-top: 0;
-	}
-
+	/* Entries within a section: a rule above and an accent dot before the
+	 * title set each one apart without another level of boxes. */
 	.content :global(h3) {
+		display: flex;
+		align-items: center;
+		gap: 10px;
 		font-size: var(--fs-md);
 		font-weight: 600;
-		margin-top: 32px;
-		margin-bottom: 12px;
-		scroll-margin-top: 80px;
+		margin-top: var(--space-lg);
+		padding-top: var(--space-md);
+		margin-bottom: var(--space-sm);
+		border-top: 1px solid var(--border);
+		scroll-margin-top: 72px;
+	}
+
+	.content :global(h3::before) {
+		content: "";
+		flex: none;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	/* An entry that opens its section sits under the section's own rule. */
+	.content :global(h2 + h3) {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
 	}
 
 	.content :global(p) {
-		margin-bottom: 16px;
+		margin-bottom: var(--space-sm);
 		color: var(--fg);
 		max-width: 70ch;
 	}
@@ -226,17 +255,87 @@
 		background: var(--bg-elevated);
 		border: 1px solid var(--border);
 		border-radius: var(--ui-border-radius);
-		padding: 16px;
+		padding: var(--space-sm);
 		overflow: auto;
-		margin: 16px 0;
+		margin: var(--space-sm) 0;
 	}
 
+	/* Matches codeBlock.svelte, so grammar rules look like Ruka code. */
 	.content :global(pre code) {
 		background: transparent;
 		border: 0;
 		padding: 0;
-		font-size: var(--fs-code);
+		font-size: var(--fs-base);
+		font-weight: 550;
 		line-height: 1.4;
+	}
+
+	.content :global(h4) {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		margin-top: var(--space-md);
+		margin-bottom: var(--space-xs);
+	}
+
+	.content :global(ul) {
+		margin: 0 0 var(--space-sm) var(--space-md);
+		color: var(--fg);
+		max-width: 70ch;
+	}
+
+	.content :global(li + li) {
+		margin-top: 4px;
+	}
+
+	.content :global(table) {
+		border-collapse: collapse;
+		width: 100%;
+		margin: var(--space-sm) 0;
+		font-size: var(--fs-sm);
+	}
+
+	.content :global(th),
+	.content :global(td) {
+		text-align: left;
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--border);
+		vertical-align: top;
+	}
+
+	.content :global(th) {
+		font-weight: 600;
+		color: var(--fg-muted);
+		font-size: var(--fs-xs);
+		text-transform: uppercase;
+	}
+
+	.content :global(tbody tr:last-child td) {
+		border-bottom: 0;
+	}
+
+	.content :global(.pager) {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		margin-top: var(--space-xl);
+		padding-top: var(--space-md);
+		border-top: 1px solid var(--border);
+	}
+
+	.content :global(.pager a) {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		text-decoration: none;
+	}
+
+	.content :global(.pager a.next) {
+		text-align: right;
+	}
+
+	.content :global(.pager a span) {
+		font-size: var(--fs-xs);
+		color: var(--fg-muted);
 	}
 
 	@media (max-width: 880px) {
@@ -248,6 +347,11 @@
 
 		.sidebar {
 			position: static;
+			max-height: none;
+		}
+
+		.content :global(section) {
+			padding: 20px 16px 8px;
 		}
 	}
 </style>

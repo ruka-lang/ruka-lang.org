@@ -1,0 +1,1724 @@
+# Reference
+
+This is the reference for the Ruka language. It has three parts: *Getting started* covers what you need to write your first programs, *The language in detail* describes each feature in full, and *Advanced* covers features you can leave until you need them. The [grammar](./grammar.md) gives the exact syntax.
+
+## Getting started
+
+### A first program
+
+A program starts at `main`.
+
+```ruka
+const main = () {
+    @println("Hello, world!")
+}
+```
+
+`@println` prints a line. Names that start with `@` come from the *prelude*, which is available in every file.
+
+Comments start with `//` and run to the end of the line. `/*` and `*/` enclose a comment that can span lines, or sit in the middle of one.
+
+```ruka
+// a comment
+let x = 1   // a comment after code
+
+let total = add(/* first */ 1, /* second */ 2)
+
+/*
+ * A longer comment,
+ * continuing on a second line.
+ */
+```
+
+### Values
+
+`let` names a value. `var` names a value that can change.
+
+```ruka
+let name = "Ruka"
+var count = 0
+
+count = count + 1
+```
+
+`const` names a value that is known when the program is compiled. The top level of a file holds only `const` declarations, so functions and types are declared with `const`.
+
+```ruka
+const limit = 64
+```
+
+#### Numbers
+
+Whole numbers are `int` and numbers with a decimal point are `float`. Underscores may be used to group digits.
+
+```ruka
+let population = 1_000_000
+let price = 4.25
+let total = price * 3.0
+```
+
+The arithmetic operators are `+`, `-`, `*`, `/`, and `%` (remainder). Comparisons are `==`, `!=`, `<`, `<=`, `>`, and `>=`.
+
+#### Strings
+
+A string is written in double quotes. Inside a string, `{…}` inserts the value of an expression.
+
+```ruka
+let name = "Ruka"
+let greeting = "Hello, {name}!"
+let length = greeting.len()
+```
+
+`+` joins two strings.
+
+#### Booleans
+
+`true` and `false` are the two `bool` values. They combine with `and`, `or`, and `not`.
+
+```ruka
+let ready = count > 0 and not paused
+```
+
+#### Types
+
+Every value has a type, and Ruka works it out from the value. Write a type after the name when you want a different one.
+
+```ruka
+let small: u8 = 12
+let ratio: f32 = 0.5
+```
+
+### Functions
+
+A function is a list of parameters and a body. The value of the body's last line is the function's result.
+
+```ruka
+const add = (a: int, b: int) {
+    a + b
+}
+
+const main = () {
+    let total = add(2, 3)
+
+    @println("{total}")
+}
+```
+
+`return` leaves a function early.
+
+```ruka
+const describe = (age: int) {
+    if (age < 0) {
+        return "not born yet"
+    }
+
+    "{age} years old"
+}
+```
+
+A parameter's type can be left out when the body makes it clear.
+
+```ruka
+const double = (n) {
+    n * 2
+}
+
+const shout = (text) {
+    text.to_upper() + "!"
+}
+```
+
+Functions are values. They can be stored in variables and passed to other functions.
+
+```ruka
+let numbers = {1, 2, 3}
+let doubled = numbers.map(double)
+let squared = numbers.map((n) { n * n })
+```
+
+### Control flow
+
+#### If
+
+`if` runs a block when its condition is true. `else if` and `else` add more branches.
+
+```ruka
+if (count > 10) {
+    @println("many")
+} else if (count > 0) {
+    @println("some")
+} else {
+    @println("none")
+}
+```
+
+`if` also produces a value. For a short choice, each branch can be a single expression.
+
+```ruka
+let size = if (count > 10) "large" else "small"
+```
+
+#### Loops
+
+`for` runs its body once for each item of an array or a range. `0..5` counts from 0 up to 4, and `0..=5` includes 5.
+
+```ruka
+for (name in names) {
+    @println("Hello, {name}!")
+}
+
+for (i in 0..5) {
+    @println("{i}")
+}
+```
+
+`while` repeats as long as its condition is true.
+
+```ruka
+var remaining = 3
+
+while (remaining > 0) {
+    @println("{remaining}")
+    remaining = remaining - 1
+}
+```
+
+`break` leaves a loop, and `continue` skips to the next round.
+
+#### Match
+
+`match` compares a value against a list of cases and runs the first one that fits. Each case is a pattern, `=>`, and a result; cases are separated by commas. `else` covers everything not listed.
+
+```ruka
+let name = match (day) {
+    1 => "Monday",
+    2 => "Tuesday",
+    3 => "Wednesday",
+    else => "another day"
+}
+```
+
+A case can list several values with `or`, or cover a range. Its result can be a block.
+
+```ruka
+match (score) {
+    0 => @println("no points"),
+    1 or 2 or 3 => @println("a few points"),
+    4..=9 => @println("a good score"),
+    else => {
+        @println("a high score!")
+        celebrate()
+    }
+}
+```
+
+The cases must cover every possible value, so most matches end with `else`.
+
+### Arrays
+
+An array is a list of values of the same type, written in braces.
+
+```ruka
+let numbers = {1, 2, 3}
+let first = numbers[0]
+let count = numbers.len()
+```
+
+An array declared with `var` can grow and change.
+
+```ruka
+var names = {"ana", "bo"}
+
+names.push("cy")
+names[0] = "anna"
+```
+
+An empty array has no values to take its type from, so it needs one. `[..]int` is the type of a growable array of `int`.
+
+```ruka
+var scores: [..]int = {}
+```
+
+### Records
+
+A record groups named values. Define a record type by listing its fields, then build values of it with the type's name in front of the braces.
+
+```ruka
+const point = record { x: float, y: float }
+
+let origin = point {x = 0.0, y = 0.0}
+
+@println("{origin.x}")
+```
+
+When the type is already known, the name can be left off. A field can also take its value from a variable of the same name.
+
+```ruka
+let x = 3.0
+let y = 4.0
+let p: point = {x, y}
+```
+
+Fields of a `var` record can be changed. Destructuring takes fields out into variables.
+
+```ruka
+var cursor = point {x = 0.0, y = 0.0}
+cursor.x = 10.0
+
+let {x, y} = cursor
+```
+
+#### Methods
+
+A method is a function attached to a type. It is declared with `(self)` after its name and is called with a dot.
+
+```ruka
+const length (self) = () {
+    (self.x * self.x + self.y * self.y).sqrt()
+}
+
+let distance = p.length()
+```
+
+A method that changes the value it is called on takes `(var self)`.
+
+```ruka
+const scale (var self) = (factor: float) {
+    self.x = self.x * factor
+    self.y = self.y * factor
+}
+
+cursor.scale(2.0)
+```
+
+A function that belongs to the type itself, such as one that builds a value, names the type instead of `self`.
+
+```ruka
+const new (point) = (x: float, y: float) {
+    point {x, y}
+}
+
+let corner = point.new(1.0, 1.0)
+```
+
+### Variants
+
+A variant is a value that is one of several named cases, called tags. A tag can carry a value.
+
+```ruka
+const shape = variant {
+    circle: float,
+    rect: record { w: float, h: float },
+    empty
+}
+
+let a = shape.circle(2.0)
+let b = shape.rect({w = 2.0, h = 3.0})
+let c = shape.empty
+```
+
+`match` tells the tags apart and takes out the values they carry.
+
+```ruka
+const area = (s: shape) {
+    match (s) {
+        circle(radius) => 3.14159 * radius * radius,
+        rect({w, h}) => w * h,
+        empty => 0.0
+    }
+}
+```
+
+### Missing values and errors
+
+#### Options
+
+A value that may be missing has an option type, written `?` before the type. It is either `some(value)` or `none`.
+
+```ruka
+const first_word = (text: string): ?string {
+    let words = text.split(" ")
+
+    if (words.len() == 0) {
+        return none
+    }
+
+    some(words[0])
+}
+```
+
+`if` can test for `some` and take the value out in one step. `or` gives a value to use instead when there is none.
+
+```ruka
+if (some(word) = first_word(line)) {
+    @println("starts with {word}")
+}
+
+let word = first_word(line) or "nothing"
+```
+
+#### Errors
+
+A function that can fail returns a result type, written `!` before the type. It is either `ok(value)` or `err(error)`.
+
+```ruka
+const parse_port = (text: string): !u16 {
+    let n = text.parse_int()?
+
+    if (n < 1 or n > 65535) {
+        return err("port out of range: {n}")
+    }
+
+    ok(@cast(n))
+}
+```
+
+A `?` after a call passes an error on: if the call failed, the function returns that error straight away. `catch` handles the error instead, and can name it in parentheses.
+
+```ruka
+let port = parse_port(text) catch 8080
+
+let port = parse_port(text) catch (e) {
+    @println("bad port: {e}")
+    8080
+}
+```
+
+### Files and tests
+
+Each file is a module. `@import` loads another file, and its declarations are reached through the name you give it. Destructuring brings chosen names in directly.
+
+```ruka
+const math = @import("math.ruka")
+const {clamp, lerp} = @import("math.ruka")
+
+let half = math.lerp(0.0, 10.0, 0.5)
+```
+
+The standard library is the package `std`.
+
+```ruka
+const std = @import("std")
+
+const main = () {
+    let text = std.fs.read("notes.txt")?
+
+    @println(text)
+}
+```
+
+A `test` is a description and a block. Tests sit next to the code they check and run with `ruka test`.
+
+```ruka
+const add = (a: int, b: int) {
+    a + b
+}
+
+test "add combines two numbers" {
+    std.testing.expect_eq(add(1, 2), 3)
+    std.testing.expect_eq(add(0, 0), 0)
+}
+```
+
+`ruka new` creates a project, `ruka run` runs it, and `ruka build` compiles it.
+
+## The language in detail
+
+### Declarations
+
+There are three ways to name a value.
+
+| Keyword | Value is known | Can change |
+| --- | --- | --- |
+| `const` | when the program is compiled | no |
+| `let` | when the program runs | no |
+| `var` | when the program runs | yes |
+
+Every declaration needs a value. There is no `x += 1`; write `x = x + 1`.
+
+#### Shadowing
+
+A name can be declared again, which is handy for working on a value in steps.
+
+```ruka
+let line = read_line()
+let line = line.trim()
+```
+
+#### File scope
+
+The top level of a file holds only `const` declarations and tests. Code that runs goes inside functions.
+
+`private` in place of `const` keeps a declaration to its own file. Everything else can be used by files that import it.
+
+```ruka
+const limit = 64
+private cache_size = 256
+
+private helper = (x) {
+    x * 2
+}
+```
+
+#### Unused names
+
+A name that is never used gives a warning. Start it with `_` to say that is intended.
+
+```ruka
+for (_ in 0..3) {
+    @println("tick")
+}
+```
+
+### Numbers
+
+#### Integer and float types
+
+`int` and `float` are the everyday number types. Sized types are there when the size matters.
+
+| Kind | Types |
+| --- | --- |
+| Signed integers | `int`, `i8`, `i16`, `i32`, `i64`, `i128` |
+| Unsigned integers | `uint`, `u8`, `u16`, `u32`, `u64`, `u128` |
+| Floats | `float` (the same as `f64`), `f32`, `f64` |
+
+Any width works, such as `u3` or `i17`.
+
+#### Writing numbers
+
+```ruka
+let decimal = 1_000_000
+let hex = 0xff_80_00
+let octal = 0o755
+let binary = 0b1111_0000
+let half = 0.5
+let large = 6.022e23
+```
+
+A number takes the type that is expected where it is used, as long as its value fits.
+
+```ruka
+let ratio: float = 1
+let small: u8 = 200
+
+// error: 300 does not fit in a u8
+let wrong: u8 = 300
+```
+
+#### Converting
+
+A number converts on its own only when nothing can be lost, such as `u8` to `int` or `int` to `float`. Any other conversion uses `@cast`, which takes the type to convert to from where its result goes.
+
+```ruka
+let big = 300
+let small: u8 = @cast(big / 2)
+let whole: int = @cast(2.7)
+```
+
+#### Overflow and division
+
+Arithmetic that goes past the range of its type stops the program. `+%`, `-%`, and `*%` wrap around instead.
+
+```ruka
+let level: u8 = 250
+
+// wraps around to 4
+let wrapped = level +% 10
+```
+
+Dividing integers drops the fraction, and `%` gives the remainder. Dividing by zero stops the program.
+
+### Text
+
+#### Strings
+
+A string is text in double quotes. `{…}` inside a string inserts a value; write `\{` and `\}` for literal braces.
+
+```ruka
+let name = "Ruka"
+let greeting = "hello, {name}!"
+let braces = "\{not inserted\}"
+```
+
+The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, and `\u{…}` for a character by its code.
+
+Strings cannot be changed; operations on them give new strings. `len()` counts bytes, and `runes()` gives the characters one at a time.
+
+```ruka
+let word = "héllo"
+
+// 6 bytes
+let bytes = word.len()
+
+// 5 characters
+let letters = word.rune_count()
+
+for (letter in word.runes()) {
+    @println("{letter}")
+}
+```
+
+#### Multiline strings
+
+A multiline string starts and ends with `|"` on its own line. Each line of text starts with `|`.
+
+```ruka
+let report =
+    |"
+    | hello {name}!
+    | this is the second line
+    |"
+```
+
+#### Characters
+
+A single character is written in single quotes and has the type `rune`.
+
+```ruka
+let letter = 'a'
+let newline = '\n'
+let smile = '\u{1F600}'
+```
+
+### Operators
+
+From the loosest to the tightest:
+
+| Operators | Meaning |
+| --- | --- |
+| `\|>` | pipe |
+| `or`, `catch` | logical or, fallbacks |
+| `and` | logical and |
+| `==` `!=` | equality |
+| `<` `<=` `>` `>=` | comparison |
+| `..` `..=` | ranges |
+| `\|` | bitwise or |
+| `^` | bitwise xor |
+| `&` | bitwise and |
+| `<<` `>>` | shifts |
+| `+` `-` `+%` `-%` | addition, subtraction |
+| `*` `/` `%` `*%` | multiplication, division, remainder |
+| `**` | power |
+| `not`, `-` | negation |
+
+`and` and `or` stop as soon as the answer is known. `not` flips a `bool`, and flips every bit of an integer.
+
+#### Pipe
+
+`x |> f(y)` is another way to write `f(x, y)`. It lets a chain of calls read from left to right.
+
+```ruka
+let result = text
+    |> trim()
+    |> split(",")
+    |> first()
+```
+
+#### Assignment
+
+Assignment is a statement and has no value, so it cannot be used inside a condition. The name being assigned must be a `var`.
+
+### Arrays in detail
+
+There are three kinds of array.
+
+| Type | Kind | Behaviour |
+| --- | --- | --- |
+| `[..]int` | growable | Can `push` and `pop`. Assigning it shares the same array. |
+| `[3]int` | fixed | Always three items. Assigning it copies. |
+| `[]int` | view | A window onto part of another array. |
+
+An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.
+
+```ruka
+// a [..]int
+let numbers = {1, 2, 3}
+
+// a [..]u8
+let bytes = [..]u8 {1, 2}
+
+// a [2]int
+let pair = [] {1, 2}
+let rgb: [3]u8 = {255, 128, 0}
+```
+
+#### Slices
+
+`numbers[1..3]` is a view of items 1 and 2. A view shares memory with the array it came from.
+
+```ruka
+let numbers = {10, 20, 30, 40}
+
+// items 1 and 2: {20, 30}
+let middle = numbers[1..3]
+
+// from item 2 on: {30, 40}
+let rest = numbers[2..]
+```
+
+A function that only reads or writes items takes a view, and then accepts every kind of array.
+
+```ruka
+const sum = (values: []int) {
+    var total = 0
+
+    for (value in values) {
+        total = total + value
+    }
+
+    total
+}
+
+let all = sum(numbers)
+let some_of_them = sum(numbers[1..3])
+```
+
+#### Out of range
+
+`numbers[9]` stops the program when there is no item 9. `numbers.get(9)` gives an option instead.
+
+```ruka
+let tenth = numbers.get(9) or 0
+```
+
+#### Ranges
+
+`a..b` stops before `b`, and `a..=b` includes it. A range is a value of its own.
+
+```ruka
+let digits = 0..=9
+
+for (digit in digits) {
+    @println("{digit}")
+}
+```
+
+#### Maps and sets
+
+Maps and sets come from the standard library. Looking up a key gives an option.
+
+```ruka
+const std = @import("std")
+
+let ages = std.map(string, int).from({ana = 31, bo = 27})
+let ana = ages["ana"] or 0
+```
+
+### Records in detail
+
+#### Defaults and private fields
+
+A field can have a default value, and is then optional when building the record. A `private` field can only be used in the file that defines the record.
+
+```ruka
+const config = record {
+    title: string,
+    width: u32 = 800,
+    height: u32 = 600,
+    private retries: int = 3
+}
+
+let settings = config {title = "app"}
+```
+
+#### Inline records
+
+A record type can be written wherever a type goes, without a name. This suits a function that returns several values.
+
+```ruka
+const divmod = (a: int, b: int): record { quot: int, rem: int } {
+    let quot = a / b
+    let rem = a % b
+
+    {quot, rem}
+}
+
+let {quot, rem} = divmod(7, 2)
+```
+
+A record literal needs a type from somewhere: the type in front of it, an annotation, a parameter, or a function's result.
+
+```ruka
+// error: the type of this record is unknown
+let p = {x = 1.0, y = 2.0}
+```
+
+### Variants in detail
+
+A tag is written like a call when it carries a value and bare when it does not. When the variant type is already known, the type's name can be left off.
+
+```ruka
+const shape = variant {
+    circle: float,
+    rect: record { w: float, h: float },
+    empty
+}
+
+let a: shape = circle(2.0)
+let b = shape.empty
+```
+
+#### Tag values
+
+A variant whose tags carry nothing can give each tag a number. `@cast` converts between the two.
+
+```ruka
+const opcode = variant(u8) {
+    load = 0x01,
+    store = 0x02,
+    halt = 0xFF
+}
+
+let byte: u8 = @cast(opcode.halt)
+```
+
+### Patterns
+
+A pattern describes the shape of a value and names its parts. Patterns are used in `match`, in declarations, in loops, and in conditions.
+
+| Pattern | Example | Matches |
+| --- | --- | --- |
+| Name | `x` | anything, and names it |
+| Wildcard | `_` | anything |
+| Literal | `0`, `"yes"`, `'a'` | that value |
+| Range | `1..=9`, `..0`, `100..` | a value in the range |
+| Tag | `some(x)`, `none`, `rect({w, h})` | that tag of a variant |
+| Record | `{x, y}` | a record, taking out the named fields |
+| Array | `{first, second}` | an array, taking out items in order |
+| Alternatives | `'a' or 'e'` | either pattern |
+
+#### Destructuring
+
+A pattern in a declaration takes a value apart.
+
+```ruka
+let {x, y} = position
+
+// names the field x as left
+let {x as left} = position
+
+// the first two items
+let {red, green} = rgb
+```
+
+Taking items out of a growable array gives options, since the array may be shorter.
+
+```ruka
+let {first, second} = numbers
+
+let start = first or 0
+```
+
+#### Guards
+
+A match case can add a condition after `if`.
+
+```ruka
+let label = match (temperature) {
+    t if t < 0 => "freezing",
+    0..=15 => "cold",
+    16..=25 => "mild",
+    else => "hot"
+}
+```
+
+#### Naming the whole value
+
+`as` names the whole value as well as its parts.
+
+```ruka
+match (find_user(id)) {
+    some(user) as found => remember(found),
+    none => @println("no such user")
+}
+```
+
+#### Patterns in conditions and loops
+
+`if` and `while` can test a pattern with `=`. A `for` loop with a pattern skips the items that do not match.
+
+```ruka
+if (some(user) = find_user(id)) {
+    @println("hello, {user.name}")
+}
+
+while (some(line) = input.next()) {
+    process(line)
+}
+
+for (ok(row) in rows) {
+    handle(row)
+}
+```
+
+### Control flow in detail
+
+#### Branches
+
+A branch of `if`, `while`, or `for` is a block or a single expression. Within one `if` chain every branch must be the same kind.
+
+```ruka
+let sign = if (n > 0) 1 else if (n < 0) -1 else 0
+
+// error: mix of block and expression branches
+if (ready) start() else {
+    stop()
+}
+```
+
+An `if` without `else` has no value.
+
+#### Loops with a value
+
+`break` can carry a value out of a loop. The loop then gives an option: `some` of the value, or `none` when the loop ran to its end.
+
+```ruka
+let first_negative = for (number in numbers) {
+    if (number < 0) break number
+}
+```
+
+#### Labels
+
+A label names a loop so that `break` and `continue` can reach it from an inner loop.
+
+```ruka
+outer: for (row in grid) {
+    for (cell in row) {
+        if (cell < 0) continue outer
+
+        process(cell)
+    }
+}
+```
+
+#### Changing items in a loop
+
+Loop variables cannot be changed unless the loop says `var`.
+
+```ruka
+for (var score in scores) {
+    score = score * 2
+}
+```
+
+#### Defer
+
+`defer` runs an expression when the surrounding block ends, however it ends. Several defers run last to first. `errdefer` runs only when the function is returning an error.
+
+```ruka
+const std = @import("std")
+
+const save = (path: string, data: string): !void {
+    let file = std.fs.create(path)?
+
+    defer file.close()
+    errdefer std.fs.remove(path)
+
+    file.write(data)?
+}
+```
+
+### Functions in detail
+
+#### Parameter and result types
+
+A parameter's type is worked out from the function's body. When the body does not settle it, write the type.
+
+```ruka
+const double = (n) {
+    // n is an int
+    n * 2
+}
+
+const half = (x) {
+    // x is a float
+    x * 0.5
+}
+
+const area = (w: float, h: float) {
+    w * h
+}
+```
+
+The result type is worked out from the body as well. It goes after the parameters when you want to state it.
+
+```ruka
+const ratio = (a: int, b: int): float {
+    @cast(a) / @cast(b)
+}
+```
+
+#### Named parameters
+
+A parameter marked `~` is passed by name, after the other arguments.
+
+```ruka
+const greet = (message: string, ~name: string) {
+    "{message}, {name}!"
+}
+
+let a = greet("Hello", name = "World")
+```
+
+A variable with the same name as the parameter can be passed on its own.
+
+```ruka
+let name = "Ruka"
+let b = greet("Hello", name)
+```
+
+A named parameter with an option type can be left out.
+
+```ruka
+const label = (~name: string, ~title: ?string) {
+    if (some(t) = title) "{t} {name}" else name
+}
+
+let plain = label(name = "Ruka")
+let formal = label(name = "Ruka", title = "Dr.")
+```
+
+#### Trailing functions
+
+When the last argument is a function, it can go after the call's parentheses.
+
+```ruka
+let doubled = numbers.map() (n) { n * 2 }
+
+numbers.each() (n) {
+    @println("{n}")
+}
+
+timed() () {
+    heavy_work()
+}
+```
+
+#### Function types
+
+The type of a function lists its parameter types and its result after `->`.
+
+```ruka
+const apply = (f: (int) -> int, x: int) {
+    f(x)
+}
+
+let nine = apply((n) { n * n }, 3)
+```
+
+#### Closures
+
+A function can use variables from the code around it, and can change them when they are `var`.
+
+```ruka
+const make_counter = () {
+    var count = 0
+
+    () {
+        count = count + 1
+        count
+    }
+}
+
+let next = make_counter()
+let one = next()
+let two = next()
+```
+
+### Methods in detail
+
+#### Kinds of method
+
+What goes in the parentheses after a method's name decides how it uses the value.
+
+| Written | Meaning |
+| --- | --- |
+| `(self)` | reads the value |
+| `(var self)` | can change the value |
+| `(move self)` | uses the value up; see [Ownership](#ownership) |
+| `(point)` | belongs to the type `point` itself |
+
+Methods are declared in the same file as their type. When the file has several types that could fit, give `self` a type: `(self: point)`.
+
+A constant can belong to a type in the same way as a function.
+
+```ruka
+const origin (point) = point {x = 0.0, y = 0.0}
+
+let start = point.origin
+```
+
+#### Methods as values
+
+A method without its call is a function value.
+
+```ruka
+// a function of type () -> float
+let measure = p.length
+let lengths = points.map(point.length)
+```
+
+#### Adding methods to other types
+
+To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own that keeps everything the original had.
+
+```ruka
+const meters = float
+
+const to_feet (self) = () {
+    @cast(float, self) * 3.28084
+}
+
+let height: meters = 1.8
+let feet = height.to_feet()
+```
+
+`override` in place of `const` replaces a method the original already had.
+
+```ruka
+override format (self) = () {
+    "{@cast(float, self)} m"
+}
+```
+
+#### A file as a type
+
+A file often defines one main type, named `t`, together with its methods. The file's name then reads as the type's name.
+
+```ruka
+// vector.ruka
+const t = record { x: float, y: float }
+
+const new (t) = (x: float, y: float) {
+    t {x, y}
+}
+
+const length (self) = () {
+    (self.x * self.x + self.y * self.y).sqrt()
+}
+```
+
+```ruka
+// main.ruka
+const vector = @import("vector.ruka")
+
+const main = () {
+    let v = vector.new(3.0, 4.0)
+
+    @println("{v.length()}")
+}
+```
+
+### Interfaces
+
+An interface is a list of methods. Any type that has those methods fits the interface; nothing needs to be declared.
+
+```ruka
+const shape = interface {
+    area(self): () -> float,
+    perimeter(self): () -> float
+}
+
+const describe_all = (items: []shape) {
+    for (item in items) {
+        @println("{item.area()}")
+    }
+}
+```
+
+An array of an interface type can hold values of different types.
+
+```ruka
+let shapes: [..]shape = {circle_a, square_b}
+```
+
+An interface can include another by naming it.
+
+```ruka
+const drawable = interface {
+    shape,
+    draw(self): (ref(canvas)) -> void
+}
+```
+
+`@satisfies(circle, shape)` at the top of a file checks that a type fits, and reports what is missing.
+
+#### Interfaces the language uses
+
+Giving a type one of these methods makes the matching feature work on it.
+
+| Method | Makes this work |
+| --- | --- |
+| `format` | `"{value}"`, `@println` |
+| `eq` | `==`, `!=` |
+| `compare` | `<`, `<=`, `>`, `>=` |
+| `iter` | `for` |
+| `add`, `sub`, `mul`, `div`, `rem`, `pow`, `neg` | `+`, `-`, `*`, `/`, `%`, `**`, unary `-` |
+| `index`, `set_index` | `value[i]`, `value[i] = x` |
+| `cast` | `@cast` |
+
+```ruka
+const add (self) = (other: point) {
+    point {x = self.x + other.x, y = self.y + other.y}
+}
+
+let sum = p + q
+```
+
+Every type gets `eq` and `format` without writing them: two values are equal when their fields are equal, and a value prints as it would be written.
+
+### Errors in detail
+
+#### Error types
+
+An error can be any type. A variant is a common choice, since `match` can then tell the cases apart.
+
+```ruka
+const parse_error = variant {
+    empty,
+    bad_digit: rune
+}
+
+const parse_digit = (text: string): int!parse_error {
+    if (text.len() == 0) {
+        return err(empty)
+    }
+
+    let letter = text.runes().first()
+
+    if (letter < '0' or letter > '9') {
+        return err(bad_digit(letter))
+    }
+
+    ok(@cast(letter - '0'))
+}
+```
+
+`!int` leaves the error type to be worked out from the body. `int!parse_error` states it.
+
+#### Passing errors on
+
+`?` after a result gives the value, or returns the error from the current function. On an option it returns `none`.
+
+```ruka
+const std = @import("std")
+
+const first_line = (path: string): !string {
+    let text = std.fs.open(path)?.read_all()?
+
+    ok(text.lines().first())
+}
+```
+
+#### Fallbacks
+
+`or` gives a fallback for an option, and `catch` for a result. A fallback can also leave the function or the loop.
+
+```ruka
+let port = settings.find("port") or 8080
+let count = parse_digit(text) catch 0
+
+for (line in lines) {
+    let value = parse_digit(line) catch continue
+
+    total = total + value
+}
+```
+
+#### Unwrapping
+
+`!` after an option or result gives the value, and stops the program when there is none. Use it when a missing value would be a bug.
+
+```ruka
+let home = environment.get("HOME")!
+```
+
+#### Panics
+
+A panic stops the program with a message and a stack trace. Overflow, an index out of range, and a failed `!` all panic, and `@panic("message")` does so directly. A panic cannot be caught, so use results for failures you expect.
+
+### Values and sharing
+
+#### Copies and shared values
+
+Numbers, strings, records, variants, and fixed arrays are copied when they are assigned or passed. Growable arrays, views, and maps are shared: both names refer to the same data. `clone()` makes a separate copy.
+
+```ruka
+var a = point {x = 1.0, y = 2.0}
+var b = a
+
+// changes only b: a.x is still 1.0
+b.x = 9.0
+
+var first = {1, 2}
+var second = first
+
+// changes both: first also has 3 items
+second.push(3)
+```
+
+#### What `let` protects
+
+Nothing reached through a `let` can be changed, including the items of an array. To get a version you can change, clone it.
+
+```ruka
+let fixed = {1, 2, 3}
+
+// error: fixed cannot be changed
+fixed.push(4)
+
+var copy = fixed.clone()
+copy.push(4)
+```
+
+#### Parameters that change their argument
+
+A function cannot change its parameters. A `var` parameter is the exception: it changes the caller's variable, and the call says `var` too.
+
+```ruka
+const reset = (var p: point) {
+    p.x = 0.0
+    p.y = 0.0
+}
+
+var cursor = point {x = 3.0, y = 4.0}
+
+reset(var cursor)
+```
+
+#### References
+
+`ref(value)` makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly.
+
+```ruka
+var shared = ref(point {x = 0.0, y = 0.0})
+var other = shared
+
+// shared.x becomes 5.0 as well
+other.x = 5.0
+```
+
+### Braces and lines
+
+Braces write both blocks and literals. Which one you get depends on where the `{` is.
+
+- After a function's parameters, after `if (…)`, `while (…)`, `for (…)`, `else`, and `catch`, it is a block.
+- After the `=>` of a match case, it is a literal if it has a comma in it, and a block otherwise.
+- Anywhere else, it is a literal.
+
+```ruka
+const corner = (flipped: bool) {
+    match (flipped) {
+        true => point {x = 1.0, y = 0.0},
+        false => {
+            @println("not flipped")
+
+            point {x = 0.0, y = 1.0}
+        }
+    }
+}
+```
+
+Items in a literal, parameters, arguments, fields in a type, and match cases are separated by commas. A comma after the last one is allowed.
+
+Statements are separated by new lines. A line that starts with `.` or an operator carries on from the line above. A line that starts with `(`, `[`, or `{` begins a new statement.
+
+```ruka
+let length = text
+    .trim()
+    .len()
+```
+
+### Files and packages
+
+#### Imports
+
+`@import` gives the public declarations of another file, found relative to the file doing the importing.
+
+```ruka
+const math = @import("math.ruka")
+const {clamp, lerp} = @import("math.ruka")
+```
+
+#### Packages
+
+A package is a folder with a `package.ruka` file that describes it.
+
+```ruka
+{
+    name = "shapes",
+    version = "0.1.0",
+    dependencies = {
+        {name = "geometry", version = "1.2"}
+    }
+}
+```
+
+A program starts in `src/main.ruka`, and a library's public declarations are in `src/lib.ruka`. Other packages are imported by name.
+
+```ruka
+const std = @import("std")
+const geometry = @import("geometry")
+```
+
+`main` returns nothing or a result. An error returned from `main` is printed and the program exits with code 1.
+
+```ruka
+const std = @import("std")
+
+const main = (): !void {
+    let text = std.fs.read("notes.txt")?
+
+    @println(text)
+}
+```
+
+#### The `ruka` tool
+
+| Command | Does |
+| --- | --- |
+| `ruka new` | creates a package |
+| `ruka add` | adds a dependency |
+| `ruka build` | compiles the package |
+| `ruka run` | compiles and runs it |
+| `ruka test` | runs its tests |
+
+#### Doc comments
+
+A comment that opens with `/**` describes the declaration after it. One that opens with `/*!` at the top of a file describes the file.
+
+```ruka
+/*!
+ * Vector math for 2D points.
+ */
+
+/**
+ * A point in 2D space.
+ */
+const point = record { x: float, y: float }
+```
+
+## Advanced
+
+### Ownership
+
+#### Stack storage
+
+Ruka manages memory for you. `local` asks for a value to be kept on the stack, and makes it an error for the value to outlive its function. It works on records, variants, and fixed arrays.
+
+```ruka
+const checksum = (local data: [64]u8) {
+    var total: u32 = 0
+
+    for (byte in data) {
+        total = total +% byte
+    }
+
+    total
+}
+
+local var scratch: [64]u8 = read_block()
+
+let sum = checksum(scratch)
+```
+
+#### Moving
+
+A `move` parameter takes its argument over: the caller cannot use the variable afterwards. The call says `move`. A method takes its value over with `(move self)`.
+
+```ruka
+const std = @import("std")
+
+const close (move self) = () {
+    release(self.handle)
+}
+
+const send = (move buffer: [..]u8) {
+    socket.write(buffer)
+}
+
+let file = std.fs.open(path)!
+
+file.close()
+
+// error: file was moved by close
+file.read()
+
+send(move data)
+```
+
+A `var` that has been moved can be used again once it is given a new value.
+
+`defer file.close()` is the usual way to make sure something is closed.
+
+A closure written with `move` takes over the variables it uses.
+
+```ruka
+let cleanup = move () { file.close() }
+```
+
+### Compile-time code
+
+`const` values are worked out while the program compiles. Any function can be called to produce one, with ordinary code.
+
+```ruka
+const build_squares = () {
+    var table = {}
+
+    for (i in 0..16) {
+        table.push(i * i)
+    }
+
+    table
+}
+
+const squares = build_squares()
+```
+
+Compile-time code can read files in the package with `@read_file` and `@embed`. It cannot write files, use the network, or read the clock.
+
+#### Generic functions
+
+Types are values that exist at compile time. A `const` parameter takes one, and the function then works for any type passed in.
+
+```ruka
+const swap = (const t: type, var a: t, var b: t) {
+    let old = a
+
+    a = b
+    b = old
+}
+
+swap(int, var x, var y)
+```
+
+A `const` argument can be left out when the other arguments settle it.
+
+```ruka
+const largest = (const t: comparable, a: t, b: t) {
+    if (a > b) a else b
+}
+
+let n = largest(4, 9)
+let x = largest(float, 4, 9)
+```
+
+Giving the parameter an interface as its type, as `comparable` above, limits it to types that fit the interface.
+
+#### Functions that build types
+
+A function that returns a type is how generic types are made. It declares the type and its methods, then returns the type.
+
+```ruka
+const stack = (const t: type) {
+    const stack = record {
+        items: [..]t
+    }
+
+    const empty (stack) = () {
+        stack {items = {}}
+    }
+
+    const push (var self) = (item: t) {
+        self.items.push(item)
+    }
+
+    const pop (var self) = () {
+        self.items.pop()
+    }
+
+    stack
+}
+
+var numbers = stack(int).empty()
+
+numbers.push(1)
+```
+
+`stack(int)` is the same type everywhere it is written.
+
+#### `const if` and `const for`
+
+`const if` chooses a branch at compile time, and only that branch is compiled. `const for` repeats its body at compile time, once per item.
+
+```ruka
+const describe = (const t: type, value: t) {
+    var out = ""
+
+    const if (record_info(info) = @type_info(t)) {
+        const for (field in info.fields) {
+            out = out + "{field.name} = {@field(value, field.name)} "
+        }
+    } else {
+        out = "{value}"
+    }
+
+    out
+}
+```
+
+#### Looking at types
+
+| Function | Gives |
+| --- | --- |
+| `@type_of(value)` | the type of a value |
+| `@type_info(t)` | a description of a type: its fields, tags, and so on |
+| `@type(info)` | a type built from such a description |
+| `@field(value, name)` | a field, by a name known at compile time |
+| `@error(message)` | a compile error with your message |
+
+### Tasks
+
+#### Starting and awaiting
+
+`async` in front of a call starts it as a task and carries on without waiting. `.await` waits for a task and gives its result. Any function can be called either way.
+
+```ruka
+const total_size = (a: string, b: string) {
+    let first = async fetch_page(a)
+    let second = async fetch_page(b)
+
+    @println("both requests are on their way")
+
+    let first_page = first.await
+    let second_page = second.await
+
+    first_page.len() + second_page.len()
+}
+```
+
+One task runs at a time. Another task gets to run while the current one is waiting, at an `.await` or during something like reading a file.
+
+#### Lifetime
+
+A task belongs to the block that started it and cannot outlive it. A task that is still running when its block ends is cancelled: it stops where it was waiting, and its `defer`s run.
+
+```ruka
+const warm_cache = (urls: []string) {
+    let first = async fetch_page(urls[0])
+    let second = async fetch_page(urls[1])
+
+    cache.put(first.await)
+
+    // second is cancelled here if it has not finished
+}
+```
+
+#### Waiting for several tasks
+
+`@all` waits for every task and gives all the results.
+
+```ruka
+const fetch_all = (urls: []string) {
+    var requests = {}
+
+    for (url in urls) {
+        requests.push(async fetch_page(url))
+    }
+
+    @all(requests)
+}
+```
+
+Tasks of different types go in a record, and the results come back in a record with the same names.
+
+```ruka
+let user_request = async fetch_user(id)
+let posts_request = async fetch_posts(id)
+
+let loaded = @all({user = user_request, posts = posts_request})
+
+@println("{loaded.user.name} has {loaded.posts.len()} posts")
+```
+
+`@first` waits for whichever task finishes first and gives its result.
+
+```ruka
+let primary = async fetch_page(url)
+let mirror = async fetch_page(mirror_url)
+
+if (ok(page) = @first({primary, mirror})) {
+    show(page)
+}
+```
+
+With a record of tasks, `@first` gives a variant that says which one finished.
+
+```ruka
+let incoming = async socket.receive()
+let typed = async keyboard.read_key()
+
+match (@first({message = incoming, key = typed})) {
+    message(text) => handle_message(text),
+    key(pressed) => handle_key(pressed)
+}
+```
+
+`@timeout` waits for a task for a number of milliseconds, and gives `none` if it takes longer.
+
+```ruka
+let request = async fetch_page(url)
+
+match (@timeout(request, 5000)) {
+    some(page) => show(page),
+    none => @println("timed out after five seconds")
+}
+```
+
+### The prelude
+
+The prelude is what every file can use without importing anything. Its types are written plainly, and its functions and values start with `@`.
+
+#### Types
+
+| Type | Is |
+| --- | --- |
+| `int`, `uint`, `i8` … `i128`, `u8` … `u128` | integers |
+| `float`, `f32`, `f64` | floats |
+| `bool` | `true` or `false` |
+| `string`, `rune` | text, and a single character |
+| `void` | no value |
+| `[..]T`, `[N]T`, `[]T` | growable array, fixed array, view |
+| `?T` | option: `some(value)` or `none` |
+| `!T`, `T!E` | result: `ok(value)` or `err(error)` |
+| `ref(T)` | a shared value |
+| `range(T)` | a range such as `0..10` |
+| `task(T)` | a running call |
+
+#### Functions
+
+| Function | Does |
+| --- | --- |
+| `@print(value)`, `@println(value)` | prints a value, without or with a new line |
+| `@import(path)` | loads a file or a package |
+| `@cast(value)`, `@cast(T, value)` | converts a value to another type |
+| `@panic(message)` | stops the program |
+| `@all(tasks)` | waits for every task |
+| `@first(tasks)` | waits for the first task to finish |
+| `@timeout(task, milliseconds)` | waits for a task for a limited time |
+| `@satisfies(t, interface)` | checks that a type fits an interface |
+| `@type_of(value)`, `@type_info(t)`, `@type(info)`, `@field(value, name)` | look at types at compile time |
+| `@error(message)` | reports a compile error |
+| `@embed(path)`, `@read_file(path)`, `@list_dir(path)` | read files at compile time |
+| `@uint(width)`, `@int(width)` | an integer type of a given width |
+| `@size_of(t)`, `@align_of(t)` | the size and alignment of a type |
+| `@target()` | the system being compiled for |
+| `@location()` | the current file and line |
+
+### Extensions
+
+An extension adds features to the language for one kind of work. A package turns one on in its `package.ruka`.
+
+```ruka
+{
+    name = "todo-app",
+    version = "0.1.0",
+    extensions = {"bloom"}
+}
+```
+
+Two are planned:
+
+- [Bloom](./bloom.md) is for web apps: components written in Ruka with HTML-like markup.
+- [Root](./root.md) is for hardware: logic written in Ruka that runs on an FPGA.

@@ -24,9 +24,17 @@
 
 <footer class="site-footer">
 	<p>
-		Colour palette by <a href="https://rosepinetheme.com" target="_blank" rel="noopener noreferrer">Rosé Pine</a>
+		Colour palette by <a
+			href="https://rosepinetheme.com"
+			target="_blank"
+			rel="noopener noreferrer">Rosé Pine</a
+		>
 		&mdash;
-		<a href="https://www.github.com/ruka-lang/ruka/blob/main/copyright" target="_blank" rel="noopener noreferrer">Copyright</a>
+		<a
+			href="https://www.github.com/ruka-lang/ruka/blob/main/copyright"
+			target="_blank"
+			rel="noopener noreferrer">Copyright</a
+		>
 	</p>
 </footer>
 

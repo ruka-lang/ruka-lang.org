@@ -31,6 +31,17 @@
 		onChange
 	}: Props = $props();
 
+	// A select is as wide as the browser thinks its text is, and browsers
+	// disagree, so the width is set here from the longest label.
+	const longestLabel = $derived(
+		Math.max(
+			0,
+			...(groups?.flatMap((group) => group.options) ?? options ?? []).map(
+				(option) => option.label.length
+			)
+		)
+	);
+
 	function handleChange(event: Event) {
 		const next = (event.target as HTMLSelectElement).value;
 		value = next;
@@ -38,7 +49,14 @@
 	}
 </script>
 
-<select class="select" aria-label={ariaLabel} {value} {disabled} onchange={handleChange}>
+<select
+	class="select"
+	aria-label={ariaLabel}
+	{value}
+	{disabled}
+	onchange={handleChange}
+	style:--label-length={longestLabel}
+>
 	{#if groups}
 		{#each groups as group (group.label)}
 			<optgroup label={group.label}>
@@ -57,10 +75,17 @@
 <style>
 	.select {
 		font: inherit;
-		font-size: 12px;
-		padding: 7px 14px;
+		font-size: var(--fs-sm);
+		/* One `ch` per character is more than proportional text needs, which
+		 * leaves room for the letter spacing; the rest is the padding. */
+		box-sizing: border-box;
+		width: calc(var(--label-length) * 1ch + 50px);
+		/* Room on the right for the arrow @tailwindcss/forms draws there, so
+		 * the label never runs under it. */
+		padding: 7px 36px 7px 14px;
 		border: 1px solid var(--ui-border);
-		background: var(--ui-select-bg);
+		/* Colour only: the shorthand would remove the arrow image. */
+		background-color: var(--ui-select-bg);
 		color: var(--ui-select-fg);
 		border-radius: var(--ui-border-radius);
 		cursor: pointer;

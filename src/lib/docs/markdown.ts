@@ -1,7 +1,10 @@
-// Converts the spec markdown in docs/ into Svelte markup for the reference
-// and grammar routes. It handles only the subset of markdown those files use:
+// Converts markdown into Svelte markup for the documentation routes: the
+// site's own pages in content/ and the grammar in ../ruka/docs. It handles
+// only the subset of markdown those files use:
 // headings, paragraphs, bullet lists, tables, fenced code, inline code,
 // emphasis, and links. Run through scripts/generate-docs.ts.
+
+import { highlightEbnf } from "../highlight/ebnf";
 
 export type TocSection = {
 	id: string;
@@ -35,21 +38,35 @@ function escapeText(text: string): string {
 		.replace(/}/g, "&#125;");
 }
 
+function escapeHtml(text: string): string {
+	return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 // Contents of a JS template literal.
 function escapeTemplate(text: string): string {
 	return text.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
 }
 
-// Doc files that have a route on the site, so links between them keep
+export type ConvertOptions = {
+	// Turns Ruka source into highlighted HTML. Without one, code is shown
+	// uncoloured.
+	highlight?: (code: string) => string;
+	// Where an anchor lives when it is not on this page: heading id to href.
+	anchors?: Record<string, string>;
+};
+
+// Markdown files that have a route on the site, so links between them keep
 // working after conversion.
 const docRoutes: Record<string, string> = {
 	"./reference.md": "/reference",
 	"./grammar.md": "/grammar",
-	"./web.md": "/bloom",
-	"./hdl.md": "/root"
+	"./bloom.md": "/bloom",
+	"./root.md": "/root"
 };
 
-function linkTarget(href: string): string {
+function linkTarget(href: string, anchors: Record<string, string>): string {
+	if (href.startsWith("#")) return anchors[href.slice(1)] ?? href;
+
 	const [file, anchor] = href.split("#", 2);
 	const route = docRoutes[file!];
 	if (route === undefined) return href;
@@ -59,7 +76,7 @@ function linkTarget(href: string): string {
 
 // Inline code is cut out first so operators like `*` inside it are never
 // mistaken for emphasis; the pieces are restored after the other rules run.
-function convertInline(text: string): string {
+function convertInlineText(text: string, anchors: Record<string, string>): string {
 	const codeSpans: string[] = [];
 	const withPlaceholders = text.replace(/`([^`]+)`/g, (_, code: string) => {
 		codeSpans.push(`<code>${escapeText(code.replace(/\\\|/g, "|"))}</code>`);
@@ -68,7 +85,7 @@ function convertInline(text: string): string {
 
 	const converted = escapeText(withPlaceholders)
 		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label: string, href: string) => {
-			return `<a href="${linkTarget(href)}">${label}</a>`;
+			return `<a href="${linkTarget(href, anchors)}">${label}</a>`;
 		})
 		.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
 		.replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
@@ -85,7 +102,7 @@ function tableCells(row: string): string[] {
 	return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim());
 }
 
-function renderTable(rows: string[]): string {
+function renderTable(rows: string[], convertInline: (text: string) => string): string {
 	const header = tableCells(rows[0]!);
 	const bodyRows = rows.slice(2).map(tableCells);
 
@@ -100,12 +117,27 @@ function renderTable(rows: string[]): string {
 	return `<table>\n<thead><tr>${headHtml}</tr></thead>\n<tbody>\n${bodyHtml}\n</tbody>\n</table>`;
 }
 
-function renderCode(language: string, code: string): string {
-	if (language === "ruka") return `<CodeBlock code={\`${escapeTemplate(code)}\`} />`;
+function renderCode(
+	language: string,
+	code: string,
+	highlight: (code: string) => string
+): string {
+	if (language === "ruka")
+		return `<CodeBlock html={\`${escapeTemplate(highlight(code))}\`} />`;
+	if (language === "ebnf")
+		return `<CodeBlock html={\`${escapeTemplate(highlightEbnf(code))}\`} />`;
+
 	return `<pre class="${language || "plain"}"><code>{\`${escapeTemplate(code)}\`}</code></pre>`;
 }
 
-export function convertMarkdown(markdown: string): ConvertedPage {
+export function convertMarkdown(
+	markdown: string,
+	options: ConvertOptions = {}
+): ConvertedPage {
+	const highlight = options.highlight ?? escapeHtml;
+	const anchors = options.anchors ?? {};
+	const convertInline = (text: string) => convertInlineText(text, anchors);
+
 	const lines = markdown.replace(/\r\n/g, "\n").split("\n");
 	const out: string[] = [];
 	const sections: TocSection[] = [];
@@ -136,7 +168,7 @@ export function convertMarkdown(markdown: string): ConvertedPage {
 			while (i < lines.length && !lines[i]!.startsWith("```"))
 				codeLines.push(lines[i++]!);
 			i++;
-			out.push(renderCode(fence[1]!, codeLines.join("\n")));
+			out.push(renderCode(fence[1]!, codeLines.join("\n"), highlight));
 			continue;
 		}
 
@@ -175,7 +207,7 @@ export function convertMarkdown(markdown: string): ConvertedPage {
 		if (line.startsWith("|")) {
 			const rows: string[] = [];
 			while (i < lines.length && lines[i]!.startsWith("|")) rows.push(lines[i++]!);
-			out.push(renderTable(rows));
+			out.push(renderTable(rows, convertInline));
 			continue;
 		}
 
@@ -208,4 +240,71 @@ export function convertMarkdown(markdown: string): ConvertedPage {
 	if (sectionOpen) out.push("</section>");
 
 	return { title, sections, body: out.join("\n") };
+}
+
+export type ReferencePart = {
+	slug: string;
+	title: string;
+	sections: TocSection[];
+	body: string;
+};
+
+// The reference is one markdown file shown as one page per part. Its `##`
+// headings are the parts; everything under a part moves up one heading level
+// to make that part's page.
+export function convertReference(
+	markdown: string,
+	options: ConvertOptions = {}
+): { title: string; parts: ReferencePart[] } {
+	const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+	const rawParts: string[][] = [];
+	let title = "";
+	let inCode = false;
+
+	for (const line of lines) {
+		if (line.startsWith("```")) inCode = !inCode;
+
+		const heading = inCode ? null : line.match(/^(#{1,4})(\s+.*)$/);
+
+		if (heading === null) {
+			rawParts[rawParts.length - 1]?.push(line);
+			continue;
+		}
+
+		const level = heading[1]!.length;
+
+		if (level === 1) title = heading[2]!.trim().replace(/`/g, "");
+		if (level === 2) rawParts.push([]);
+		if (level >= 2)
+			rawParts[rawParts.length - 1]?.push("#".repeat(level - 1) + heading[2]);
+	}
+
+	const sources = rawParts.map((partLines) => partLines.join("\n"));
+
+	// Every heading's home, so a link to an anchor reaches the right page.
+	const anchors: Record<string, string> = {};
+
+	for (const source of sources) {
+		const page = convertMarkdown(source);
+		const slug = slugify(page.title);
+
+		for (const section of page.sections) {
+			for (const { id } of [section, ...(section.children ?? [])]) {
+				anchors[id] ??= `/reference/${slug}#${id}`;
+			}
+		}
+	}
+
+	const parts = sources.map((source) => {
+		const page = convertMarkdown(source, { ...options, anchors });
+
+		return {
+			slug: slugify(page.title),
+			title: page.title,
+			sections: page.sections,
+			body: page.body
+		};
+	});
+
+	return { title, parts };
 }

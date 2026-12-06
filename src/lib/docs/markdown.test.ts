@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertMarkdown, slugify } from "./markdown";
+import { convertMarkdown, convertReference, slugify } from "./markdown";
 
 describe("slugify", () => {
 	it("follows GitHub's heading anchors", () => {
@@ -47,17 +47,28 @@ describe("convertMarkdown", () => {
 		expect(page.body).toContain('<h3 id="strings-1">');
 	});
 
-	it("renders ruka code blocks with the highlighter component", () => {
-		const page = convertMarkdown("# T\n\n```ruka\nlet s = `{x}` \\n ${y}\n```\n");
-
-		expect(page.body).toContain("<CodeBlock code={`let s = \\`{x}\\` \\\\n \\${y}`} />");
-	});
-
-	it("renders ebnf blocks as preformatted grammar", () => {
-		const page = convertMarkdown('# T\n\n```ebnf\nblock ::= "{" stmt* "}"\n```\n');
+	it("renders ruka code blocks as html from the given highlighter", () => {
+		const highlight = (code: string) => `<b>${code}</b>`;
+		const page = convertMarkdown("# T\n\n```ruka\nlet s = `{x}` \\n ${y}\n```\n", {
+			highlight
+		});
 
 		expect(page.body).toContain(
-			'<pre class="ebnf"><code>{`block ::= "{" stmt* "}"`}</code></pre>'
+			"<CodeBlock html={`<b>let s = \\`{x}\\` \\\\n \\${y}</b>`} />"
+		);
+	});
+
+	it("escapes html in ruka code blocks when no highlighter is given", () => {
+		const page = convertMarkdown("# T\n\n```ruka\na < b\n```\n");
+
+		expect(page.body).toContain("<CodeBlock html={`a &lt; b`} />");
+	});
+
+	it("renders ebnf blocks highlighted, in the same component as ruka code", () => {
+		const page = convertMarkdown("# T\n\n```ebnf\nblock ::= stmt\n```\n");
+
+		expect(page.body).toContain(
+			'<CodeBlock html={`<span class="ruka-hl-function">block</span> <span class="ruka-hl-keyword">::=</span> stmt`} />'
 		);
 	});
 
@@ -81,7 +92,7 @@ describe("convertMarkdown", () => {
 
 	it("maps the extension pages and their anchors to routes", () => {
 		const page = convertMarkdown(
-			"# T\n\nSee [Bloom](./web.md), [Root](./hdl.md), and [tasks](./reference.md#asynchronous-code)."
+			"# T\n\nSee [Bloom](./bloom.md), [Root](./root.md), and [tasks](./reference.md#asynchronous-code)."
 		);
 
 		expect(page.body).toContain(
@@ -109,6 +120,78 @@ describe("convertMarkdown", () => {
 		expect(page.body).toContain("<thead><tr><th>Op</th><th>Meaning</th></tr></thead>");
 		expect(page.body).toContain(
 			"<tbody>\n<tr><td><code>|&gt;</code></td><td>pipe</td></tr>\n</tbody>"
+		);
+	});
+
+	it("sends anchors to the page that holds them when given a map", () => {
+		const page = convertMarkdown("# T\n\nSee [moving](#moving) and [here](#here).", {
+			anchors: { moving: "/reference/ownership#moving" }
+		});
+
+		expect(page.body).toContain(
+			'See <a href="/reference/ownership#moving">moving</a> and <a href="#here">here</a>.'
+		);
+	});
+});
+
+describe("convertReference", () => {
+	const reference = [
+		"# Reference",
+		"",
+		"Intro.",
+		"",
+		"## Getting started",
+		"",
+		"### A first program",
+		"",
+		"Start at `main`.",
+		"",
+		"### Values",
+		"",
+		"See [moving](#moving).",
+		"",
+		"#### Numbers",
+		"",
+		"Whole numbers.",
+		"",
+		"## Advanced",
+		"",
+		"### Ownership",
+		"",
+		"#### Moving",
+		"",
+		"Back to [values](#values).",
+		""
+	].join("\n");
+
+	it("makes one page per part, with its sections and their entries as contents", () => {
+		const { title, parts } = convertReference(reference);
+
+		expect(title).toBe("Reference");
+		expect(parts.map((part) => part.slug)).toEqual(["getting-started", "advanced"]);
+		expect(parts[0]!.title).toBe("Getting started");
+		expect(parts[0]!.sections).toEqual([
+			{ id: "a-first-program", title: "A first program" },
+			{ id: "values", title: "Values", children: [{ id: "numbers", title: "Numbers" }] }
+		]);
+	});
+
+	it("renders a part with its title, sections, and entries one heading level up", () => {
+		const { parts } = convertReference(reference);
+		const body = parts[0]!.body;
+
+		expect(body).toContain("<h1>Getting started</h1>");
+		expect(body).toContain('<h2 id="values">Values</h2>');
+		expect(body).toContain('<h3 id="numbers">Numbers</h3>');
+		expect(body).not.toContain("Moving");
+	});
+
+	it("links anchors to the part that holds them", () => {
+		const { parts } = convertReference(reference);
+
+		expect(parts[0]!.body).toContain('<a href="/reference/advanced#moving">moving</a>');
+		expect(parts[1]!.body).toContain(
+			'<a href="/reference/getting-started#values">values</a>'
 		);
 	});
 });

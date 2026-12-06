@@ -9,9 +9,7 @@
 
 	const links: NavLink[] = [
 		{ href: "/reference", label: "Reference" },
-		{ href: "/grammar", label: "Grammar" },
-		{ href: "/bloom", label: "Bloom" },
-		{ href: "/root", label: "Root" }
+		{ href: "/grammar", label: "Grammar" }
 	];
 
 	function isActive(href: string): boolean {
@@ -26,7 +24,7 @@
 	// every 8 seconds. The data-accent attribute on <html> drives the CSS vars
 	// defined in tokens.css so every site-wide use of --accent updates together.
 	const accentNames = ["berry"] as const; //["berry", "amber", "emerald"] as const;
-	const accentLogos = [logoBerry] as const;//[logoBerry, logoAmber, logoEmerald] as const;
+	const accentLogos = [logoBerry] as const; //[logoBerry, logoAmber, logoEmerald] as const;
 	let accentIndex = $state(0);
 
 	//$effect(() => {
@@ -43,7 +41,13 @@
 
 <header class="site-header">
 	<a class="brand" href="/" aria-label="Ruka home">
-		<img class="brand-logo" src={accentLogos[accentIndex]} alt="" width="23" height="23" />
+		<img
+			class="brand-logo"
+			src={accentLogos[accentIndex]}
+			alt=""
+			width="23"
+			height="23"
+		/>
 		<span class="brand-name">Ruka</span>
 	</a>
 
@@ -78,8 +82,9 @@
 	.site-header {
 		display: flex;
 		align-items: center;
-		gap: 24px;
-		padding: 8px 24px;
+		gap: var(--space-md);
+		/* The same side padding as the pages, so the brand lines up with them. */
+		padding: var(--space-xs) var(--space-lg);
 		border-bottom: 1px solid var(--border);
 		background: var(--bg);
 		/* Sticky so the toggle and nav stay reachable while scrolling docs. */

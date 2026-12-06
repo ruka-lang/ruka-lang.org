@@ -1,19 +1,21 @@
 // Highlighter themes. Each theme maps the highlighter's token classes to a
-// color (any valid CSS color). The editor applies a theme by setting one CSS
-// custom property per token class on its root element, so swapping themes is
-// a pure prop change with no DOM rewrites and no recomputation of highlight
-// HTML. Add a new theme by exporting another `Theme` object below.
+// color (any valid CSS color). A code block applies a theme by setting one CSS
+// custom property per token class on its root element, so swapping themes
+// never touches the highlighted HTML. Add a new theme by exporting another `Theme` object below.
 
 export type TokenClass =
-	| "kw"
-	| "str"
-	| "num"
-	| "lbl"
-	| "op"
-	| "surr"
-	| "strc"
-	| "cmt"
-	| "tp";
+	| "keyword"
+	| "string"
+	| "escape"
+	| "number"
+	| "comment"
+	| "type"
+	| "function"
+	| "builtin"
+	| "property"
+	| "label"
+	| "operator"
+	| "punctuation";
 
 export type Theme = {
 	name: string;
@@ -32,15 +34,18 @@ export const rosePineMoon: Theme = {
 	bg: "#2a273f",
 	text: "#e0def4",
 	tokens: {
-		kw: "#eb6f92",
-		str: "#9ccfd8",
-		num: "#f6c177",
-		lbl: "#ea9a97",
-		op: "#908caa",
-		surr: "#c4a7e7",
-		strc: "#908caa",
-		cmt: "#6e6a86",
-		tp: "#c4a7e7"
+		keyword: "#eb6f92",
+		string: "#9ccfd8",
+		escape: "#c4a7e7",
+		number: "#f6c177",
+		comment: "#6e6a86",
+		type: "#c4a7e7",
+		function: "#ea9a97",
+		builtin: "#ea9a97",
+		property: "#e0def4",
+		label: "#ea9a97",
+		operator: "#908caa",
+		punctuation: "#908caa"
 	}
 };
 
@@ -50,15 +55,18 @@ export const rosePine: Theme = {
 	bg: "#1f1d2e",
 	text: "#e0def4",
 	tokens: {
-		kw: "#eb6f92",
-		str: "#9ccfd8",
-		num: "#f6c177",
-		lbl: "#ebbcba",
-		op: "#908caa",
-		surr: "#c4a7e7",
-		strc: "#908caa",
-		cmt: "#6e6a86",
-		tp: "#c4a7e7"
+		keyword: "#eb6f92",
+		string: "#9ccfd8",
+		escape: "#c4a7e7",
+		number: "#f6c177",
+		comment: "#6e6a86",
+		type: "#c4a7e7",
+		function: "#ebbcba",
+		builtin: "#ebbcba",
+		property: "#e0def4",
+		label: "#ebbcba",
+		operator: "#908caa",
+		punctuation: "#908caa"
 	}
 };
 
@@ -68,15 +76,18 @@ export const rosePineDawn: Theme = {
 	bg: "#fffaf3",
 	text: "#575279",
 	tokens: {
-		kw: "#b4637a",
-		str: "#56949f",
-		num: "#ea9d34",
-		lbl: "#d7827e",
-		op: "#797593",
-		surr: "#907aa9",
-		strc: "#797593",
-		cmt: "#9893a5",
-		tp: "#907aa9"
+		keyword: "#b4637a",
+		string: "#56949f",
+		escape: "#907aa9",
+		number: "#ea9d34",
+		comment: "#9893a5",
+		type: "#907aa9",
+		function: "#d7827e",
+		builtin: "#d7827e",
+		property: "#575279",
+		label: "#d7827e",
+		operator: "#797593",
+		punctuation: "#797593"
 	}
 };
 

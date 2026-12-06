@@ -88,6 +88,22 @@ html[data-theme="light"][data-accent="emerald"] {
 	--fs-xl: 32px;
 	--fs-2xl: 56px;
 
+	/* Spacing scale. Every gap, margin, and padding between pieces of a page
+	 * uses one of these, so the same relationship always gets the same space:
+	 *   xs  a label and the thing it labels
+	 *   sm  neighbouring blocks: paragraphs, code, tables
+	 *   md  groups inside a card
+	 *   lg  between cards, and a card's own padding
+	 *   xl  the page's edges and its major parts */
+	--space-xs: 8px;
+	--space-sm: 16px;
+	--space-md: 24px;
+	--space-lg: 32px;
+	--space-xl: 48px;
+
+	/* The plain surface that cards and the docs sidebar sit on. */
+	--card-radius: 10px;
+
 	--ui-border: var(--border);
 	--ui-border-radius: 6px;
 
@@ -167,3 +183,8 @@ pre {
 	background: var(--selection);
 }
 
+/* Keep room for the page scrollbar whether or not a page needs one, so the
+ * layout does not shift sideways between long and short pages. */
+html {
+	scrollbar-gutter: stable;
+}
