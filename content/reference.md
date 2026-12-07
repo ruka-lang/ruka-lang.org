@@ -407,7 +407,7 @@ const main = () {
 }
 ```
 
-A `test` is a description and a block. Tests sit next to the code they check and run with `ruka test`.
+A `test` is a description and a block. Tests sit next to the code they check and run with `ruka test`. Each check ends in `?`, and a test fails at the first check that does not hold.
 
 ```ruka
 const add = (a: int, b: int) {
@@ -415,8 +415,8 @@ const add = (a: int, b: int) {
 }
 
 test "add combines two numbers" {
-    std.testing.expect_eq(add(1, 2), 3)
-    std.testing.expect_eq(add(0, 0), 0)
+    std.testing.expect_eq(add(1, 2), 3)?
+    std.testing.expect_eq(add(0, 0), 0)?
 }
 ```
 
@@ -513,6 +513,18 @@ A number converts on its own only when nothing can be lost, such as `u8` to `int
 let big = 300
 let small: u8 = @cast(big / 2)
 let whole: int = @cast(2.7)
+```
+
+`@cast` keeps the value or stops the program; it never changes it quietly. Converting a float drops its fraction, so `whole` is 2. `truncate` cuts an integer down on purpose and keeps its low bits.
+
+```ruka
+let big = 300
+
+// stops the program: 300 does not fit in a u8
+let small: u8 = @cast(big)
+
+// 44, the low 8 bits of 300
+let low = big.truncate(u8)
 ```
 
 #### Overflow and division
@@ -618,6 +630,17 @@ let result = text
 
 Assignment is a statement and has no value, so it cannot be used inside a condition. The name being assigned must be a `var`.
 
+An assignment is always written inside a block. An `if`, a loop, or a match case that assigns needs its braces.
+
+```ruka
+for (number in numbers) {
+    total = total + number
+}
+
+// error: an assignment needs a block
+for (number in numbers) total = total + number
+```
+
 ### Arrays in detail
 
 There are three kinds of array.
@@ -640,6 +663,33 @@ let bytes = [..]u8 {1, 2}
 // a [2]int
 let pair = [] {1, 2}
 let rgb: [3]u8 = {255, 128, 0}
+```
+
+`len()` gives the number of items as an `int`. `pop()` takes the last item off a growable array and gives it as an option, which is `none` when the array is empty.
+
+```ruka
+var stack = {1, 2}
+
+let last = stack.pop() or 0
+```
+
+#### Building an array from a loop
+
+A value followed by the head of a `for` loop, inside braces, builds an array with one item for each turn of the loop. An `if` after the head keeps only some of the items.
+
+```ruka
+let squares = {x * x for (x in 0..10)}
+let evens = {x for (x in 0..100) if (x % 2 == 0)}
+```
+
+#### Filling a fixed array
+
+`@fill` gives every item of a fixed array the same value.
+
+```ruka
+let buffer: [4096]u8 = @fill(0)
+
+var grid: [4][4]float = @fill(@fill(0.0))
 ```
 
 #### Slices
@@ -855,14 +905,15 @@ for (ok(row) in rows) {
 
 #### Branches
 
-A branch of `if`, `while`, or `for` is a block or a single expression. Within one `if` chain every branch must be the same kind.
+A branch of `if`, `while`, or `for` is a block or a single expression. The branches of one `if` do not have to be the same kind.
 
 ```ruka
 let sign = if (n > 0) 1 else if (n < 0) -1 else 0
 
-// error: mix of block and expression branches
-if (ready) start() else {
-    stop()
+if (cache.is_empty()) refill() else {
+    let entry = cache.pop()!
+
+    process(entry)
 }
 ```
 
@@ -904,7 +955,7 @@ for (var score in scores) {
 
 #### Defer
 
-`defer` runs an expression when the surrounding block ends, however it ends. Several defers run last to first. `errdefer` runs only when the function is returning an error.
+`defer` runs an expression or a block when the surrounding block ends, however it ends. Several defers run last to first. `errdefer` runs only when the function is returning an error.
 
 ```ruka
 const std = @import("std")
@@ -916,6 +967,13 @@ const save = (path: string, data: string): !void {
     errdefer std.fs.remove(path)
 
     file.write(data)?
+}
+```
+
+```ruka
+defer {
+    cache.flush()
+    cache.close()
 }
 ```
 
@@ -1084,7 +1142,7 @@ override format (self) = () {
 
 #### A file as a type
 
-A file often defines one main type, named `t`, together with its methods. The file's name then reads as the type's name.
+A file often defines one main type, named `t`, together with its methods. From another file the type is `vector.t`, and what belongs to the type is reached through it.
 
 ```ruka
 // vector.ruka
@@ -1104,7 +1162,7 @@ const length (self) = () {
 const vector = @import("vector.ruka")
 
 const main = () {
-    let v = vector.new(3.0, 4.0)
+    let v = vector.t.new(3.0, 4.0)
 
     @println("{v.length()}")
 }
@@ -1197,6 +1255,8 @@ const parse_digit = (text: string): int!parse_error {
 
 `!int` leaves the error type to be worked out from the body. `int!parse_error` states it.
 
+A function that returns `!void` and reaches its end has succeeded, so it does not write `ok`. Every other result is written out with `ok(…)` or `err(…)`.
+
 #### Passing errors on
 
 `?` after a result gives the value, or returns the error from the current function. On an option it returns `none`.
@@ -1209,6 +1269,17 @@ const first_line = (path: string): !string {
 
     ok(text.lines().first())
 }
+```
+
+#### Results must be used
+
+A result cannot be left unused, so a failure is never dropped by accident. Handle it, pass it on with `?`, or bind it to `_` to say you mean to ignore it.
+
+```ruka
+// error: this result is not used
+std.fs.remove(path)
+
+let _ = std.fs.remove(path)
 ```
 
 #### Fallbacks
@@ -1303,7 +1374,7 @@ other.x = 5.0
 
 Braces write both blocks and literals. Which one you get depends on where the `{` is.
 
-- After a function's parameters, after `if (…)`, `while (…)`, `for (…)`, `else`, and `catch`, it is a block.
+- After a function's parameters, after `if (…)`, `while (…)`, `for (…)`, `else`, `catch`, `defer`, and `errdefer`, it is a block.
 - After the `=>` of a match case, it is a literal if it has a comma in it, and a block otherwise.
 - Anywhere else, it is a literal.
 
@@ -1328,6 +1399,18 @@ Statements are separated by new lines. A line that starts with `.` or an operato
 let length = text
     .trim()
     .len()
+```
+
+A `-` at the start of a line is the one operator that can go either way. With a space after it, it subtracts from the line above. Attached to what follows, it starts a new statement.
+
+```ruka
+let rest = total
+    - 1
+
+const negated_double = (number: int) {
+    let doubled = number * 2
+    -doubled
+}
 ```
 
 ### Files and packages

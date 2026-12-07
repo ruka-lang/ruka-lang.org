@@ -177,6 +177,14 @@
 					"title": "Arrays in detail",
 					"children": [
 						{
+							"href": "/reference/the-language-in-detail#building-an-array-from-a-loop",
+							"title": "Building an array from a loop"
+						},
+						{
+							"href": "/reference/the-language-in-detail#filling-a-fixed-array",
+							"title": "Filling a fixed array"
+						},
+						{
 							"href": "/reference/the-language-in-detail#slices",
 							"title": "Slices"
 						},
@@ -335,6 +343,10 @@
 						{
 							"href": "/reference/the-language-in-detail#passing-errors-on",
 							"title": "Passing errors on"
+						},
+						{
+							"href": "/reference/the-language-in-detail#results-must-be-used",
+							"title": "Results must be used"
 						},
 						{
 							"href": "/reference/the-language-in-detail#fallbacks",

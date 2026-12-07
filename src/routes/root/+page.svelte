@@ -60,7 +60,9 @@
 
     <span class="ruka-hl-keyword">let</span> current <span class="ruka-hl-operator">=</span> count
 
-    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>enable<span class="ruka-hl-punctuation">)</span> count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operator">+%</span> <span class="ruka-hl-number">1</span>
+    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>enable<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+        count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operator">+%</span> <span class="ruka-hl-number">1</span>
+    <span class="ruka-hl-punctuation">}</span>
 
     current
 <span class="ruka-hl-punctuation">}</span>`} />
@@ -77,12 +79,18 @@
 
     <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>state<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
         idle <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-punctuation">{</span>
-            <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>start<span class="ruka-hl-punctuation">)</span> state <span class="ruka-hl-operator">=</span> busy
+            <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>start<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+                state <span class="ruka-hl-operator">=</span> busy
+            <span class="ruka-hl-punctuation">}</span>
         <span class="ruka-hl-punctuation">},</span>
         busy <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-punctuation">{</span>
-            <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>finished<span class="ruka-hl-punctuation">)</span> state <span class="ruka-hl-operator">=</span> done
+            <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>finished<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+                state <span class="ruka-hl-operator">=</span> done
+            <span class="ruka-hl-punctuation">}</span>
         <span class="ruka-hl-punctuation">},</span>
-        done <span class="ruka-hl-operator">=&gt;</span> state <span class="ruka-hl-operator">=</span> idle
+        done <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-punctuation">{</span>
+            state <span class="ruka-hl-operator">=</span> idle
+        <span class="ruka-hl-punctuation">}</span>
     <span class="ruka-hl-punctuation">}</span>
 
     is_busy

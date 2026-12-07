@@ -106,8 +106,8 @@ const add = (a: int, b: int) {
 }
 
 test "add combines two numbers" {
-    std.testing.expect_eq(add(1, 2), 3)
-    std.testing.expect_eq(add(0, 0), 0)
+    std.testing.expect_eq(add(1, 2), 3)?
+    std.testing.expect_eq(add(0, 0), 0)?
 }`
 };
 

@@ -266,16 +266,20 @@
                <span class="ruka-hl-operator">|</span>   expr
 
 <span class="ruka-hl-function">local-decl</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"local"</span><span class="ruka-hl-operator">?</span> decl-keyword pattern type-annot<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"="</span> expr
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"const"</span> identifier receiver <span class="ruka-hl-string">"="</span> expr
+                   <span class="ruka-hl-comment">-- a method or associated function, declared in a function</span>
+                   <span class="ruka-hl-comment">-- that builds a type</span>
 <span class="ruka-hl-function">decl-keyword</span>  <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"const"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"let"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"var"</span>
 
 <span class="ruka-hl-function">assignment</span>    <span class="ruka-hl-keyword">::=</span>  place <span class="ruka-hl-string">"="</span> expr
-                   <span class="ruka-hl-comment">-- a statement with no value</span>
+                   <span class="ruka-hl-comment">-- a statement with no value; only ever a statement of a</span>
+                   <span class="ruka-hl-comment">-- block, never a branch or an arm body on its own</span>
 <span class="ruka-hl-function">place</span>         <span class="ruka-hl-keyword">::=</span>  identifier
                <span class="ruka-hl-operator">|</span>   postfix-expr <span class="ruka-hl-string">"."</span> identifier
                <span class="ruka-hl-operator">|</span>   postfix-expr <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span>
 
-<span class="ruka-hl-function">defer-stmt</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"defer"</span> expr
-<span class="ruka-hl-function">errdefer-stmt</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"errdefer"</span> binding<span class="ruka-hl-operator">?</span> expr
+<span class="ruka-hl-function">defer-stmt</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"defer"</span> branch
+<span class="ruka-hl-function">errdefer-stmt</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"errdefer"</span> binding<span class="ruka-hl-operator">?</span> branch
 
 <span class="ruka-hl-function">binding</span>       <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> identifier <span class="ruka-hl-string">")"</span>
                    <span class="ruka-hl-comment">-- names the error in "errdefer" and "catch"</span>
@@ -284,9 +288,7 @@
 <h3 id="bodies-and-braces">Bodies and braces</h3>
 <p>A function body is always a block. <code>if</code>, <code>while</code>, <code>for</code>, and <code>catch</code> take a <code>branch</code>. <code>=&gt;</code> appears only in match arms.</p>
 <CodeBlock html={`<span class="ruka-hl-function">branch</span>        <span class="ruka-hl-keyword">::=</span>  block
-               <span class="ruka-hl-operator">|</span>   expr
-               <span class="ruka-hl-operator">|</span>   assignment
-                   <span class="ruka-hl-comment">-- an assignment branch has type void</span>`} />
+               <span class="ruka-hl-operator">|</span>   expr`} />
 <p>Braces are a block or a data literal, decided by where they appear:</p>
 <ul>
 <li>After a function signature, after the head of <code>if</code>, <code>while</code>, or <code>for</code>, after <code>else</code>, and after <code>catch</code>, a <code>&#123;</code> starts a block.</li>
@@ -433,7 +435,7 @@
                    <span class="ruka-hl-comment">-- a trailing function with no parameters still writes them:</span>
                    <span class="ruka-hl-comment">-- f() () { … }</span>`} />
 <p>A bare identifier argument after all positional parameters are filled is shorthand for <code>name = name</code>; this is resolved by the type checker.</p>
-<p>A postfix operator that opens with a bracket must start on the same line as the expression it follows: the <code>(</code> of a call, the <code>[</code> of an index, the <code>&#123;</code> of a typed literal, and a trailing function. A <code>(</code>, <code>[</code>, or <code>&#123;</code> at the start of a line begins a new statement. The other postfix operators (<code>.name</code>, <code>.await</code>, <code>?</code>, <code>!</code>) and binary operators may start a line and continue the expression above.</p>
+<p>A postfix operator that opens with a bracket must start on the same line as the expression it follows: the <code>(</code> of a call, the <code>[</code> of an index, the <code>&#123;</code> of a typed literal, and a trailing function. A <code>(</code>, <code>[</code>, or <code>&#123;</code> at the start of a line begins a new statement. The other postfix operators (<code>.name</code>, <code>.await</code>, <code>?</code>, <code>!</code>) and binary operators may start a line and continue the expression above. The one exception is <code>-</code>: at the start of a line and with no space after it, it is the unary operator and begins a new statement; with a space after it, it is the binary operator.</p>
 <h3 id="primary-expressions">Primary expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">primary</span>       <span class="ruka-hl-keyword">::=</span>  literal
                <span class="ruka-hl-operator">|</span>   identifier
@@ -462,6 +464,12 @@
                <span class="ruka-hl-operator">|</span>   multiline-lit`} />
 <h3 id="data-literals">Data literals</h3>
 <CodeBlock html={`<span class="ruka-hl-function">data-lit</span>      <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"{"</span> data-items<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"{"</span> comprehension <span class="ruka-hl-string">"}"</span>
+
+<span class="ruka-hl-function">comprehension</span> <span class="ruka-hl-keyword">::=</span>  expr <span class="ruka-hl-string">"for"</span> <span class="ruka-hl-string">"("</span> <span class="ruka-hl-operator">(</span> pattern <span class="ruka-hl-string">"in"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> expr <span class="ruka-hl-string">")"</span> comp-filter<span class="ruka-hl-operator">?</span>
+                   <span class="ruka-hl-comment">-- builds an array: the first expr once for each item</span>
+<span class="ruka-hl-function">comp-filter</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"if"</span> <span class="ruka-hl-string">"("</span> expr <span class="ruka-hl-string">")"</span>
+                   <span class="ruka-hl-comment">-- keeps only the items for which the condition holds</span>
 
 <span class="ruka-hl-function">data-items</span>    <span class="ruka-hl-keyword">::=</span>  data-item <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> data-item <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-function">data-item</span>     <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-string">"="</span> expr
@@ -492,8 +500,8 @@
 <h3 id="control-flow">Control flow</h3>
 <CodeBlock html={`<span class="ruka-hl-function">if-expr</span>       <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"const"</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"if"</span> <span class="ruka-hl-string">"("</span> condition <span class="ruka-hl-string">")"</span> branch else-clause<span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-function">else-clause</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"else"</span> <span class="ruka-hl-operator">(</span> if-expr <span class="ruka-hl-operator">|</span> branch <span class="ruka-hl-operator">)</span>
-                   <span class="ruka-hl-comment">-- in one if / else if / else chain, either every branch is a</span>
-                   <span class="ruka-hl-comment">-- block or none is</span>
+                   <span class="ruka-hl-comment">-- the branches of one chain may mix blocks and single</span>
+                   <span class="ruka-hl-comment">-- expressions</span>
 
 <span class="ruka-hl-function">condition</span>     <span class="ruka-hl-keyword">::=</span>  expr
                <span class="ruka-hl-operator">|</span>   pattern <span class="ruka-hl-string">"="</span> expr
@@ -516,7 +524,7 @@
 <span class="ruka-hl-function">arm</span>           <span class="ruka-hl-keyword">::=</span>  pattern <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"if"</span> expr <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"=&gt;"</span> arm-body
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"else"</span> <span class="ruka-hl-string">"=&gt;"</span> arm-body
 
-<span class="ruka-hl-function">arm-body</span>      <span class="ruka-hl-keyword">::=</span>  expr <span class="ruka-hl-operator">|</span> assignment <span class="ruka-hl-operator">|</span> block
+<span class="ruka-hl-function">arm-body</span>      <span class="ruka-hl-keyword">::=</span>  expr <span class="ruka-hl-operator">|</span> block
                    <span class="ruka-hl-comment">-- braces here are a literal when they contain a top-level</span>
                    <span class="ruka-hl-comment">-- comma</span>`} />
 <h3 id="patterns">Patterns</h3>
