@@ -401,7 +401,7 @@ The standard library is the package `std`.
 const std = @import("std")
 
 const main = () {
-    let text = std.fs.read("notes.txt")?
+    let text = std.files.read("notes.txt")?
 
     @println(text)
 }
@@ -415,8 +415,8 @@ const add = (a: int, b: int) {
 }
 
 test "add combines two numbers" {
-    std.testing.expect_eq(add(1, 2), 3)?
-    std.testing.expect_eq(add(0, 0), 0)?
+    std.check.equal(add(1, 2), 3)?
+    std.check.equal(add(0, 0), 0)?
 }
 ```
 
@@ -525,6 +525,16 @@ let small: u8 = @cast(big)
 
 // 44, the low 8 bits of 300
 let low = big.truncate(u8)
+```
+
+A character converts to and from an integer the same way. A number that is not a character stops the program.
+
+```ruka
+// 97
+let code: u32 = @cast('a')
+
+// 'a'
+let letter: rune = @cast(code)
 ```
 
 #### Overflow and division
@@ -673,6 +683,8 @@ var stack = {1, 2}
 let last = stack.pop() or 0
 ```
 
+`clear()` empties a growable array. `push`, `pop`, and `clear` change the array, so it has to be a `var`.
+
 #### Building an array from a loop
 
 A value followed by the head of a `for` loop, inside braces, builds an array with one item for each turn of the loop. An `if` after the head keeps only some of the items.
@@ -808,6 +820,25 @@ let a: shape = circle(2.0)
 let b = shape.empty
 ```
 
+When a name in scope is spelled like a tag, the name wins. Write the type's name to get the tag.
+
+```ruka
+let empty = 0
+
+// error: empty is the number here; write shape.empty
+let nothing: shape = empty
+```
+
+A value is compared with a tag using `==`, and the type's name can be left off there too.
+
+```ruka
+const is_blank = (s: shape) {
+    s == empty
+}
+```
+
+A tag cannot have the name of a type from the prelude, such as `int` or `string`, or be called `some`, `none`, `ok`, or `err`.
+
 #### Tag values
 
 A variant whose tags carry nothing can give each tag a number. `@cast` converts between the two.
@@ -836,6 +867,8 @@ A pattern describes the shape of a value and names its parts. Patterns are used 
 | Record | `{x, y}` | a record, taking out the named fields |
 | Array | `{first, second}` | an array, taking out items in order |
 | Alternatives | `'a' or 'e'` | either pattern |
+
+A bare name in a pattern is a tag when the value's variant has a tag of that name. Otherwise it is a new name for whatever is there.
 
 #### Destructuring
 
@@ -919,6 +952,13 @@ if (cache.is_empty()) refill() else {
 
 An `if` without `else` has no value.
 
+Where the value of an `if` or a `match` is used, its branches have to give the same type.
+
+```ruka
+// error: this branch gives a string, but the one before it gives an int
+let label = if (is_done) 1 else "pending"
+```
+
 #### Loops with a value
 
 `break` can carry a value out of a loop. The loop then gives an option: `some` of the value, or `none` when the loop ran to its end.
@@ -961,10 +1001,10 @@ for (var score in scores) {
 const std = @import("std")
 
 const save = (path: string, data: string): !void {
-    let file = std.fs.create(path)?
+    let file = std.files.create(path)?
 
     defer file.close()
-    errdefer std.fs.remove(path)
+    errdefer std.files.remove(path)
 
     file.write(data)?
 }
@@ -1004,6 +1044,19 @@ The result type is worked out from the body as well. It goes after the parameter
 ```ruka
 const ratio = (a: int, b: int): float {
     @cast(a) / @cast(b)
+}
+```
+
+A function with no stated result type can end in an `if` or a `match` whose branches give different types. The function then gives nothing, and what the branches give is dropped.
+
+```ruka
+// close gives nothing
+const close = (is_done: bool) {
+    if (is_done) {
+        @println("done")
+    } else {
+        pending.pop()
+    }
 }
 ```
 
@@ -1265,7 +1318,7 @@ A function that returns `!void` and reaches its end has succeeded, so it does no
 const std = @import("std")
 
 const first_line = (path: string): !string {
-    let text = std.fs.open(path)?.read_all()?
+    let text = std.files.open(path)?.read_all()?
 
     ok(text.lines().first())
 }
@@ -1277,9 +1330,9 @@ A result cannot be left unused, so a failure is never dropped by accident. Handl
 
 ```ruka
 // error: this result is not used
-std.fs.remove(path)
+std.files.remove(path)
 
-let _ = std.fs.remove(path)
+let _ = std.files.remove(path)
 ```
 
 #### Fallbacks
@@ -1401,6 +1454,18 @@ let length = text
     .len()
 ```
 
+What follows `return`, `break`, or `continue` belongs to it only on the same line. On the next line it is a new statement.
+
+```ruka
+const first_big = (numbers: []int) {
+    for (number in numbers) {
+        if (number > 100) return some(number)
+    }
+
+    none
+}
+```
+
 A `-` at the start of a line is the one operator that can go either way. With a space after it, it subtracts from the line above. Attached to what follows, it starts a new statement.
 
 ```ruka
@@ -1426,19 +1491,24 @@ const {clamp, lerp} = @import("math.ruka")
 
 #### Packages
 
-A package is a folder with a `package.ruka` file that describes it.
+A package is a folder with a `package.ruka` file that describes it. The file is a list of `const`s, each a plain value.
 
 ```ruka
-{
-    name = "shapes",
-    version = "0.1.0",
-    dependencies = {
-        {name = "geometry", version = "1.2"}
-    }
+const name = "shapes"
+const version = "0.1.0"
+
+const program = "src/main.ruka"
+const library = "src/shapes.ruka"
+
+const dependencies = {
+    {name = "geometry", git = "https://example.com/geometry", version = "1.2.0"},
+    {name = "units", path = "../units"}
 }
 ```
 
-A program starts in `src/main.ruka`, and a library's public declarations are in `src/lib.ruka`. Other packages are imported by name.
+`program` is the file a program starts in, and `library` is the file other packages see. A package has either or both. A dependency is a git repository at an exact version, or a folder on your machine.
+
+Other packages are imported by name.
 
 ```ruka
 const std = @import("std")
@@ -1451,21 +1521,71 @@ const geometry = @import("geometry")
 const std = @import("std")
 
 const main = (): !void {
-    let text = std.fs.read("notes.txt")?
+    let text = std.files.read("notes.txt")?
 
     @println(text)
 }
 ```
 
+#### Files, the console, and the process
+
+These parts of `std` reach outside the program.
+
+| Written | Gives | Does |
+| --- | --- | --- |
+| `std.files.read(path)` | `string!std.files.error` | reads a file as text |
+| `std.files.read_bytes(path)` | `[..]u8!std.files.error` | reads a file as bytes |
+| `std.files.write(path, text)` | `void!std.files.error` | makes a file hold the text, replacing what it held |
+| `std.files.write_bytes(path, bytes)` | `void!std.files.error` | the same, from bytes |
+| `std.console.out`, `std.console.error` | a stream | standard output and standard error |
+| `stream.print(value)`, `stream.println(value)` | nothing | prints a value, as `@print` and `@println` do |
+| `std.process.arguments()` | `[]string` | what was written after the program's name |
+| `std.process.path()` | `string` | where the running program's own file is |
+| `std.process.exit(code)` | | ends the program now with an exit code |
+
+A file error says what went wrong.
+
+```ruka
+const error = variant {
+    not_found,
+    permission_denied,
+    is_directory,
+    other: string
+}
+```
+
+```ruka
+const std = @import("std")
+
+const main = (): !void {
+    let arguments = std.process.arguments()
+
+    if (arguments.len() != 1) {
+        std.console.error.println("usage: count <file>")
+        std.process.exit(2)
+    }
+
+    let text = std.files.read(arguments[0])?
+
+    @println("{text.len()} bytes")
+}
+```
+
+A program that reaches the end of `main` exits with code 0.
+
 #### The `ruka` tool
 
 | Command | Does |
 | --- | --- |
-| `ruka new` | creates a package |
-| `ruka add` | adds a dependency |
+| `ruka new shapes` | creates a package in a new folder |
+| `ruka add geometry --git <url>` | adds a dependency |
+| `ruka remove geometry` | removes a dependency |
 | `ruka build` | compiles the package |
-| `ruka run` | compiles and runs it |
+| `ruka run` | compiles and runs it; what follows `--` goes to the program |
+| `ruka check` | reports errors without compiling |
 | `ruka test` | runs its tests |
+
+A command works on the package you are in. Given a file, such as `ruka run notes.ruka`, it works on that file alone. What the tool builds goes in a hidden `.ruka` folder.
 
 #### Doc comments
 
@@ -1521,7 +1641,7 @@ const send = (move buffer: [..]u8) {
     socket.write(buffer)
 }
 
-let file = std.fs.open(path)!
+let file = std.files.open(path)!
 
 file.close()
 

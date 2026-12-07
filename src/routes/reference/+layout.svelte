@@ -401,6 +401,10 @@
 							"title": "Packages"
 						},
 						{
+							"href": "/reference/the-language-in-detail#files-the-console-and-the-process",
+							"title": "Files, the console, and the process"
+						},
+						{
 							"href": "/reference/the-language-in-detail#the-ruka-tool",
 							"title": "The ruka tool"
 						},

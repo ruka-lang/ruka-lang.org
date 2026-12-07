@@ -56,7 +56,7 @@ const table = build_table()`,
 
 	errors: `\
 const read_port = (path: string): !int {
-    let text = std.fs.read(path)?
+    let text = std.files.read(path)?
 
     text.trim().parse_int()
 }
@@ -106,8 +106,8 @@ const add = (a: int, b: int) {
 }
 
 test "add combines two numbers" {
-    std.testing.expect_eq(add(1, 2), 3)?
-    std.testing.expect_eq(add(0, 0), 0)?
+    std.check.equal(add(1, 2), 3)?
+    std.check.equal(add(0, 0), 0)?
 }`
 };
 

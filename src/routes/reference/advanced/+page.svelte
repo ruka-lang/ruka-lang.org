@@ -35,7 +35,7 @@
     socket<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">write</span><span class="ruka-hl-punctuation">(</span>buffer<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-keyword">let</span> file <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">fs</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">open</span><span class="ruka-hl-punctuation">(</span>path<span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">!</span>
+<span class="ruka-hl-keyword">let</span> file <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">open</span><span class="ruka-hl-punctuation">(</span>path<span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">!</span>
 
 file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">close</span><span class="ruka-hl-punctuation">()</span>
 
