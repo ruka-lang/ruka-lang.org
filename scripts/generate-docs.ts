@@ -1,7 +1,8 @@
 // Generates the documentation routes and the landing page's highlighted code.
 //
 // - content/reference.md -> src/routes/reference/ (one page per part)
-// - content/bloom.md, content/root.md -> their routes
+// - content/std.md -> src/routes/std/ (one page per module)
+// - content/tools.md, content/bloom.md, content/root.md -> their routes
 // - ../ruka/docs/grammar.md -> src/routes/grammar/ (a copy of the spec)
 // - content/home.ts -> src/lib/home.generated.ts
 //
@@ -9,6 +10,7 @@
 // plain HTML. Run with `bun run docs` after editing any of the sources.
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { examples, snippets } from "../content/home";
 import {
@@ -25,6 +27,7 @@ const specRoot = fileURLToPath(new URL("../../ruka/docs/", import.meta.url));
 
 const singlePages = [
 	{ source: specRoot + "grammar.md", route: "src/routes/grammar/+page.svelte" },
+	{ source: contentRoot + "tools.md", route: "src/routes/tools/+page.svelte" },
 	{ source: contentRoot + "bloom.md", route: "src/routes/bloom/+page.svelte" },
 	{ source: contentRoot + "root.md", route: "src/routes/root/+page.svelte" }
 ];
@@ -90,7 +93,7 @@ function renderPager(
 			? "<span></span>"
 			: `<a class="${side}" href="${target.href}"><span>${label}</span>${target.title}</a>`;
 
-	return `<nav class="pager" aria-label="Reference pages">\n${link(previous, "Previous", "previous")}\n${link(next, "Next", "next")}\n</nav>`;
+	return `<nav class="pager" aria-label="Pages">\n${link(previous, "Previous", "previous")}\n${link(next, "Next", "next")}\n</nav>`;
 }
 
 function renderPartPage(
@@ -110,10 +113,15 @@ ${renderPager(previous, next)}
 `;
 }
 
-function generateReference(): void {
-	const referenceRoute = siteRoot + "src/routes/reference/";
-	const markdown = readFileSync(contentRoot + "reference.md", "utf8");
-	const { title, parts } = convertReference(markdown, { highlight: highlightRuka });
+// A document of several pages: the reference, and the standard library.
+function generatePaged(source: string, route: string): void {
+	const referenceRoute = `${siteRoot}src/routes${route}/`;
+	const markdown = readFileSync(contentRoot + source, "utf8");
+	const { title, note, parts } = convertReference(
+		markdown,
+		{ highlight: highlightRuka },
+		route
+	);
 
 	// Page folders are named after headings, so a renamed heading would
 	// otherwise leave its old page behind.
@@ -121,7 +129,7 @@ function generateReference(): void {
 	mkdirSync(referenceRoute, { recursive: true });
 
 	const pages = parts.map((part) => ({
-		href: `/reference/${part.slug}`,
+		href: `${route}/${part.slug}`,
 		title: part.title
 	}));
 
@@ -143,6 +151,8 @@ function generateReference(): void {
 </script>
 
 <DocsShell title="${title}" {groups}>
+	<aside class="doc-note">${note}</aside>
+
 	{@render children()}
 </DocsShell>
 `
@@ -153,7 +163,7 @@ function generateReference(): void {
 		`// ${generatedNotice}
 import { redirect } from "@sveltejs/kit";
 
-// The reference opens on its first part.
+// The document opens on its first page.
 export function load() {
 	redirect(307, "${pages[0]!.href}");
 }
@@ -170,7 +180,7 @@ export function load() {
 		);
 	});
 
-	console.log(`content/reference.md -> src/routes/reference/ (${parts.length} pages)`);
+	console.log(`content/${source} -> src/routes${route}/ (${parts.length} pages)`);
 }
 
 function generateHome(): void {
@@ -207,9 +217,13 @@ export const examples: Example[] = ${JSON.stringify(highlightedExamples, null, "
 	console.log("content/home.ts -> src/lib/home.generated.ts");
 }
 
-generateReference();
+generatePaged("reference.md", "/reference");
+generatePaged("std.md", "/std");
 
 for (const { source, route } of singlePages) {
+	// A page added since the last run has no folder yet.
+	mkdirSync(dirname(siteRoot + route), { recursive: true });
+
 	writeFileSync(siteRoot + route, renderSinglePage(readFileSync(source, "utf8")));
 	console.log(`${source.slice(source.lastIndexOf("/") + 1)} -> ${route}`);
 }

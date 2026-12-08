@@ -17,7 +17,8 @@
 			control when needed. Write what you mean; let the compiler fill in the rest.
 		</p>
 		<div class="hero-actions">
-			<Button variant="primary" href="/reference">Read the reference</Button>
+			<Button variant="primary" href="/tools#installing">Install Ruka</Button>
+			<Button variant="ghost" href="/reference">Read the reference</Button>
 			<Button variant="ghost" href="/grammar">Browse the grammar</Button>
 		</div>
 	</header>

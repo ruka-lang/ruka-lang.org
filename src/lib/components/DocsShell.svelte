@@ -226,6 +226,18 @@
 		border-top: 0;
 	}
 
+	/* What a document says about itself as a whole, above every page of it. */
+	.content :global(.doc-note) {
+		margin-bottom: var(--space-md);
+		padding: var(--space-sm) var(--space-sm) 0;
+		background: var(--bg-elevated);
+		border: 1px solid var(--border);
+		border-left: 3px solid var(--accent);
+		border-radius: var(--ui-border-radius);
+		font-size: var(--fs-sm);
+		overflow: hidden;
+	}
+
 	.content :global(p) {
 		margin-bottom: var(--space-sm);
 		color: var(--fg);

@@ -31,7 +31,7 @@
 <span class="ruka-hl-keyword">var</span> count <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
 
 count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span>`} />
-<p><code>const</code> names a value that is known when the program is compiled. The top level of a file holds only <code>const</code> declarations, so functions and types are declared with <code>const</code>.</p>
+<p><code>const</code> names a value that is known when the program is compiled. Functions and types are declared with <code>const</code>, at the top level of a file.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> limit <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">64</span>`} />
 <h3 id="numbers">Numbers</h3>
 <p>Whole numbers are <code>int</code> and numbers with a decimal point are <code>float</code>. Underscores may be used to group digits.</p>
@@ -271,10 +271,10 @@ cursor<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">s
     std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">check</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">equal</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">add</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">),</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>
     std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">check</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">equal</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">add</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">),</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p><code>ruka new</code> creates a project, <code>ruka run</code> runs it, and <code>ruka build</code> compiles it.</p>
+<p><code>ruka build notes.ruka</code> compiles a file into a program, and <code>ruka test notes.ruka</code> runs its tests. <a href="/tools">Tools</a> covers installing Ruka and the rest of its commands.</p>
 </section>
 
-<nav class="pager" aria-label="Reference pages">
+<nav class="pager" aria-label="Pages">
 <span></span>
 <a class="next" href="/reference/the-language-in-detail"><span>Next</span>The language in detail</a>
 </nav>

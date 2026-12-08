@@ -213,6 +213,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>bool</code></td><td><code>true</code> or <code>false</code></td></tr>
 <tr><td><code>string</code>, <code>rune</code></td><td>text, and a single character</td></tr>
 <tr><td><code>void</code></td><td>no value</td></tr>
+<tr><td><code>never</code></td><td>the result of a function that never returns</td></tr>
 <tr><td><code>[..]T</code>, <code>[N]T</code>, <code>[]T</code></td><td>growable array, fixed array, view</td></tr>
 <tr><td><code>?T</code></td><td>option: <code>some(value)</code> or <code>none</code></td></tr>
 <tr><td><code>!T</code>, <code>T!E</code></td><td>result: <code>ok(value)</code> or <code>err(error)</code></td></tr>
@@ -237,7 +238,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>@error(message)</code></td><td>reports a compile error</td></tr>
 <tr><td><code>@embed(path)</code>, <code>@read_file(path)</code>, <code>@list_dir(path)</code></td><td>read files at compile time</td></tr>
 <tr><td><code>@uint(width)</code>, <code>@int(width)</code></td><td>an integer type of a given width</td></tr>
-<tr><td><code>@size_of(t)</code>, <code>@align_of(t)</code></td><td>the size and alignment of a type</td></tr>
+<tr><td><code>@size_of(t)</code>, <code>@align_of(t)</code></td><td>the size and alignment of a type, in bytes</td></tr>
 <tr><td><code>@target()</code></td><td>the system being compiled for</td></tr>
 <tr><td><code>@location()</code></td><td>the current file and line</td></tr>
 </tbody>
@@ -258,7 +259,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 </ul>
 </section>
 
-<nav class="pager" aria-label="Reference pages">
+<nav class="pager" aria-label="Pages">
 <a class="previous" href="/reference/the-language-in-detail"><span>Previous</span>The language in detail</a>
 <span></span>
 </nav>

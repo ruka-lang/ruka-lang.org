@@ -100,6 +100,16 @@ describe("convertMarkdown", () => {
 		);
 	});
 
+	it("maps the tools page and its anchors to its route", () => {
+		const page = convertMarkdown(
+			"# T\n\nSee [Tools](./tools.md) and [installing](./tools.md#installing)."
+		);
+
+		expect(page.body).toContain(
+			'See <a href="/tools">Tools</a> and <a href="/tools#installing">installing</a>.'
+		);
+	});
+
 	it("does not treat operators inside inline code as emphasis", () => {
 		const page = convertMarkdown("# T\n\nUse `a * b` and `**`.");
 
@@ -184,6 +194,21 @@ describe("convertReference", () => {
 		expect(body).toContain('<h2 id="values">Values</h2>');
 		expect(body).toContain('<h3 id="numbers">Numbers</h3>');
 		expect(body).not.toContain("Moving");
+	});
+
+	it("gives the text under the title as a note for every page", () => {
+		const { note } = convertReference(reference);
+
+		expect(note).toBe("<p>Intro.</p>");
+	});
+
+	it("puts the pages under the route it is given", () => {
+		const library = "# Library\n\n## std.files\n\n### Functions\n\nSee [here](#functions).\n";
+		const { parts } = convertReference(library, {}, "/std");
+
+		expect(parts[0]!.title).toBe("std.files");
+		expect(parts[0]!.slug).toBe("files");
+		expect(parts[0]!.body).toContain('<a href="/std/files#functions">here</a>');
 	});
 
 	it("links anchors to the part that holds them", () => {

@@ -23,7 +23,7 @@
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> line <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">read_line</span><span class="ruka-hl-punctuation">()</span>
 <span class="ruka-hl-keyword">let</span> line <span class="ruka-hl-operator">=</span> line<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">trim</span><span class="ruka-hl-punctuation">()</span>`} />
 <h3 id="file-scope">File scope</h3>
-<p>The top level of a file holds only <code>const</code> declarations and tests. Code that runs goes inside functions.</p>
+<p>The top level of a file holds declarations and tests. Code that runs goes inside functions.</p>
 <p><code>private</code> in place of <code>const</code> keeps a declaration to its own file. Everything else can be used by files that import it.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> limit <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">64</span>
 <span class="ruka-hl-keyword">private</span> cache_size <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">256</span>
@@ -31,6 +31,24 @@
 <span class="ruka-hl-keyword">private</span> <span class="ruka-hl-function">helper</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>x<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     x <span class="ruka-hl-operator">*</span> <span class="ruka-hl-number">2</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="file-scope-variables">File-scope variables</h3>
+<p>A <code>var</code> at the top level of a file is a variable that belongs to the whole program. There is one of it, it is there before <code>main</code> runs, and any function in its file can read and change it.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">var</span> hits <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
+<span class="ruka-hl-keyword">private</span> <span class="ruka-hl-keyword">var</span> seen<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">visit</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    hits <span class="ruka-hl-operator">=</span> hits <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span>
+    seen<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>Its starting value has to be known when the program is compiled, as a <code>const</code>'s is. An empty array counts.</p>
+<p>Another file can read the variable through an import, but cannot change it. To let other files change it, give them a function that does, like <code>visit</code> above. <code>private var</code> hides it from other files altogether.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> counter <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"counter.ruka"</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">let</span> so_far <span class="ruka-hl-operator">=</span> counter<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">hits</span>
+
+<span class="ruka-hl-comment">// error: hits belongs to counter.ruka, and cannot be changed from here</span>
+<span class="ruka-hl-error">counter<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">hits</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span></span>`} />
+<p>Each test starts with every file-scope variable back at its starting value.</p>
 <h3 id="unused-names">Unused names</h3>
 <p>A name that is never used gives a warning. Start it with <code>_</code> to say that is intended.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>_ <span class="ruka-hl-keyword">in</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -63,6 +81,15 @@
 
 <span class="ruka-hl-comment">// error: 300 does not fit in a u8</span>
 <span class="ruka-hl-error"><span class="ruka-hl-keyword">let</span> wrong<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">300</span></span>`} />
+<p>A <code>const</code> number with no type written works the same way wherever its name is used. Writing its type settles it.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> step <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-number">3</span>
+<span class="ruka-hl-keyword">const</span> limit<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">100</span>
+
+<span class="ruka-hl-comment">// step is 6 as a u8 here</span>
+<span class="ruka-hl-keyword">let</span> small<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> step
+
+<span class="ruka-hl-comment">// and 6.0 here</span>
+<span class="ruka-hl-keyword">let</span> ratio<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span> <span class="ruka-hl-operator">=</span> step`} />
 <h3 id="converting">Converting</h3>
 <p>A number converts on its own only when nothing can be lost, such as <code>u8</code> to <code>int</code> or <code>int</code> to <code>float</code>. Any other conversion uses <code>@cast</code>, which takes the type to convert to from where its result goes.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> big <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">300</span>
@@ -83,7 +110,7 @@
 <span class="ruka-hl-comment">// 'a'</span>
 <span class="ruka-hl-keyword">let</span> letter<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">rune</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@cast</span><span class="ruka-hl-punctuation">(</span>code<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="overflow-and-division">Overflow and division</h3>
-<p>Arithmetic that goes past the range of its type stops the program. <code>+%</code>, <code>-%</code>, and <code>*%</code> wrap around instead.</p>
+<p>Arithmetic that goes past the range of its type stops the program. <code>+%</code>, <code>-%</code>, and <code>*%</code> wrap around instead. <code>**</code> on integers stops the program in the same way, and also when the power is negative.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> level<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">250</span>
 
 <span class="ruka-hl-comment">// wraps around to 4</span>
@@ -98,7 +125,7 @@
 <span class="ruka-hl-keyword">let</span> greeting <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"hello, </span><span class="ruka-hl-punctuation">{</span>name<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">!"</span>
 <span class="ruka-hl-keyword">let</span> braces <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-escape">\\{</span><span class="ruka-hl-string">not inserted</span><span class="ruka-hl-escape">\\}</span><span class="ruka-hl-string">"</span>`} />
 <p>The escapes are <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\\</code>, <code>\"</code>, <code>\'</code>, <code>\0</code>, and <code>\u&#123;…&#125;</code> for a character by its code.</p>
-<p>Strings cannot be changed; operations on them give new strings. <code>len()</code> counts bytes, and <code>runes()</code> gives the characters one at a time.</p>
+<p>Strings cannot be changed; operations on them give new strings. <code>len()</code> counts bytes, and <code>runes()</code> gives the characters one at a time. <code>trim()</code> gives the string without the spaces, tabs, and line ends at its two ends.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> word <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"héllo"</span>
 
 <span class="ruka-hl-comment">// 6 bytes</span>
@@ -292,6 +319,20 @@
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">let</span> byte<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@cast</span><span class="ruka-hl-punctuation">(</span>opcode<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">halt</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>A tag with no number takes the one after the tag before it, and the first takes 0. Two tags cannot have the same number.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">level</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">variant</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-type">low</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-type">middle</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-type">high</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">10</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-type">highest</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-comment">// 1</span>
+<span class="ruka-hl-keyword">let</span> middle<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@cast</span><span class="ruka-hl-punctuation">(</span>level<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">middle</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-comment">// 11</span>
+<span class="ruka-hl-keyword">let</span> highest<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@cast</span><span class="ruka-hl-punctuation">(</span>level<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">highest</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>Converting a number that no tag has stops the program.</p>
 </section>
 <section id="patterns">
 <h2 id="patterns">Patterns</h2>
@@ -331,6 +372,14 @@
     <span class="ruka-hl-number">16</span><span class="ruka-hl-operator">..=</span><span class="ruka-hl-number">25</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-string">"mild"</span><span class="ruka-hl-punctuation">,</span>
     <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-string">"hot"</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="covering-every-number">Covering every number</h3>
+<p>The cases of a <code>match</code> on a whole number need no <code>else</code> when their ranges and numbers leave nothing out.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> sign <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>number<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-operator">..</span><span class="ruka-hl-number">0</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-string">"negative"</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-number">0</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-string">"zero"</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-number">1</span><span class="ruka-hl-operator">..</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-string">"positive"</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>A case with a guard does not count towards this, since its condition may not hold.</p>
 <h3 id="naming-the-whole-value">Naming the whole value</h3>
 <p><code>as</code> names the whole value as well as its parts.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">find_user</span><span class="ruka-hl-punctuation">(</span>id<span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
@@ -401,6 +450,12 @@
     cache<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">flush</span><span class="ruka-hl-punctuation">()</span>
     cache<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">close</span><span class="ruka-hl-punctuation">()</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<p>Deferred code runs while its block is already ending, so it cannot leave it another way: <code>return</code>, <code>?</code>, and a <code>break</code> or <code>continue</code> of a loop outside the deferred code are errors there. Handle a failure in cleanup where it happens.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">defer</span> <span class="ruka-hl-punctuation">{</span>
+    file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">close</span><span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-keyword">catch</span> <span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+        <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"could not close: </span><span class="ruka-hl-punctuation">{</span>problem<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-punctuation">}</span>`} />
 </section>
 <section id="functions-in-detail">
 <h2 id="functions-in-detail">Functions in detail</h2>
@@ -432,25 +487,22 @@
         pending<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">pop</span><span class="ruka-hl-punctuation">()</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<h3 id="named-parameters">Named parameters</h3>
-<p>A parameter marked <code>~</code> is passed by name, after the other arguments.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">greet</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>message<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-operator">~</span>name<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>message<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">, </span><span class="ruka-hl-punctuation">{</span>name<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">!"</span>
+<h3 id="options-as-a-record">Options as a record</h3>
+<p>Arguments are passed in order. There are no named arguments and no default values for parameters. A function whose values are best given by name, or may be left out, takes a record: its fields are written in any order, and a field with a default can be left out.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">label_options</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-property">title</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-operator">?</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">none</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-property">width</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">80</span>
 <span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-keyword">let</span> a <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">greet</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello"</span><span class="ruka-hl-punctuation">,</span> name <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"World"</span><span class="ruka-hl-punctuation">)</span>`} />
-<p>A variable with the same name as the parameter can be passed on its own.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">let</span> name <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Ruka"</span>
-<span class="ruka-hl-keyword">let</span> b <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">greet</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello"</span><span class="ruka-hl-punctuation">,</span> name<span class="ruka-hl-punctuation">)</span>`} />
-<p>A named parameter with an option type can be left out.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">label</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-operator">~</span>name<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-operator">~</span>title<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-operator">?</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>t<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> title<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>t<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> </span><span class="ruka-hl-punctuation">{</span>name<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span> <span class="ruka-hl-keyword">else</span> name
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">label</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>options<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">label_options</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>title<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> options<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">title</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>title<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> </span><span class="ruka-hl-punctuation">{</span>options<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span> <span class="ruka-hl-keyword">else</span> options<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span>
 <span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-keyword">let</span> plain <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">label</span><span class="ruka-hl-punctuation">(</span>name <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">)</span>
-<span class="ruka-hl-keyword">let</span> formal <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">label</span><span class="ruka-hl-punctuation">(</span>name <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">,</span> title <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Dr."</span><span class="ruka-hl-punctuation">)</span>`} />
+<span class="ruka-hl-keyword">let</span> plain <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">label</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">})</span>
+<span class="ruka-hl-keyword">let</span> formal <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">label</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">title</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Dr."</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">})</span>`} />
 <h3 id="trailing-functions">Trailing functions</h3>
-<p>When the last argument is a function, it can go after the call's parentheses.</p>
+<p>When the last argument is a function, it can go after the call's parentheses. It is always for the last parameter.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> doubled <span class="ruka-hl-operator">=</span> numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">(</span>n<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span> n <span class="ruka-hl-operator">*</span> <span class="ruka-hl-number">2</span> <span class="ruka-hl-punctuation">}</span>
 
 numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">each</span><span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">(</span>n<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -467,6 +519,22 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">let</span> nine <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">apply</span><span class="ruka-hl-punctuation">((</span>n<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span> n <span class="ruka-hl-operator">*</span> n <span class="ruka-hl-punctuation">},</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)</span>`} />
+<h3 id="functions-that-never-return">Functions that never return</h3>
+<p><code>never</code> is the result type of a function that does not come back to its caller: one that always panics, ends the program, or loops for ever.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">fail</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>message<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-type">never</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">@panic</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"failed: </span><span class="ruka-hl-punctuation">{</span>message<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>A call to one can stand where any value is expected, since no value ever arrives.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> port <span class="ruka-hl-operator">=</span> settings<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">find</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"port"</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">or</span> <span class="ruka-hl-function">fail</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"no port is set"</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>For the same reason, a function that never returns can be given where a function with the same parameters and any result is wanted.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">run</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>work<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">void</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-function">work</span><span class="ruka-hl-punctuation">()</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-comment">// the function given is a () -&gt; never</span>
+<span class="ruka-hl-function">run</span><span class="ruka-hl-punctuation">(()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">@panic</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"stop"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">})</span>`} />
 <h3 id="closures">Closures</h3>
 <p>A function can use variables from the code around it, and can change them when they are <code>var</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">make_counter</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -501,10 +569,13 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 
 <span class="ruka-hl-keyword">let</span> start <span class="ruka-hl-operator">=</span> point<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">origin</span>`} />
 <h3 id="methods-as-values">Methods as values</h3>
-<p>A method without its call is a function value.</p>
+<p>A method without its call is a function value. Taken from a value, it keeps a copy of that value as it was. Taken from the type, it is a function whose first parameter is the value, and can be called that way too.</p>
 <CodeBlock html={`<span class="ruka-hl-comment">// a function of type () -&gt; float</span>
 <span class="ruka-hl-keyword">let</span> measure <span class="ruka-hl-operator">=</span> p<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">length</span>
-<span class="ruka-hl-keyword">let</span> lengths <span class="ruka-hl-operator">=</span> points<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span>point<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">length</span><span class="ruka-hl-punctuation">)</span>`} />
+<span class="ruka-hl-keyword">let</span> lengths <span class="ruka-hl-operator">=</span> points<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span>point<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">length</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-comment">// the same as p.length()</span>
+<span class="ruka-hl-keyword">let</span> distance <span class="ruka-hl-operator">=</span> point<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">length</span><span class="ruka-hl-punctuation">(</span>p<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="adding-methods-to-other-types">Adding methods to other types</h3>
 <p>To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own that keeps everything the original had.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> meters <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">float</span>
@@ -605,7 +676,29 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">@cast</span><span class="ruka-hl-punctuation">(</span>letter <span class="ruka-hl-operator">-</span> <span class="ruka-hl-string">'0'</span><span class="ruka-hl-punctuation">))</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p><code>!int</code> leaves the error type to be worked out from the body. <code>int!parse_error</code> states it.</p>
-<p>A function that returns <code>!void</code> and reaches its end has succeeded, so it does not write <code>ok</code>. Every other result is written out with <code>ok(…)</code> or <code>err(…)</code>.</p>
+<p>A function that returns <code>!void</code> and reaches its end has succeeded, so it does not write <code>ok</code>.</p>
+<h3 id="leaving-out-some-ok-and-err">Leaving out <code>some</code>, <code>ok</code>, and <code>err</code></h3>
+<p>Where an option or a result is expected and its type is known, a plain value is wrapped for you: in <code>some</code> for an option, and in <code>ok</code> or <code>err</code> for a result, by which side its type fits. This works wherever the type is known: a declaration with a type, an argument, a field, an assignment, and what a function returns.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> count<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-operator">?</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">5</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">half</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>number<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-operator">!</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>number <span class="ruka-hl-operator">%</span> <span class="ruka-hl-number">2</span> <span class="ruka-hl-operator">!=</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">return</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>number<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> is odd"</span>
+
+    number <span class="ruka-hl-operator">/</span> <span class="ruka-hl-number">2</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>Only one layer is added, and a value that already fits is left alone.</p>
+<CodeBlock html={`<span class="ruka-hl-comment">// the outer none</span>
+<span class="ruka-hl-keyword">let</span> missing<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-operator">??</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">none</span>
+
+<span class="ruka-hl-comment">// error: write some(12), which becomes some(some(12))</span>
+<span class="ruka-hl-error"><span class="ruka-hl-keyword">let</span> nested<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-operator">??</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">12</span></span>`} />
+<p>When a value could be either side of a result, write <code>ok</code> or <code>err</code> to say which. With <code>!T</code>, where the error type is worked out for you, a plain value is always the <code>ok</code> side, and errors are written <code>err(…)</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">name_of</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>id<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-operator">!</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>id <span class="ruka-hl-operator">&lt;</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">return</span> <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"no such id"</span><span class="ruka-hl-punctuation">)</span>
+
+    <span class="ruka-hl-comment">// error: a string fits both sides here; write ok("guest")</span>
+    <span class="ruka-hl-error"><span class="ruka-hl-string">"guest"</span></span>
+<span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="passing-errors-on">Passing errors on</h3>
 <p><code>?</code> after a result gives the value, or returns the error from the current function. On an option it returns <code>none</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
@@ -672,7 +765,7 @@ copy<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">pus
 
 <span class="ruka-hl-function">reset</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> cursor<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="references">References</h3>
-<p><code>ref(value)</code> makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly.</p>
+<p><code>ref(value)</code> makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly. Changing the value needs the name to be a <code>var</code>, as changing anything does. Two references are <code>==</code> when they share the same value.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">var</span> shared <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">ref</span><span class="ruka-hl-punctuation">(</span>point <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0.0</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0.0</span><span class="ruka-hl-punctuation">})</span>
 <span class="ruka-hl-keyword">var</span> other <span class="ruka-hl-operator">=</span> shared
 
@@ -725,6 +818,7 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
 <p><code>@import</code> gives the public declarations of another file, found relative to the file doing the importing.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> math <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"math.ruka"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-punctuation">{</span>clamp<span class="ruka-hl-punctuation">,</span> lerp<span class="ruka-hl-punctuation">}</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"math.ruka"</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>A <a href="/reference/the-language-in-detail#file-scope-variables">file-scope variable</a> is reached through the import's name. It cannot be taken out by destructuring, since the new name would be a copy that no longer follows the variable.</p>
 <h3 id="packages">Packages</h3>
 <p>A package is a folder with a <code>package.ruka</code> file that describes it. The file is a list of <code>const</code>s, each a plain value.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> name <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"shapes"</span>
@@ -750,7 +844,7 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
     <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="files-the-console-and-the-process">Files, the console, and the process</h3>
-<p>These parts of <code>std</code> reach outside the program.</p>
+<p>These parts of <code>std</code> reach outside the program. The <a href="/std">standard library</a> pages describe each module in full.</p>
 <table>
 <thead><tr><th>Written</th><th>Gives</th><th>Does</th></tr></thead>
 <tbody>
@@ -760,6 +854,8 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
 <tr><td><code>std.files.write_bytes(path, bytes)</code></td><td><code>void!std.files.error</code></td><td>the same, from bytes</td></tr>
 <tr><td><code>std.console.out</code>, <code>std.console.error</code></td><td>a stream</td><td>standard output and standard error</td></tr>
 <tr><td><code>stream.print(value)</code>, <code>stream.println(value)</code></td><td>nothing</td><td>prints a value, as <code>@print</code> and <code>@println</code> do</td></tr>
+<tr><td><code>std.console.input</code></td><td>a source</td><td>standard input</td></tr>
+<tr><td><code>source.read_line()</code></td><td><code>?string</code></td><td>the next line, without its line end; <code>none</code> when there is nothing more to read</td></tr>
 <tr><td><code>std.process.arguments()</code></td><td><code>[]string</code></td><td>what was written after the program's name</td></tr>
 <tr><td><code>std.process.path()</code></td><td><code>string</code></td><td>where the running program's own file is</td></tr>
 <tr><td><code>std.process.exit(code)</code></td><td></td><td>ends the program now with an exit code</td></tr>
@@ -787,20 +883,20 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
     <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>text<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">len</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string"> bytes"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p>A program that reaches the end of <code>main</code> exits with code 0.</p>
+<p>Reading lines until there are no more:</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">var</span> count <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
+
+    <span class="ruka-hl-keyword">while</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>line<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">console</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">input</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_line</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
+        count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span>
+    <span class="ruka-hl-punctuation">}</span>
+
+    <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>count<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> lines"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="the-ruka-tool">The <code>ruka</code> tool</h3>
-<table>
-<thead><tr><th>Command</th><th>Does</th></tr></thead>
-<tbody>
-<tr><td><code>ruka new shapes</code></td><td>creates a package in a new folder</td></tr>
-<tr><td><code>ruka add geometry --git &lt;url&gt;</code></td><td>adds a dependency</td></tr>
-<tr><td><code>ruka remove geometry</code></td><td>removes a dependency</td></tr>
-<tr><td><code>ruka build</code></td><td>compiles the package</td></tr>
-<tr><td><code>ruka run</code></td><td>compiles and runs it; what follows <code>--</code> goes to the program</td></tr>
-<tr><td><code>ruka check</code></td><td>reports errors without compiling</td></tr>
-<tr><td><code>ruka test</code></td><td>runs its tests</td></tr>
-</tbody>
-</table>
-<p>A command works on the package you are in. Given a file, such as <code>ruka run notes.ruka</code>, it works on that file alone. What the tool builds goes in a hidden <code>.ruka</code> folder.</p>
+<p><code>ruka check</code>, <code>ruka build</code>, and <code>ruka test</code> report errors, compile, and run tests. <a href="/tools#the-ruka-tool">Tools</a> describes them, along with installing Ruka and setting up an editor.</p>
 <h3 id="doc-comments">Doc comments</h3>
 <p>A comment that opens with <code>/**</code> describes the declaration after it. One that opens with <code>/*!</code> at the top of a file describes the file.</p>
 <CodeBlock html={`<span class="ruka-hl-comment">/*!</span>
@@ -813,7 +909,7 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">point</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">x</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span> <span class="ruka-hl-punctuation">}</span>`} />
 </section>
 
-<nav class="pager" aria-label="Reference pages">
+<nav class="pager" aria-label="Pages">
 <a class="previous" href="/reference/getting-started"><span>Previous</span>Getting started</a>
 <a class="next" href="/reference/advanced"><span>Next</span>Advanced</a>
 </nav>

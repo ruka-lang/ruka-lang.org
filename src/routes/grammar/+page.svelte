@@ -237,9 +237,11 @@
 
 <span class="ruka-hl-function">item</span>          <span class="ruka-hl-keyword">::=</span>  file-decl <span class="ruka-hl-operator">|</span> test-decl`} />
 <h3 id="file-scope-declarations">File-scope declarations</h3>
-<p><code>private</code> and <code>override</code> stand in for <code>const</code>.</p>
+<p><code>private</code> and <code>override</code> stand in for <code>const</code>. A file-scope variable is <code>var</code>, or <code>private var</code>, and one name.</p>
 <CodeBlock html={`<span class="ruka-hl-function">file-decl</span>     <span class="ruka-hl-keyword">::=</span>  decl-head pattern type-annot<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"="</span> expr
                <span class="ruka-hl-operator">|</span>   decl-head identifier receiver <span class="ruka-hl-string">"="</span> expr
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"private"</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"var"</span> identifier type-annot<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"="</span> expr
+                   <span class="ruka-hl-comment">-- the initialiser is compile-time known</span>
 
 <span class="ruka-hl-function">decl-head</span>     <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"const"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"private"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"override"</span>
                    <span class="ruka-hl-comment">-- "override" only on methods and associated functions</span>
@@ -332,8 +334,7 @@
 
 <span class="ruka-hl-function">function-type</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
 <span class="ruka-hl-function">fn-type-params</span>
-              <span class="ruka-hl-keyword">::=</span>  fn-type-param <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> fn-type-param <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
-<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  type <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"~"</span> identifier <span class="ruka-hl-string">":"</span> type`} />
+              <span class="ruka-hl-keyword">::=</span>  type <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> type <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>`} />
 <h3 id="type-definitions">Type definitions</h3>
 <p>Members are separated by commas, on one line or several. A trailing comma is allowed.</p>
 <CodeBlock html={`<span class="ruka-hl-function">record-type</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"record"</span> <span class="ruka-hl-string">"{"</span> field <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> field <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
@@ -427,14 +428,12 @@
 
 <span class="ruka-hl-function">arg-list</span>      <span class="ruka-hl-keyword">::=</span>  arg <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> arg <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-function">arg</span>           <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> expr
-                   <span class="ruka-hl-comment">-- positional; marker for in-out / move params</span>
-               <span class="ruka-hl-operator">|</span>   identifier <span class="ruka-hl-string">"="</span> expr
-                   <span class="ruka-hl-comment">-- named argument</span>
+                   <span class="ruka-hl-comment">-- by position; marker for in-out / move params</span>
 
 <span class="ruka-hl-function">trailing-fn</span>   <span class="ruka-hl-keyword">::=</span>  function-expr
                    <span class="ruka-hl-comment">-- a trailing function with no parameters still writes them:</span>
                    <span class="ruka-hl-comment">-- f() () { … }</span>`} />
-<p>A bare identifier argument after all positional parameters are filled is shorthand for <code>name = name</code>; this is resolved by the type checker.</p>
+<p>An argument is for the parameter at its place, and a trailing function is for the last parameter. There are no named arguments: a function that wants names takes a record.</p>
 <p>A postfix operator that opens with a bracket must start on the same line as the expression it follows: the <code>(</code> of a call, the <code>[</code> of an index, the <code>&#123;</code> of a typed literal, and a trailing function. A <code>(</code>, <code>[</code>, or <code>&#123;</code> at the start of a line begins a new statement. The other postfix operators (<code>.name</code>, <code>.await</code>, <code>?</code>, <code>!</code>) and binary operators may start a line and continue the expression above. The one exception is <code>-</code>: at the start of a line and with no space after it, it is the unary operator and begins a new statement; with a space after it, it is the binary operator.</p>
 <h3 id="primary-expressions">Primary expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">primary</span>       <span class="ruka-hl-keyword">::=</span>  literal
@@ -493,7 +492,7 @@
 <CodeBlock html={`<span class="ruka-hl-function">function-expr</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> param-list<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> type-annot<span class="ruka-hl-operator">?</span> block
 
 <span class="ruka-hl-function">param-list</span>    <span class="ruka-hl-keyword">::=</span>  param <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> param <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span>
-<span class="ruka-hl-function">param</span>         <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"~"</span><span class="ruka-hl-operator">?</span> param-qual<span class="ruka-hl-operator">*</span> identifier type-annot<span class="ruka-hl-operator">?</span>
+<span class="ruka-hl-function">param</span>         <span class="ruka-hl-keyword">::=</span>  param-qual<span class="ruka-hl-operator">*</span> identifier type-annot<span class="ruka-hl-operator">?</span>
 
 <span class="ruka-hl-function">param-qual</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"local"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"const"</span>
                    <span class="ruka-hl-comment">-- order: local, then var; move and var never combine</span>`} />

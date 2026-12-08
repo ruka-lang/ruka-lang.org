@@ -5,11 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The Ruka website (Bun + SvelteKit 5 + TypeScript). It is written for people learning and using Ruka: simple, staged, and without design rationale. The language spec in `../ruka/docs/` is the source of truth for what the language does, but the site's text is its own and lives in `content/`:
 
 - `content/reference.md` — the reference. Its three `##` headings are the sections, each shown as its own page; `###` and `####` headings are the entries listed in the sidebar.
+- `content/std.md` — the standard library. Each `##` heading is a module, shown as its own page; its `###` headings (values, types, functions) and their `####` entries are listed in the sidebar. It lists what the released version ships.
+- `content/tools.md` — the tools page: installing, `rukaup`, the `ruka` tool, and the editor plugins. It describes the released version, so its commands and output are what that version does.
 - `content/bloom.md`, `content/root.md` — short introductions to the extensions, linked from the end of the reference.
 - `content/home.ts` — the landing page's snippets and examples, with each example's output written out.
 - The grammar page is the one copy of the spec: it is generated from `../ruka/docs/grammar.md`.
 
-`bun run docs` (`scripts/generate-docs.ts`) turns these into `src/routes/reference/`, `src/routes/grammar/`, `src/routes/bloom/`, `src/routes/root/`, and `src/lib/home.generated.ts`. Never edit those by hand.
+`bun run docs` (`scripts/generate-docs.ts`) turns these into `src/routes/reference/`, `src/routes/std/`, `src/routes/grammar/`, `src/routes/tools/`, `src/routes/bloom/`, `src/routes/root/`, and `src/lib/home.generated.ts`. Never edit those by hand.
 
 Every Ruka example must be valid: check with `python3 ../tree-sitter-ruka/scripts/check_examples.py content/reference.md`. A line that is wrong on purpose has a `// error: …` comment on the line above it, and is underlined in red on the site. Examples do not use trailing commas. Comments go on the line above the code they describe, not after it (the one trailing comment is in the reference's comments example, to show it is possible). A comment of several lines is written `/*`, then ` * text` lines with the stars aligned, then ` */`; a one-line `/* … */` is only for a comment in the middle of code. Annotate types in examples only where the language needs them or where they are the point.
 

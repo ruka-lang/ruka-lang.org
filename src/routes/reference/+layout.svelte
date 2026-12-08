@@ -113,6 +113,10 @@
 							"title": "File scope"
 						},
 						{
+							"href": "/reference/the-language-in-detail#file-scope-variables",
+							"title": "File-scope variables"
+						},
+						{
 							"href": "/reference/the-language-in-detail#unused-names",
 							"title": "Unused names"
 						}
@@ -239,6 +243,10 @@
 							"title": "Guards"
 						},
 						{
+							"href": "/reference/the-language-in-detail#covering-every-number",
+							"title": "Covering every number"
+						},
+						{
 							"href": "/reference/the-language-in-detail#naming-the-whole-value",
 							"title": "Naming the whole value"
 						},
@@ -283,8 +291,8 @@
 							"title": "Parameter and result types"
 						},
 						{
-							"href": "/reference/the-language-in-detail#named-parameters",
-							"title": "Named parameters"
+							"href": "/reference/the-language-in-detail#options-as-a-record",
+							"title": "Options as a record"
 						},
 						{
 							"href": "/reference/the-language-in-detail#trailing-functions",
@@ -293,6 +301,10 @@
 						{
 							"href": "/reference/the-language-in-detail#function-types",
 							"title": "Function types"
+						},
+						{
+							"href": "/reference/the-language-in-detail#functions-that-never-return",
+							"title": "Functions that never return"
 						},
 						{
 							"href": "/reference/the-language-in-detail#closures",
@@ -339,6 +351,10 @@
 						{
 							"href": "/reference/the-language-in-detail#error-types",
 							"title": "Error types"
+						},
+						{
+							"href": "/reference/the-language-in-detail#leaving-out-some-ok-and-err",
+							"title": "Leaving out some, ok, and err"
 						},
 						{
 							"href": "/reference/the-language-in-detail#passing-errors-on",
@@ -498,5 +514,7 @@
 </script>
 
 <DocsShell title="Reference" {groups}>
+	<aside class="doc-note"><p>The reference describes the whole language. Not every feature in it is built yet. All of them are planned to be by version 1.0.0, though exactly what the language holds may still change somewhat before then. <a href="/tools#what-is-not-here-yet">Tools</a> says what the current release leaves out.</p></aside>
+
 	{@render children()}
 </DocsShell>

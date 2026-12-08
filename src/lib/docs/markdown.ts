@@ -60,6 +60,8 @@ export type ConvertOptions = {
 const docRoutes: Record<string, string> = {
 	"./reference.md": "/reference",
 	"./grammar.md": "/grammar",
+	"./tools.md": "/tools",
+	"./std.md": "/std",
 	"./bloom.md": "/bloom",
 	"./root.md": "/root"
 };
@@ -249,15 +251,24 @@ export type ReferencePart = {
 	body: string;
 };
 
-// The reference is one markdown file shown as one page per part. Its `##`
-// headings are the parts; everything under a part moves up one heading level
-// to make that part's page.
+// A part's page is named after its heading. A heading that is a dotted name,
+// as `std.files` is, gives the last word of it.
+function partSlug(title: string): string {
+	return slugify(title.slice(title.lastIndexOf(".") + 1));
+}
+
+// A document shown as one page per part, under `route`: the reference, and the
+// standard library. Its `##` headings are the parts; everything under a part
+// moves up one heading level to make that part's page. The text under the
+// title is the document's note, which every page shows.
 export function convertReference(
 	markdown: string,
-	options: ConvertOptions = {}
-): { title: string; parts: ReferencePart[] } {
+	options: ConvertOptions = {},
+	route = "/reference"
+): { title: string; note: string; parts: ReferencePart[] } {
 	const lines = markdown.replace(/\r\n/g, "\n").split("\n");
 	const rawParts: string[][] = [];
+	const noteLines: string[] = [];
 	let title = "";
 	let inCode = false;
 
@@ -267,7 +278,7 @@ export function convertReference(
 		const heading = inCode ? null : line.match(/^(#{1,4})(\s+.*)$/);
 
 		if (heading === null) {
-			rawParts[rawParts.length - 1]?.push(line);
+			(rawParts[rawParts.length - 1] ?? noteLines).push(line);
 			continue;
 		}
 
@@ -286,11 +297,11 @@ export function convertReference(
 
 	for (const source of sources) {
 		const page = convertMarkdown(source);
-		const slug = slugify(page.title);
+		const slug = partSlug(page.title);
 
 		for (const section of page.sections) {
 			for (const { id } of [section, ...(section.children ?? [])]) {
-				anchors[id] ??= `/reference/${slug}#${id}`;
+				anchors[id] ??= `${route}/${slug}#${id}`;
 			}
 		}
 	}
@@ -299,12 +310,14 @@ export function convertReference(
 		const page = convertMarkdown(source, { ...options, anchors });
 
 		return {
-			slug: slugify(page.title),
+			slug: partSlug(page.title),
 			title: page.title,
 			sections: page.sections,
 			body: page.body
 		};
 	});
 
-	return { title, parts };
+	const note = convertMarkdown(noteLines.join("\n"), { ...options, anchors }).body;
+
+	return { title, note, parts };
 }

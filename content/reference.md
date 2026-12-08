@@ -1,6 +1,6 @@
 # Reference
 
-This is the reference for the Ruka language. It has three parts: *Getting started* covers what you need to write your first programs, *The language in detail* describes each feature in full, and *Advanced* covers features you can leave until you need them. The [grammar](./grammar.md) gives the exact syntax.
+The reference describes the whole language. Not every feature in it is built yet. All of them are planned to be by version 1.0.0, though exactly what the language holds may still change somewhat before then. [Tools](./tools.md#what-is-not-here-yet) says what the current release leaves out.
 
 ## Getting started
 
@@ -41,7 +41,7 @@ var count = 0
 count = count + 1
 ```
 
-`const` names a value that is known when the program is compiled. The top level of a file holds only `const` declarations, so functions and types are declared with `const`.
+`const` names a value that is known when the program is compiled. Functions and types are declared with `const`, at the top level of a file.
 
 ```ruka
 const limit = 64
@@ -420,7 +420,7 @@ test "add combines two numbers" {
 }
 ```
 
-`ruka new` creates a project, `ruka run` runs it, and `ruka build` compiles it.
+`ruka build notes.ruka` compiles a file into a program, and `ruka test notes.ruka` runs its tests. [Tools](./tools.md) covers installing Ruka and the rest of its commands.
 
 ## The language in detail
 
@@ -447,7 +447,7 @@ let line = line.trim()
 
 #### File scope
 
-The top level of a file holds only `const` declarations and tests. Code that runs goes inside functions.
+The top level of a file holds declarations and tests. Code that runs goes inside functions.
 
 `private` in place of `const` keeps a declaration to its own file. Everything else can be used by files that import it.
 
@@ -459,6 +459,35 @@ private helper = (x) {
     x * 2
 }
 ```
+
+#### File-scope variables
+
+A `var` at the top level of a file is a variable that belongs to the whole program. There is one of it, it is there before `main` runs, and any function in its file can read and change it.
+
+```ruka
+var hits = 0
+private var seen: [..]string = {}
+
+const visit = (name: string) {
+    hits = hits + 1
+    seen.push(name)
+}
+```
+
+Its starting value has to be known when the program is compiled, as a `const`'s is. An empty array counts.
+
+Another file can read the variable through an import, but cannot change it. To let other files change it, give them a function that does, like `visit` above. `private var` hides it from other files altogether.
+
+```ruka
+const counter = @import("counter.ruka")
+
+let so_far = counter.hits
+
+// error: hits belongs to counter.ruka, and cannot be changed from here
+counter.hits = 0
+```
+
+Each test starts with every file-scope variable back at its starting value.
 
 #### Unused names
 
@@ -505,6 +534,19 @@ let small: u8 = 200
 let wrong: u8 = 300
 ```
 
+A `const` number with no type written works the same way wherever its name is used. Writing its type settles it.
+
+```ruka
+const step = 2 * 3
+const limit: int = 100
+
+// step is 6 as a u8 here
+let small: u8 = step
+
+// and 6.0 here
+let ratio: float = step
+```
+
 #### Converting
 
 A number converts on its own only when nothing can be lost, such as `u8` to `int` or `int` to `float`. Any other conversion uses `@cast`, which takes the type to convert to from where its result goes.
@@ -539,7 +581,7 @@ let letter: rune = @cast(code)
 
 #### Overflow and division
 
-Arithmetic that goes past the range of its type stops the program. `+%`, `-%`, and `*%` wrap around instead.
+Arithmetic that goes past the range of its type stops the program. `+%`, `-%`, and `*%` wrap around instead. `**` on integers stops the program in the same way, and also when the power is negative.
 
 ```ruka
 let level: u8 = 250
@@ -564,7 +606,7 @@ let braces = "\{not inserted\}"
 
 The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, and `\u{…}` for a character by its code.
 
-Strings cannot be changed; operations on them give new strings. `len()` counts bytes, and `runes()` gives the characters one at a time.
+Strings cannot be changed; operations on them give new strings. `len()` counts bytes, and `runes()` gives the characters one at a time. `trim()` gives the string without the spaces, tabs, and line ends at its two ends.
 
 ```ruka
 let word = "héllo"
@@ -853,6 +895,25 @@ const opcode = variant(u8) {
 let byte: u8 = @cast(opcode.halt)
 ```
 
+A tag with no number takes the one after the tag before it, and the first takes 0. Two tags cannot have the same number.
+
+```ruka
+const level = variant(u8) {
+    low,
+    middle,
+    high = 10,
+    highest
+}
+
+// 1
+let middle: u8 = @cast(level.middle)
+
+// 11
+let highest: u8 = @cast(level.highest)
+```
+
+Converting a number that no tag has stops the program.
+
 ### Patterns
 
 A pattern describes the shape of a value and names its parts. Patterns are used in `match`, in declarations, in loops, and in conditions.
@@ -904,6 +965,20 @@ let label = match (temperature) {
     else => "hot"
 }
 ```
+
+#### Covering every number
+
+The cases of a `match` on a whole number need no `else` when their ranges and numbers leave nothing out.
+
+```ruka
+let sign = match (number) {
+    ..0 => "negative",
+    0 => "zero",
+    1.. => "positive"
+}
+```
+
+A case with a guard does not count towards this, since its condition may not hold.
 
 #### Naming the whole value
 
@@ -1017,6 +1092,16 @@ defer {
 }
 ```
 
+Deferred code runs while its block is already ending, so it cannot leave it another way: `return`, `?`, and a `break` or `continue` of a loop outside the deferred code are errors there. Handle a failure in cleanup where it happens.
+
+```ruka
+defer {
+    file.close() catch (problem) {
+        @println("could not close: {problem}")
+    }
+}
+```
+
 ### Functions in detail
 
 #### Parameter and result types
@@ -1060,39 +1145,28 @@ const close = (is_done: bool) {
 }
 ```
 
-#### Named parameters
+#### Options as a record
 
-A parameter marked `~` is passed by name, after the other arguments.
+Arguments are passed in order. There are no named arguments and no default values for parameters. A function whose values are best given by name, or may be left out, takes a record: its fields are written in any order, and a field with a default can be left out.
 
 ```ruka
-const greet = (message: string, ~name: string) {
-    "{message}, {name}!"
+const label_options = record {
+    name: string,
+    title: ?string = none,
+    width: int = 80
 }
 
-let a = greet("Hello", name = "World")
-```
-
-A variable with the same name as the parameter can be passed on its own.
-
-```ruka
-let name = "Ruka"
-let b = greet("Hello", name)
-```
-
-A named parameter with an option type can be left out.
-
-```ruka
-const label = (~name: string, ~title: ?string) {
-    if (some(t) = title) "{t} {name}" else name
+const label = (options: label_options) {
+    if (some(title) = options.title) "{title} {options.name}" else options.name
 }
 
-let plain = label(name = "Ruka")
-let formal = label(name = "Ruka", title = "Dr.")
+let plain = label({name = "Ruka"})
+let formal = label({title = "Dr.", name = "Ruka"})
 ```
 
 #### Trailing functions
 
-When the last argument is a function, it can go after the call's parentheses.
+When the last argument is a function, it can go after the call's parentheses. It is always for the last parameter.
 
 ```ruka
 let doubled = numbers.map() (n) { n * 2 }
@@ -1116,6 +1190,35 @@ const apply = (f: (int) -> int, x: int) {
 }
 
 let nine = apply((n) { n * n }, 3)
+```
+
+#### Functions that never return
+
+`never` is the result type of a function that does not come back to its caller: one that always panics, ends the program, or loops for ever.
+
+```ruka
+const fail = (message: string): never {
+    @panic("failed: {message}")
+}
+```
+
+A call to one can stand where any value is expected, since no value ever arrives.
+
+```ruka
+let port = settings.find("port") or fail("no port is set")
+```
+
+For the same reason, a function that never returns can be given where a function with the same parameters and any result is wanted.
+
+```ruka
+const run = (work: () -> void) {
+    work()
+}
+
+// the function given is a () -> never
+run(() {
+    @panic("stop")
+})
 ```
 
 #### Closures
@@ -1162,12 +1265,15 @@ let start = point.origin
 
 #### Methods as values
 
-A method without its call is a function value.
+A method without its call is a function value. Taken from a value, it keeps a copy of that value as it was. Taken from the type, it is a function whose first parameter is the value, and can be called that way too.
 
 ```ruka
 // a function of type () -> float
 let measure = p.length
 let lengths = points.map(point.length)
+
+// the same as p.length()
+let distance = point.length(p)
 ```
 
 #### Adding methods to other types
@@ -1308,7 +1414,42 @@ const parse_digit = (text: string): int!parse_error {
 
 `!int` leaves the error type to be worked out from the body. `int!parse_error` states it.
 
-A function that returns `!void` and reaches its end has succeeded, so it does not write `ok`. Every other result is written out with `ok(…)` or `err(…)`.
+A function that returns `!void` and reaches its end has succeeded, so it does not write `ok`.
+
+#### Leaving out `some`, `ok`, and `err`
+
+Where an option or a result is expected and its type is known, a plain value is wrapped for you: in `some` for an option, and in `ok` or `err` for a result, by which side its type fits. This works wherever the type is known: a declaration with a type, an argument, a field, an assignment, and what a function returns.
+
+```ruka
+let count: ?int = 5
+
+const half = (number: int): int!string {
+    if (number % 2 != 0) return "{number} is odd"
+
+    number / 2
+}
+```
+
+Only one layer is added, and a value that already fits is left alone.
+
+```ruka
+// the outer none
+let missing: ??int = none
+
+// error: write some(12), which becomes some(some(12))
+let nested: ??int = 12
+```
+
+When a value could be either side of a result, write `ok` or `err` to say which. With `!T`, where the error type is worked out for you, a plain value is always the `ok` side, and errors are written `err(…)`.
+
+```ruka
+const name_of = (id: int): string!string {
+    if (id < 0) return err("no such id")
+
+    // error: a string fits both sides here; write ok("guest")
+    "guest"
+}
+```
 
 #### Passing errors on
 
@@ -1413,7 +1554,7 @@ reset(var cursor)
 
 #### References
 
-`ref(value)` makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly.
+`ref(value)` makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly. Changing the value needs the name to be a `var`, as changing anything does. Two references are `==` when they share the same value.
 
 ```ruka
 var shared = ref(point {x = 0.0, y = 0.0})
@@ -1489,6 +1630,8 @@ const math = @import("math.ruka")
 const {clamp, lerp} = @import("math.ruka")
 ```
 
+A [file-scope variable](#file-scope-variables) is reached through the import's name. It cannot be taken out by destructuring, since the new name would be a copy that no longer follows the variable.
+
 #### Packages
 
 A package is a folder with a `package.ruka` file that describes it. The file is a list of `const`s, each a plain value.
@@ -1529,7 +1672,7 @@ const main = (): !void {
 
 #### Files, the console, and the process
 
-These parts of `std` reach outside the program.
+These parts of `std` reach outside the program. The [standard library](./std.md) pages describe each module in full.
 
 | Written | Gives | Does |
 | --- | --- | --- |
@@ -1539,6 +1682,8 @@ These parts of `std` reach outside the program.
 | `std.files.write_bytes(path, bytes)` | `void!std.files.error` | the same, from bytes |
 | `std.console.out`, `std.console.error` | a stream | standard output and standard error |
 | `stream.print(value)`, `stream.println(value)` | nothing | prints a value, as `@print` and `@println` do |
+| `std.console.input` | a source | standard input |
+| `source.read_line()` | `?string` | the next line, without its line end; `none` when there is nothing more to read |
 | `std.process.arguments()` | `[]string` | what was written after the program's name |
 | `std.process.path()` | `string` | where the running program's own file is |
 | `std.process.exit(code)` | | ends the program now with an exit code |
@@ -1573,19 +1718,25 @@ const main = (): !void {
 
 A program that reaches the end of `main` exits with code 0.
 
+Reading lines until there are no more:
+
+```ruka
+const std = @import("std")
+
+const main = () {
+    var count = 0
+
+    while (some(line) = std.console.input.read_line()) {
+        count = count + 1
+    }
+
+    @println("{count} lines")
+}
+```
+
 #### The `ruka` tool
 
-| Command | Does |
-| --- | --- |
-| `ruka new shapes` | creates a package in a new folder |
-| `ruka add geometry --git <url>` | adds a dependency |
-| `ruka remove geometry` | removes a dependency |
-| `ruka build` | compiles the package |
-| `ruka run` | compiles and runs it; what follows `--` goes to the program |
-| `ruka check` | reports errors without compiling |
-| `ruka test` | runs its tests |
-
-A command works on the package you are in. Given a file, such as `ruka run notes.ruka`, it works on that file alone. What the tool builds goes in a hidden `.ruka` folder.
+`ruka check`, `ruka build`, and `ruka test` report errors, compile, and run tests. [Tools](./tools.md#the-ruka-tool) describes them, along with installing Ruka and setting up an editor.
 
 #### Doc comments
 
@@ -1882,6 +2033,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `bool` | `true` or `false` |
 | `string`, `rune` | text, and a single character |
 | `void` | no value |
+| `never` | the result of a function that never returns |
 | `[..]T`, `[N]T`, `[]T` | growable array, fixed array, view |
 | `?T` | option: `some(value)` or `none` |
 | `!T`, `T!E` | result: `ok(value)` or `err(error)` |
@@ -1905,7 +2057,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `@error(message)` | reports a compile error |
 | `@embed(path)`, `@read_file(path)`, `@list_dir(path)` | read files at compile time |
 | `@uint(width)`, `@int(width)` | an integer type of a given width |
-| `@size_of(t)`, `@align_of(t)` | the size and alignment of a type |
+| `@size_of(t)`, `@align_of(t)` | the size and alignment of a type, in bytes |
 | `@target()` | the system being compiled for |
 | `@location()` | the current file and line |
 
