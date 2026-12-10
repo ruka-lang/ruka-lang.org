@@ -25,7 +25,7 @@
 <span class="ruka-hl-keyword">let</span> sum <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">checksum</span><span class="ruka-hl-punctuation">(</span>scratch<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="moving">Moving</h3>
 <p>A <code>move</code> parameter takes its argument over: the caller cannot use the variable afterwards. The call says <code>move</code>. A method takes its value over with <code>(move self)</code>.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">close</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-function">release</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">handle</span><span class="ruka-hl-punctuation">)</span>
@@ -62,7 +62,8 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">const</span> squares <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">build_squares</span><span class="ruka-hl-punctuation">()</span>`} />
-<p>Compile-time code can read files in the package with <code>@read_file</code> and <code>@embed</code>. It cannot write files, use the network, or read the clock.</p>
+<p>Compile-time code can read files in the package with <code>$read_file</code>, <code>$list_dir</code> and <code>$embed</code>. A path is from the file that reads it. It cannot write files, use the network, read the clock, or print.</p>
+<p>Types only exist while the program compiles. A value of type <code>type</code> can be held in a <code>const</code> and passed to a <code>const</code> parameter, but never kept while the program runs.</p>
 <h3 id="generic-functions">Generic functions</h3>
 <p>Types are values that exist at compile time. A <code>const</code> parameter takes one, and the function then works for any type passed in.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">swap</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -106,15 +107,15 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 <span class="ruka-hl-keyword">var</span> numbers <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">stack</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">empty</span><span class="ruka-hl-punctuation">()</span>
 
 numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">)</span>`} />
-<p><code>stack(int)</code> is the same type everywhere it is written.</p>
+<p><code>stack(int)</code> is the same type everywhere it is written. A type declared inside it is reached through it, as in <code>stack(int).item</code> if <code>stack</code> declared an <code>item</code>.</p>
 <h3 id="const-if-and-const-for"><code>const if</code> and <code>const for</code></h3>
 <p><code>const if</code> chooses a branch at compile time, and only that branch is compiled. <code>const for</code> repeats its body at compile time, once per item.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">describe</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> value<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> out <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">""</span>
 
-    <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">record_info</span><span class="ruka-hl-punctuation">(</span>info<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@type_info</span><span class="ruka-hl-punctuation">(</span>t<span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">record_info</span><span class="ruka-hl-punctuation">(</span>info<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$type_info</span><span class="ruka-hl-punctuation">(</span>t<span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
         <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>field <span class="ruka-hl-keyword">in</span> info<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">fields</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-            out <span class="ruka-hl-operator">=</span> out <span class="ruka-hl-operator">+</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>field<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> = </span><span class="ruka-hl-punctuation">{</span><span class="ruka-hl-builtin">@field</span><span class="ruka-hl-punctuation">(</span>value<span class="ruka-hl-punctuation">,</span> field<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string"> "</span>
+            out <span class="ruka-hl-operator">=</span> out <span class="ruka-hl-operator">+</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>field<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> = </span><span class="ruka-hl-punctuation">{</span><span class="ruka-hl-builtin">$field</span><span class="ruka-hl-punctuation">(</span>value<span class="ruka-hl-punctuation">,</span> field<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string"> "</span>
         <span class="ruka-hl-punctuation">}</span>
     <span class="ruka-hl-punctuation">}</span> <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-punctuation">{</span>
         out <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>value<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span>
@@ -126,13 +127,22 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <table>
 <thead><tr><th>Function</th><th>Gives</th></tr></thead>
 <tbody>
-<tr><td><code>@type_of(value)</code></td><td>the type of a value</td></tr>
-<tr><td><code>@type_info(t)</code></td><td>a description of a type: its fields, tags, and so on</td></tr>
-<tr><td><code>@type(info)</code></td><td>a type built from such a description</td></tr>
-<tr><td><code>@field(value, name)</code></td><td>a field, by a name known at compile time</td></tr>
-<tr><td><code>@error(message)</code></td><td>a compile error with your message</td></tr>
+<tr><td><code>$type_of(value)</code></td><td>the type of a value</td></tr>
+<tr><td><code>$type_info(t)</code></td><td>a description of a type: <code>record_info</code> with its fields, or <code>variant_info</code> with its tags</td></tr>
+<tr><td><code>$type(info)</code></td><td>a type built from such a description</td></tr>
+<tr><td><code>$field(value, name)</code></td><td>a field, by a name known at compile time; on a variant, the value of a tag as an option</td></tr>
+<tr><td><code>$error(message)</code></td><td>a compile error with your message</td></tr>
 </tbody>
 </table>
+<p>Every type is a record or a variant, the prelude's own types too. Some of them carry values to read: <code>i32.bits</code> is <code>32</code>, <code>u8.is_signed</code> is <code>false</code>, and <code>t.item</code> is the type of the items of an array type <code>t</code>.</p>
+<p><code>$error</code> is how a generic function refuses a type it cannot handle.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">half</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> value<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>t <span class="ruka-hl-operator">==</span> <span class="ruka-hl-type">f32</span> <span class="ruka-hl-keyword">or</span> t <span class="ruka-hl-operator">==</span> <span class="ruka-hl-type">f64</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+        value <span class="ruka-hl-operator">/</span> <span class="ruka-hl-number">2.0</span>
+    <span class="ruka-hl-punctuation">}</span> <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-punctuation">{</span>
+        <span class="ruka-hl-builtin">$error</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"half takes a float, not a </span><span class="ruka-hl-punctuation">{</span>t<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-punctuation">}</span>`} />
 </section>
 <section id="tasks">
 <h2 id="tasks">Tasks</h2>
@@ -142,7 +152,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-keyword">let</span> first <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>a<span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-keyword">let</span> second <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>b<span class="ruka-hl-punctuation">)</span>
 
-    <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"both requests are on their way"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"both requests are on their way"</span><span class="ruka-hl-punctuation">)</span>
 
     <span class="ruka-hl-keyword">let</span> first_page <span class="ruka-hl-operator">=</span> first<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-keyword">await</span>
     <span class="ruka-hl-keyword">let</span> second_page <span class="ruka-hl-operator">=</span> second<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-keyword">await</span>
@@ -152,7 +162,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <p>One task runs at a time. Another task gets to run while the current one is waiting, at an <code>.await</code> or during something like reading a file.</p>
 <h3 id="lifetime">Lifetime</h3>
 <p>A task belongs to the block that started it and cannot outlive it. A task that is still running when its block ends is cancelled: it stops where it was waiting, and its <code>defer</code>s run.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">warm_cache</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">warm_cache</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> first <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">])</span>
     <span class="ruka-hl-keyword">let</span> second <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">])</span>
 
@@ -161,49 +171,49 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-comment">// second is cancelled here if it has not finished</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="waiting-for-several-tasks">Waiting for several tasks</h3>
-<p><code>@all</code> waits for every task and gives all the results.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">fetch_all</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<p><code>$all</code> waits for every task and gives all the results.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">fetch_all</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> requests <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>
 
     <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>url <span class="ruka-hl-keyword">in</span> urls<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
         requests<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>url<span class="ruka-hl-punctuation">))</span>
     <span class="ruka-hl-punctuation">}</span>
 
-    <span class="ruka-hl-builtin">@all</span><span class="ruka-hl-punctuation">(</span>requests<span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-builtin">$all</span><span class="ruka-hl-punctuation">(</span>requests<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p>Tasks of different types go in a record, and the results come back in a record with the same names.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> user_request <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_user</span><span class="ruka-hl-punctuation">(</span>id<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-keyword">let</span> posts_request <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_posts</span><span class="ruka-hl-punctuation">(</span>id<span class="ruka-hl-punctuation">)</span>
 
-<span class="ruka-hl-keyword">let</span> loaded <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@all</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">user</span> <span class="ruka-hl-operator">=</span> user_request<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">posts</span> <span class="ruka-hl-operator">=</span> posts_request<span class="ruka-hl-punctuation">})</span>
+<span class="ruka-hl-keyword">let</span> loaded <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$all</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">user</span> <span class="ruka-hl-operator">=</span> user_request<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">posts</span> <span class="ruka-hl-operator">=</span> posts_request<span class="ruka-hl-punctuation">})</span>
 
-<span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>loaded<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">user</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> has </span><span class="ruka-hl-punctuation">{</span>loaded<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">posts</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">len</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string"> posts"</span><span class="ruka-hl-punctuation">)</span>`} />
-<p><code>@first</code> waits for whichever task finishes first and gives its result.</p>
+<span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>loaded<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">user</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> has </span><span class="ruka-hl-punctuation">{</span>loaded<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">posts</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">len</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string"> posts"</span><span class="ruka-hl-punctuation">)</span>`} />
+<p><code>$first</code> waits for whichever task finishes first and gives its result.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> primary <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>url<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-keyword">let</span> mirror <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>mirror_url<span class="ruka-hl-punctuation">)</span>
 
-<span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@first</span><span class="ruka-hl-punctuation">({</span>primary<span class="ruka-hl-punctuation">,</span> mirror<span class="ruka-hl-punctuation">}))</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$first</span><span class="ruka-hl-punctuation">({</span>primary<span class="ruka-hl-punctuation">,</span> mirror<span class="ruka-hl-punctuation">}))</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-function">show</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p>With a record of tasks, <code>@first</code> gives a variant that says which one finished.</p>
+<p>With a record of tasks, <code>$first</code> gives a variant that says which one finished.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> incoming <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> socket<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">receive</span><span class="ruka-hl-punctuation">()</span>
 <span class="ruka-hl-keyword">let</span> typed <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> keyboard<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_key</span><span class="ruka-hl-punctuation">()</span>
 
-<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">@first</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">message</span> <span class="ruka-hl-operator">=</span> incoming<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> typed<span class="ruka-hl-punctuation">}))</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">$first</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">message</span> <span class="ruka-hl-operator">=</span> incoming<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> typed<span class="ruka-hl-punctuation">}))</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-function">message</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">handle_message</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
     <span class="ruka-hl-function">key</span><span class="ruka-hl-punctuation">(</span>pressed<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">handle_key</span><span class="ruka-hl-punctuation">(</span>pressed<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p><code>@timeout</code> waits for a task for a number of milliseconds, and gives <code>none</code> if it takes longer.</p>
+<p><code>$timeout</code> waits for a task for a number of milliseconds, and gives <code>none</code> if it takes longer.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> request <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>url<span class="ruka-hl-punctuation">)</span>
 
-<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">@timeout</span><span class="ruka-hl-punctuation">(</span>request<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">5000</span><span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">$timeout</span><span class="ruka-hl-punctuation">(</span>request<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">5000</span><span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">show</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">),</span>
-    <span class="ruka-hl-type">none</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"timed out after five seconds"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-type">none</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"timed out after five seconds"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 </section>
 <section id="the-prelude">
 <h2 id="the-prelude">The prelude</h2>
-<p>The prelude is what every file can use without importing anything. Its types are written plainly, and its functions and values start with <code>@</code>.</p>
+<p>The prelude is what every file can use without importing anything. Its types are written plainly or with their own signs, and its functions and values start with <code>$</code>.</p>
 <h3 id="types">Types</h3>
 <table>
 <thead><tr><th>Type</th><th>Is</th></tr></thead>
@@ -214,33 +224,34 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>string</code>, <code>rune</code></td><td>text, and a single character</td></tr>
 <tr><td><code>void</code></td><td>no value</td></tr>
 <tr><td><code>never</code></td><td>the result of a function that never returns</td></tr>
-<tr><td><code>[..]T</code>, <code>[N]T</code>, <code>[]T</code></td><td>growable array, fixed array, view</td></tr>
+<tr><td><code>[..]T</code>, <code>[N]T</code>, <code>[&amp;]T</code></td><td>growable array, fixed array, view</td></tr>
 <tr><td><code>?T</code></td><td>option: <code>some(value)</code> or <code>none</code></td></tr>
 <tr><td><code>!T</code>, <code>T!E</code></td><td>result: <code>ok(value)</code> or <code>err(error)</code></td></tr>
-<tr><td><code>ref(T)</code></td><td>a shared value</td></tr>
+<tr><td><code>&amp;T</code></td><td>a shared value</td></tr>
 <tr><td><code>range(T)</code></td><td>a range such as <code>0..10</code></td></tr>
-<tr><td><code>task(T)</code></td><td>a running call</td></tr>
+<tr><td><code>async T</code></td><td>a running call</td></tr>
 </tbody>
 </table>
 <h3 id="functions">Functions</h3>
 <table>
 <thead><tr><th>Function</th><th>Does</th></tr></thead>
 <tbody>
-<tr><td><code>@print(value)</code>, <code>@println(value)</code></td><td>prints a value, without or with a new line</td></tr>
-<tr><td><code>@import(path)</code></td><td>loads a file or a package</td></tr>
-<tr><td><code>@cast(value)</code>, <code>@cast(T, value)</code></td><td>converts a value to another type</td></tr>
-<tr><td><code>@panic(message)</code></td><td>stops the program</td></tr>
-<tr><td><code>@all(tasks)</code></td><td>waits for every task</td></tr>
-<tr><td><code>@first(tasks)</code></td><td>waits for the first task to finish</td></tr>
-<tr><td><code>@timeout(task, milliseconds)</code></td><td>waits for a task for a limited time</td></tr>
-<tr><td><code>@satisfies(t, interface)</code></td><td>checks that a type fits an interface</td></tr>
-<tr><td><code>@type_of(value)</code>, <code>@type_info(t)</code>, <code>@type(info)</code>, <code>@field(value, name)</code></td><td>look at types at compile time</td></tr>
-<tr><td><code>@error(message)</code></td><td>reports a compile error</td></tr>
-<tr><td><code>@embed(path)</code>, <code>@read_file(path)</code>, <code>@list_dir(path)</code></td><td>read files at compile time</td></tr>
-<tr><td><code>@uint(width)</code>, <code>@int(width)</code></td><td>an integer type of a given width</td></tr>
-<tr><td><code>@size_of(t)</code>, <code>@align_of(t)</code></td><td>the size and alignment of a type, in bytes</td></tr>
-<tr><td><code>@target()</code></td><td>the system being compiled for</td></tr>
-<tr><td><code>@location()</code></td><td>the current file and line</td></tr>
+<tr><td><code>$print(value)</code>, <code>$println(value)</code></td><td>prints a value, without or with a new line</td></tr>
+<tr><td><code>$import(path)</code></td><td>loads a file or a package</td></tr>
+<tr><td><code>$cast(value)</code>, <code>$cast(T, value)</code></td><td>converts a value to another type</td></tr>
+<tr><td><code>$ref(value)</code></td><td>a shared value, a <code>&amp;T</code></td></tr>
+<tr><td><code>$panic(message)</code></td><td>stops the program</td></tr>
+<tr><td><code>$all(tasks)</code></td><td>waits for every task</td></tr>
+<tr><td><code>$first(tasks)</code></td><td>waits for the first task to finish</td></tr>
+<tr><td><code>$timeout(task, milliseconds)</code></td><td>waits for a task for a limited time</td></tr>
+<tr><td><code>$satisfies(t, interface)</code></td><td>checks that a type fits an interface</td></tr>
+<tr><td><code>$type_of(value)</code>, <code>$type_info(t)</code>, <code>$type(info)</code>, <code>$field(value, name)</code></td><td>look at types at compile time</td></tr>
+<tr><td><code>$error(message)</code></td><td>reports a compile error</td></tr>
+<tr><td><code>$embed(path)</code>, <code>$read_file(path)</code>, <code>$list_dir(path)</code></td><td>read files at compile time</td></tr>
+<tr><td><code>$uint(width)</code>, <code>$int(width)</code></td><td>an integer type of a given width</td></tr>
+<tr><td><code>$size_of(t)</code>, <code>$align_of(t)</code></td><td>the size and alignment of a type, in bytes</td></tr>
+<tr><td><code>$target()</code></td><td>the system being compiled for</td></tr>
+<tr><td><code>$location()</code></td><td>the current file and line</td></tr>
 </tbody>
 </table>
 </section>

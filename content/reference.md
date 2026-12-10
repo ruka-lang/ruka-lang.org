@@ -10,11 +10,11 @@ A program starts at `main`.
 
 ```ruka
 const main = () {
-    @println("Hello, world!")
+    $println("Hello, world!")
 }
 ```
 
-`@println` prints a line. Names that start with `@` come from the *prelude*, which is available in every file.
+`$println` prints a line. Names that start with `$` come from the *prelude*, which is available in every file. The 0.2.0 tool also takes them written with `@`, as code written before it does.
 
 Comments start with `//` and run to the end of the line. `/*` and `*/` enclose a comment that can span lines, or sit in the middle of one.
 
@@ -100,7 +100,7 @@ const add = (a: int, b: int) {
 const main = () {
     let total = add(2, 3)
 
-    @println("{total}")
+    $println("{total}")
 }
 ```
 
@@ -144,11 +144,11 @@ let squared = numbers.map((n) { n * n })
 
 ```ruka
 if (count > 10) {
-    @println("many")
+    $println("many")
 } else if (count > 0) {
-    @println("some")
+    $println("some")
 } else {
-    @println("none")
+    $println("none")
 }
 ```
 
@@ -164,11 +164,11 @@ let size = if (count > 10) "large" else "small"
 
 ```ruka
 for (name in names) {
-    @println("Hello, {name}!")
+    $println("Hello, {name}!")
 }
 
 for (i in 0..5) {
-    @println("{i}")
+    $println("{i}")
 }
 ```
 
@@ -178,7 +178,7 @@ for (i in 0..5) {
 var remaining = 3
 
 while (remaining > 0) {
-    @println("{remaining}")
+    $println("{remaining}")
     remaining = remaining - 1
 }
 ```
@@ -202,11 +202,11 @@ A case can list several values with `or`, or cover a range. Its result can be a 
 
 ```ruka
 match (score) {
-    0 => @println("no points"),
-    1 or 2 or 3 => @println("a few points"),
-    4..=9 => @println("a good score"),
+    0 => $println("no points"),
+    1 or 2 or 3 => $println("a few points"),
+    4..=9 => $println("a good score"),
     else => {
-        @println("a high score!")
+        $println("a high score!")
         celebrate()
     }
 }
@@ -248,7 +248,7 @@ const point = record { x: float, y: float }
 
 let origin = point {x = 0.0, y = 0.0}
 
-@println("{origin.x}")
+$println("{origin.x}")
 ```
 
 When the type is already known, the name can be left off. A field can also take its value from a variable of the same name.
@@ -351,7 +351,7 @@ const first_word = (text: string): ?string {
 
 ```ruka
 if (some(word) = first_word(line)) {
-    @println("starts with {word}")
+    $println("starts with {word}")
 }
 
 let word = first_word(line) or "nothing"
@@ -369,7 +369,7 @@ const parse_port = (text: string): !u16 {
         return err("port out of range: {n}")
     }
 
-    ok(@cast(n))
+    ok($cast(n))
 }
 ```
 
@@ -379,18 +379,18 @@ A `?` after a call passes an error on: if the call failed, the function returns 
 let port = parse_port(text) catch 8080
 
 let port = parse_port(text) catch (e) {
-    @println("bad port: {e}")
+    $println("bad port: {e}")
     8080
 }
 ```
 
 ### Files and tests
 
-Each file is a module. `@import` loads another file, and its declarations are reached through the name you give it. Destructuring brings chosen names in directly.
+Each file is a module. `$import` loads another file, and its declarations are reached through the name you give it. Destructuring brings chosen names in directly.
 
 ```ruka
-const math = @import("math.ruka")
-const {clamp, lerp} = @import("math.ruka")
+const math = $import("math.ruka")
+const {clamp, lerp} = $import("math.ruka")
 
 let half = math.lerp(0.0, 10.0, 0.5)
 ```
@@ -398,12 +398,12 @@ let half = math.lerp(0.0, 10.0, 0.5)
 The standard library is the package `std`.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     let text = std.files.read("notes.txt")?
 
-    @println(text)
+    $println(text)
 }
 ```
 
@@ -479,7 +479,7 @@ Its starting value has to be known when the program is compiled, as a `const`'s 
 Another file can read the variable through an import, but cannot change it. To let other files change it, give them a function that does, like `visit` above. `private var` hides it from other files altogether.
 
 ```ruka
-const counter = @import("counter.ruka")
+const counter = $import("counter.ruka")
 
 let so_far = counter.hits
 
@@ -495,7 +495,7 @@ A name that is never used gives a warning. Start it with `_` to say that is inte
 
 ```ruka
 for (_ in 0..3) {
-    @println("tick")
+    $println("tick")
 }
 ```
 
@@ -549,21 +549,21 @@ let ratio: float = step
 
 #### Converting
 
-A number converts on its own only when nothing can be lost, such as `u8` to `int` or `int` to `float`. Any other conversion uses `@cast`, which takes the type to convert to from where its result goes.
+A number converts on its own only when nothing can be lost, such as `u8` to `int` or `int` to `float`. Any other conversion uses `$cast`, which takes the type to convert to from where its result goes.
 
 ```ruka
 let big = 300
-let small: u8 = @cast(big / 2)
-let whole: int = @cast(2.7)
+let small: u8 = $cast(big / 2)
+let whole: int = $cast(2.7)
 ```
 
-`@cast` keeps the value or stops the program; it never changes it quietly. Converting a float drops its fraction, so `whole` is 2. `truncate` cuts an integer down on purpose and keeps its low bits.
+`$cast` keeps the value or stops the program; it never changes it quietly. Converting a float drops its fraction, so `whole` is 2. `truncate` cuts an integer down on purpose and keeps its low bits.
 
 ```ruka
 let big = 300
 
 // stops the program: 300 does not fit in a u8
-let small: u8 = @cast(big)
+let small: u8 = $cast(big)
 
 // 44, the low 8 bits of 300
 let low = big.truncate(u8)
@@ -573,10 +573,10 @@ A character converts to and from an integer the same way. A number that is not a
 
 ```ruka
 // 97
-let code: u32 = @cast('a')
+let code: u32 = $cast('a')
 
 // 'a'
-let letter: rune = @cast(code)
+let letter: rune = $cast(code)
 ```
 
 #### Overflow and division
@@ -618,7 +618,7 @@ let bytes = word.len()
 let letters = word.rune_count()
 
 for (letter in word.runes()) {
-    @println("{letter}")
+    $println("{letter}")
 }
 ```
 
@@ -701,7 +701,7 @@ There are three kinds of array.
 | --- | --- | --- |
 | `[..]int` | growable | Can `push` and `pop`. Assigning it shares the same array. |
 | `[3]int` | fixed | Always three items. Assigning it copies. |
-| `[]int` | view | A window onto part of another array. |
+| `[&]int` | view | A window onto part of another array. |
 
 An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.
 
@@ -713,7 +713,7 @@ let numbers = {1, 2, 3}
 let bytes = [..]u8 {1, 2}
 
 // a [2]int
-let pair = [] {1, 2}
+let pair = [_] {1, 2}
 let rgb: [3]u8 = {255, 128, 0}
 ```
 
@@ -738,12 +738,12 @@ let evens = {x for (x in 0..100) if (x % 2 == 0)}
 
 #### Filling a fixed array
 
-`@fill` gives every item of a fixed array the same value.
+`$fill` gives every item of a fixed array the same value.
 
 ```ruka
-let buffer: [4096]u8 = @fill(0)
+let buffer: [4096]u8 = $fill(0)
 
-var grid: [4][4]float = @fill(@fill(0.0))
+var grid: [4][4]float = $fill($fill(0.0))
 ```
 
 #### Slices
@@ -763,7 +763,7 @@ let rest = numbers[2..]
 A function that only reads or writes items takes a view, and then accepts every kind of array.
 
 ```ruka
-const sum = (values: []int) {
+const sum = (values: [&]int) {
     var total = 0
 
     for (value in values) {
@@ -793,20 +793,34 @@ let tenth = numbers.get(9) or 0
 let digits = 0..=9
 
 for (digit in digits) {
-    @println("{digit}")
+    $println("{digit}")
 }
 ```
 
 #### Maps and sets
 
-Maps and sets come from the standard library. Looking up a key gives an option.
+Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is shared wherever it is assigned or passed.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
-let ages = std.map(string, int).from({ana = 31, bo = 27})
-let ana = ages["ana"] or 0
+var ages = std.map(string, int).from({ana = 31, bo = 27})
+let ana = ages.get("ana") or 0
+
+ages.set("cy", 40)
+ages.remove("bo")
 ```
+
+A map can also be built from key and value pairs, which works for keys that are not strings.
+
+```ruka
+let names = std.map(int, string).from({
+    {key = 1, value = "one"},
+    {key = 2, value = "two"}
+})
+```
+
+The [standard library page](/std/map) lists every method. For now a map is used only through its methods; `ages["ana"]` and looping over a map are planned.
 
 ### Records in detail
 
@@ -883,7 +897,7 @@ A tag cannot have the name of a type from the prelude, such as `int` or `string`
 
 #### Tag values
 
-A variant whose tags carry nothing can give each tag a number. `@cast` converts between the two.
+A variant whose tags carry nothing can give each tag a number. `$cast` converts between the two.
 
 ```ruka
 const opcode = variant(u8) {
@@ -892,7 +906,7 @@ const opcode = variant(u8) {
     halt = 0xFF
 }
 
-let byte: u8 = @cast(opcode.halt)
+let byte: u8 = $cast(opcode.halt)
 ```
 
 A tag with no number takes the one after the tag before it, and the first takes 0. Two tags cannot have the same number.
@@ -906,10 +920,10 @@ const level = variant(u8) {
 }
 
 // 1
-let middle: u8 = @cast(level.middle)
+let middle: u8 = $cast(level.middle)
 
 // 11
-let highest: u8 = @cast(level.highest)
+let highest: u8 = $cast(level.highest)
 ```
 
 Converting a number that no tag has stops the program.
@@ -987,7 +1001,7 @@ A case with a guard does not count towards this, since its condition may not hol
 ```ruka
 match (find_user(id)) {
     some(user) as found => remember(found),
-    none => @println("no such user")
+    none => $println("no such user")
 }
 ```
 
@@ -997,7 +1011,7 @@ match (find_user(id)) {
 
 ```ruka
 if (some(user) = find_user(id)) {
-    @println("hello, {user.name}")
+    $println("hello, {user.name}")
 }
 
 while (some(line) = input.next()) {
@@ -1073,7 +1087,7 @@ for (var score in scores) {
 `defer` runs an expression or a block when the surrounding block ends, however it ends. Several defers run last to first. `errdefer` runs only when the function is returning an error.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const save = (path: string, data: string): !void {
     let file = std.files.create(path)?
@@ -1097,7 +1111,7 @@ Deferred code runs while its block is already ending, so it cannot leave it anot
 ```ruka
 defer {
     file.close() catch (problem) {
-        @println("could not close: {problem}")
+        $println("could not close: {problem}")
     }
 }
 ```
@@ -1128,7 +1142,7 @@ The result type is worked out from the body as well. It goes after the parameter
 
 ```ruka
 const ratio = (a: int, b: int): float {
-    @cast(a) / @cast(b)
+    $cast(a) / $cast(b)
 }
 ```
 
@@ -1138,7 +1152,7 @@ A function with no stated result type can end in an `if` or a `match` whose bran
 // close gives nothing
 const close = (is_done: bool) {
     if (is_done) {
-        @println("done")
+        $println("done")
     } else {
         pending.pop()
     }
@@ -1172,7 +1186,7 @@ When the last argument is a function, it can go after the call's parentheses. It
 let doubled = numbers.map() (n) { n * 2 }
 
 numbers.each() (n) {
-    @println("{n}")
+    $println("{n}")
 }
 
 timed() () {
@@ -1198,7 +1212,7 @@ let nine = apply((n) { n * n }, 3)
 
 ```ruka
 const fail = (message: string): never {
-    @panic("failed: {message}")
+    $panic("failed: {message}")
 }
 ```
 
@@ -1217,7 +1231,7 @@ const run = (work: () -> void) {
 
 // the function given is a () -> never
 run(() {
-    @panic("stop")
+    $panic("stop")
 })
 ```
 
@@ -1284,7 +1298,7 @@ To add methods to a type from elsewhere, give it a new name in your file and att
 const meters = float
 
 const to_feet (self) = () {
-    @cast(float, self) * 3.28084
+    $cast(float, self) * 3.28084
 }
 
 let height: meters = 1.8
@@ -1295,7 +1309,7 @@ let feet = height.to_feet()
 
 ```ruka
 override format (self) = () {
-    "{@cast(float, self)} m"
+    "{$cast(float, self)} m"
 }
 ```
 
@@ -1318,12 +1332,12 @@ const length (self) = () {
 
 ```ruka
 // main.ruka
-const vector = @import("vector.ruka")
+const vector = $import("vector.ruka")
 
 const main = () {
     let v = vector.t.new(3.0, 4.0)
 
-    @println("{v.length()}")
+    $println("{v.length()}")
 }
 ```
 
@@ -1337,9 +1351,9 @@ const shape = interface {
     perimeter(self): () -> float
 }
 
-const describe_all = (items: []shape) {
+const describe_all = (items: [&]shape) {
     for (item in items) {
-        @println("{item.area()}")
+        $println("{item.area()}")
     }
 }
 ```
@@ -1355,11 +1369,11 @@ An interface can include another by naming it.
 ```ruka
 const drawable = interface {
     shape,
-    draw(self): (ref(canvas)) -> void
+    draw(self): (&canvas) -> void
 }
 ```
 
-`@satisfies(circle, shape)` at the top of a file checks that a type fits, and reports what is missing.
+`$satisfies(circle, shape)` at the top of a file checks that a type fits, and reports what is missing.
 
 #### Interfaces the language uses
 
@@ -1367,13 +1381,13 @@ Giving a type one of these methods makes the matching feature work on it.
 
 | Method | Makes this work |
 | --- | --- |
-| `format` | `"{value}"`, `@println` |
+| `format` | `"{value}"`, `$println` |
 | `eq` | `==`, `!=` |
 | `compare` | `<`, `<=`, `>`, `>=` |
 | `iter` | `for` |
 | `add`, `sub`, `mul`, `div`, `rem`, `pow`, `neg` | `+`, `-`, `*`, `/`, `%`, `**`, unary `-` |
 | `index`, `set_index` | `value[i]`, `value[i] = x` |
-| `cast` | `@cast` |
+| `cast` | `$cast` |
 
 ```ruka
 const add (self) = (other: point) {
@@ -1408,7 +1422,7 @@ const parse_digit = (text: string): int!parse_error {
         return err(bad_digit(letter))
     }
 
-    ok(@cast(letter - '0'))
+    ok($cast(letter - '0'))
 }
 ```
 
@@ -1456,7 +1470,7 @@ const name_of = (id: int): string!string {
 `?` after a result gives the value, or returns the error from the current function. On an option it returns `none`.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const first_line = (path: string): !string {
     let text = std.files.open(path)?.read_all()?
@@ -1501,7 +1515,7 @@ let home = environment.get("HOME")!
 
 #### Panics
 
-A panic stops the program with a message and a stack trace. Overflow, an index out of range, and a failed `!` all panic, and `@panic("message")` does so directly. A panic cannot be caught, so use results for failures you expect.
+A panic stops the program with a message and a stack trace. Overflow, an index out of range, and a failed `!` all panic, and `$panic("message")` does so directly. A panic cannot be caught, so use results for failures you expect.
 
 ### Values and sharing
 
@@ -1554,10 +1568,10 @@ reset(var cursor)
 
 #### References
 
-`ref(value)` makes a value that is shared wherever it is assigned or passed. Fields and methods are used through it directly. Changing the value needs the name to be a `var`, as changing anything does. Two references are `==` when they share the same value.
+`$ref(value)` makes a value that is shared wherever it is assigned or passed. Its type is written with `&`: a shared `point` is a `&point`. Fields and methods are used through it directly. Changing the value needs the name to be a `var`, as changing anything does. Two references are `==` when they share the same value.
 
 ```ruka
-var shared = ref(point {x = 0.0, y = 0.0})
+var shared = $ref(point {x = 0.0, y = 0.0})
 var other = shared
 
 // shared.x becomes 5.0 as well
@@ -1577,7 +1591,7 @@ const corner = (flipped: bool) {
     match (flipped) {
         true => point {x = 1.0, y = 0.0},
         false => {
-            @println("not flipped")
+            $println("not flipped")
 
             point {x = 0.0, y = 1.0}
         }
@@ -1598,7 +1612,7 @@ let length = text
 What follows `return`, `break`, or `continue` belongs to it only on the same line. On the next line it is a new statement.
 
 ```ruka
-const first_big = (numbers: []int) {
+const first_big = (numbers: [&]int) {
     for (number in numbers) {
         if (number > 100) return some(number)
     }
@@ -1623,11 +1637,11 @@ const negated_double = (number: int) {
 
 #### Imports
 
-`@import` gives the public declarations of another file, found relative to the file doing the importing.
+`$import` gives the public declarations of another file, found relative to the file doing the importing.
 
 ```ruka
-const math = @import("math.ruka")
-const {clamp, lerp} = @import("math.ruka")
+const math = $import("math.ruka")
+const {clamp, lerp} = $import("math.ruka")
 ```
 
 A [file-scope variable](#file-scope-variables) is reached through the import's name. It cannot be taken out by destructuring, since the new name would be a copy that no longer follows the variable.
@@ -1654,19 +1668,19 @@ const dependencies = {
 Other packages are imported by name.
 
 ```ruka
-const std = @import("std")
-const geometry = @import("geometry")
+const std = $import("std")
+const geometry = $import("geometry")
 ```
 
 `main` returns nothing or a result. An error returned from `main` is printed and the program exits with code 1.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     let text = std.files.read("notes.txt")?
 
-    @println(text)
+    $println(text)
 }
 ```
 
@@ -1681,10 +1695,10 @@ These parts of `std` reach outside the program. The [standard library](./std.md)
 | `std.files.write(path, text)` | `void!std.files.error` | makes a file hold the text, replacing what it held |
 | `std.files.write_bytes(path, bytes)` | `void!std.files.error` | the same, from bytes |
 | `std.console.out`, `std.console.error` | a stream | standard output and standard error |
-| `stream.print(value)`, `stream.println(value)` | nothing | prints a value, as `@print` and `@println` do |
+| `stream.print(value)`, `stream.println(value)` | nothing | prints a value, as `$print` and `$println` do |
 | `std.console.input` | a source | standard input |
 | `source.read_line()` | `?string` | the next line, without its line end; `none` when there is nothing more to read |
-| `std.process.arguments()` | `[]string` | what was written after the program's name |
+| `std.process.arguments()` | `[&]string` | what was written after the program's name |
 | `std.process.path()` | `string` | where the running program's own file is |
 | `std.process.exit(code)` | | ends the program now with an exit code |
 
@@ -1700,7 +1714,7 @@ const error = variant {
 ```
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     let arguments = std.process.arguments()
@@ -1712,7 +1726,7 @@ const main = (): !void {
 
     let text = std.files.read(arguments[0])?
 
-    @println("{text.len()} bytes")
+    $println("{text.len()} bytes")
 }
 ```
 
@@ -1721,7 +1735,7 @@ A program that reaches the end of `main` exits with code 0.
 Reading lines until there are no more:
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     var count = 0
@@ -1730,7 +1744,7 @@ const main = () {
         count = count + 1
     }
 
-    @println("{count} lines")
+    $println("{count} lines")
 }
 ```
 
@@ -1782,7 +1796,7 @@ let sum = checksum(scratch)
 A `move` parameter takes its argument over: the caller cannot use the variable afterwards. The call says `move`. A method takes its value over with `(move self)`.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const close (move self) = () {
     release(self.handle)
@@ -1830,7 +1844,9 @@ const build_squares = () {
 const squares = build_squares()
 ```
 
-Compile-time code can read files in the package with `@read_file` and `@embed`. It cannot write files, use the network, or read the clock.
+Compile-time code can read files in the package with `$read_file`, `$list_dir` and `$embed`. A path is from the file that reads it. It cannot write files, use the network, read the clock, or print.
+
+Types only exist while the program compiles. A value of type `type` can be held in a `const` and passed to a `const` parameter, but never kept while the program runs.
 
 #### Generic functions
 
@@ -1890,7 +1906,7 @@ var numbers = stack(int).empty()
 numbers.push(1)
 ```
 
-`stack(int)` is the same type everywhere it is written.
+`stack(int)` is the same type everywhere it is written. A type declared inside it is reached through it, as in `stack(int).item` if `stack` declared an `item`.
 
 #### `const if` and `const for`
 
@@ -1900,9 +1916,9 @@ numbers.push(1)
 const describe = (const t: type, value: t) {
     var out = ""
 
-    const if (record_info(info) = @type_info(t)) {
+    const if (record_info(info) = $type_info(t)) {
         const for (field in info.fields) {
-            out = out + "{field.name} = {@field(value, field.name)} "
+            out = out + "{field.name} = {$field(value, field.name)} "
         }
     } else {
         out = "{value}"
@@ -1916,11 +1932,25 @@ const describe = (const t: type, value: t) {
 
 | Function | Gives |
 | --- | --- |
-| `@type_of(value)` | the type of a value |
-| `@type_info(t)` | a description of a type: its fields, tags, and so on |
-| `@type(info)` | a type built from such a description |
-| `@field(value, name)` | a field, by a name known at compile time |
-| `@error(message)` | a compile error with your message |
+| `$type_of(value)` | the type of a value |
+| `$type_info(t)` | a description of a type: `record_info` with its fields, or `variant_info` with its tags |
+| `$type(info)` | a type built from such a description |
+| `$field(value, name)` | a field, by a name known at compile time; on a variant, the value of a tag as an option |
+| `$error(message)` | a compile error with your message |
+
+Every type is a record or a variant, the prelude's own types too. Some of them carry values to read: `i32.bits` is `32`, `u8.is_signed` is `false`, and `t.item` is the type of the items of an array type `t`.
+
+`$error` is how a generic function refuses a type it cannot handle.
+
+```ruka
+const half = (const t: type, value: t) {
+    const if (t == f32 or t == f64) {
+        value / 2.0
+    } else {
+        $error("half takes a float, not a {t}")
+    }
+}
+```
 
 ### Tasks
 
@@ -1933,7 +1963,7 @@ const total_size = (a: string, b: string) {
     let first = async fetch_page(a)
     let second = async fetch_page(b)
 
-    @println("both requests are on their way")
+    $println("both requests are on their way")
 
     let first_page = first.await
     let second_page = second.await
@@ -1949,7 +1979,7 @@ One task runs at a time. Another task gets to run while the current one is waiti
 A task belongs to the block that started it and cannot outlive it. A task that is still running when its block ends is cancelled: it stops where it was waiting, and its `defer`s run.
 
 ```ruka
-const warm_cache = (urls: []string) {
+const warm_cache = (urls: [&]string) {
     let first = async fetch_page(urls[0])
     let second = async fetch_page(urls[1])
 
@@ -1961,17 +1991,17 @@ const warm_cache = (urls: []string) {
 
 #### Waiting for several tasks
 
-`@all` waits for every task and gives all the results.
+`$all` waits for every task and gives all the results.
 
 ```ruka
-const fetch_all = (urls: []string) {
+const fetch_all = (urls: [&]string) {
     var requests = {}
 
     for (url in urls) {
         requests.push(async fetch_page(url))
     }
 
-    @all(requests)
+    $all(requests)
 }
 ```
 
@@ -1981,48 +2011,48 @@ Tasks of different types go in a record, and the results come back in a record w
 let user_request = async fetch_user(id)
 let posts_request = async fetch_posts(id)
 
-let loaded = @all({user = user_request, posts = posts_request})
+let loaded = $all({user = user_request, posts = posts_request})
 
-@println("{loaded.user.name} has {loaded.posts.len()} posts")
+$println("{loaded.user.name} has {loaded.posts.len()} posts")
 ```
 
-`@first` waits for whichever task finishes first and gives its result.
+`$first` waits for whichever task finishes first and gives its result.
 
 ```ruka
 let primary = async fetch_page(url)
 let mirror = async fetch_page(mirror_url)
 
-if (ok(page) = @first({primary, mirror})) {
+if (ok(page) = $first({primary, mirror})) {
     show(page)
 }
 ```
 
-With a record of tasks, `@first` gives a variant that says which one finished.
+With a record of tasks, `$first` gives a variant that says which one finished.
 
 ```ruka
 let incoming = async socket.receive()
 let typed = async keyboard.read_key()
 
-match (@first({message = incoming, key = typed})) {
+match ($first({message = incoming, key = typed})) {
     message(text) => handle_message(text),
     key(pressed) => handle_key(pressed)
 }
 ```
 
-`@timeout` waits for a task for a number of milliseconds, and gives `none` if it takes longer.
+`$timeout` waits for a task for a number of milliseconds, and gives `none` if it takes longer.
 
 ```ruka
 let request = async fetch_page(url)
 
-match (@timeout(request, 5000)) {
+match ($timeout(request, 5000)) {
     some(page) => show(page),
-    none => @println("timed out after five seconds")
+    none => $println("timed out after five seconds")
 }
 ```
 
 ### The prelude
 
-The prelude is what every file can use without importing anything. Its types are written plainly, and its functions and values start with `@`.
+The prelude is what every file can use without importing anything. Its types are written plainly or with their own signs, and its functions and values start with `$`.
 
 #### Types
 
@@ -2034,32 +2064,33 @@ The prelude is what every file can use without importing anything. Its types are
 | `string`, `rune` | text, and a single character |
 | `void` | no value |
 | `never` | the result of a function that never returns |
-| `[..]T`, `[N]T`, `[]T` | growable array, fixed array, view |
+| `[..]T`, `[N]T`, `[&]T` | growable array, fixed array, view |
 | `?T` | option: `some(value)` or `none` |
 | `!T`, `T!E` | result: `ok(value)` or `err(error)` |
-| `ref(T)` | a shared value |
+| `&T` | a shared value |
 | `range(T)` | a range such as `0..10` |
-| `task(T)` | a running call |
+| `async T` | a running call |
 
 #### Functions
 
 | Function | Does |
 | --- | --- |
-| `@print(value)`, `@println(value)` | prints a value, without or with a new line |
-| `@import(path)` | loads a file or a package |
-| `@cast(value)`, `@cast(T, value)` | converts a value to another type |
-| `@panic(message)` | stops the program |
-| `@all(tasks)` | waits for every task |
-| `@first(tasks)` | waits for the first task to finish |
-| `@timeout(task, milliseconds)` | waits for a task for a limited time |
-| `@satisfies(t, interface)` | checks that a type fits an interface |
-| `@type_of(value)`, `@type_info(t)`, `@type(info)`, `@field(value, name)` | look at types at compile time |
-| `@error(message)` | reports a compile error |
-| `@embed(path)`, `@read_file(path)`, `@list_dir(path)` | read files at compile time |
-| `@uint(width)`, `@int(width)` | an integer type of a given width |
-| `@size_of(t)`, `@align_of(t)` | the size and alignment of a type, in bytes |
-| `@target()` | the system being compiled for |
-| `@location()` | the current file and line |
+| `$print(value)`, `$println(value)` | prints a value, without or with a new line |
+| `$import(path)` | loads a file or a package |
+| `$cast(value)`, `$cast(T, value)` | converts a value to another type |
+| `$ref(value)` | a shared value, a `&T` |
+| `$panic(message)` | stops the program |
+| `$all(tasks)` | waits for every task |
+| `$first(tasks)` | waits for the first task to finish |
+| `$timeout(task, milliseconds)` | waits for a task for a limited time |
+| `$satisfies(t, interface)` | checks that a type fits an interface |
+| `$type_of(value)`, `$type_info(t)`, `$type(info)`, `$field(value, name)` | look at types at compile time |
+| `$error(message)` | reports a compile error |
+| `$embed(path)`, `$read_file(path)`, `$list_dir(path)` | read files at compile time |
+| `$uint(width)`, `$int(width)` | an integer type of a given width |
+| `$size_of(t)`, `$align_of(t)` | the size and alignment of a type, in bytes |
+| `$target()` | the system being compiled for |
+| `$location()` | the current file and line |
 
 ### Extensions
 

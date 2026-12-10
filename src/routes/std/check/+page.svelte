@@ -12,7 +12,7 @@
 <h3 id="equal"><code>equal</code></h3>
 <p><code>std.check.equal(actual, expected)</code></p>
 <p>Succeeds when the two values are equal. Otherwise it fails with an error that shows both, which the test report prints.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">test</span> <span class="ruka-hl-string">"numbers add"</span> <span class="ruka-hl-punctuation">{</span>
     std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">check</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">equal</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1</span> <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>

@@ -201,6 +201,62 @@
 			]
 		},
 		{
+			"href": "/std/map",
+			"title": "std.map",
+			"sections": [
+				{
+					"href": "/std/map#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/map#empty",
+							"title": "empty"
+						},
+						{
+							"href": "/std/map#from",
+							"title": "from"
+						},
+						{
+							"href": "/std/map#get",
+							"title": "get"
+						},
+						{
+							"href": "/std/map#set",
+							"title": "set"
+						},
+						{
+							"href": "/std/map#remove",
+							"title": "remove"
+						},
+						{
+							"href": "/std/map#has",
+							"title": "has"
+						},
+						{
+							"href": "/std/map#len",
+							"title": "len"
+						},
+						{
+							"href": "/std/map#is_empty",
+							"title": "is_empty"
+						},
+						{
+							"href": "/std/map#keys",
+							"title": "keys"
+						},
+						{
+							"href": "/std/map#values",
+							"title": "values"
+						},
+						{
+							"href": "/std/map#entries",
+							"title": "entries"
+						}
+					]
+				}
+			]
+		},
+		{
 			"href": "/std/process",
 			"title": "std.process",
 			"sections": [
@@ -241,12 +297,56 @@
 					]
 				}
 			]
+		},
+		{
+			"href": "/std/set",
+			"title": "std.set",
+			"sections": [
+				{
+					"href": "/std/set#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/set#empty",
+							"title": "empty"
+						},
+						{
+							"href": "/std/set#from",
+							"title": "from"
+						},
+						{
+							"href": "/std/set#add",
+							"title": "add"
+						},
+						{
+							"href": "/std/set#remove",
+							"title": "remove"
+						},
+						{
+							"href": "/std/set#has",
+							"title": "has"
+						},
+						{
+							"href": "/std/set#len",
+							"title": "len"
+						},
+						{
+							"href": "/std/set#is_empty",
+							"title": "is_empty"
+						},
+						{
+							"href": "/std/set#items",
+							"title": "items"
+						}
+					]
+				}
+			]
 		}
 	];
 </script>
 
 <DocsShell title="Standard library" {groups}>
-	<aside class="doc-note"><p>The standard library is the package <code>std</code>, which comes with Ruka. These pages list what the current release holds, module by module. More is planned, such as maps, sets, and maths.</p></aside>
+	<aside class="doc-note"><p>The standard library is the package <code>std</code>, which comes with Ruka. These pages list what the current release holds, module by module. More is planned, such as maths.</p></aside>
 
 	{@render children()}
 </DocsShell>

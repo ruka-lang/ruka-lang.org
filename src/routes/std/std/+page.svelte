@@ -9,7 +9,7 @@
 <section id="importing">
 <h2 id="importing">Importing</h2>
 <p><code>std</code> is imported by name, and its modules are reached through it.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> text <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"notes.txt"</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>
@@ -26,7 +26,9 @@
 <tr><td><a href="/std/console"><code>std.console</code></a></td><td>printing, and reading what the program is given</td></tr>
 <tr><td><a href="/std/files"><code>std.files</code></a></td><td>files and folders</td></tr>
 <tr><td><a href="/std/json"><code>std.json</code></a></td><td>reading and writing JSON</td></tr>
+<tr><td><a href="/std/map"><code>std.map</code></a></td><td>maps from keys to values</td></tr>
 <tr><td><a href="/std/process"><code>std.process</code></a></td><td>the running program: its arguments, its environment, and how it ends</td></tr>
+<tr><td><a href="/std/set"><code>std.set</code></a></td><td>sets of items, each held once</td></tr>
 </tbody>
 </table>
 </section>

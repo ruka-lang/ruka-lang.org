@@ -1,6 +1,6 @@
 # Standard library
 
-The standard library is the package `std`, which comes with Ruka. These pages list what the current release holds, module by module. More is planned, such as maps, sets, and maths.
+The standard library is the package `std`, which comes with Ruka. These pages list what the current release holds, module by module. More is planned, such as maths.
 
 ## std
 
@@ -9,7 +9,7 @@ The standard library is the package `std`, which comes with Ruka. These pages li
 `std` is imported by name, and its modules are reached through it.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     let text = std.files.read("notes.txt")?
@@ -26,7 +26,9 @@ const main = (): !void {
 | [`std.console`](/std/console) | printing, and reading what the program is given |
 | [`std.files`](/std/files) | files and folders |
 | [`std.json`](/std/json) | reading and writing JSON |
+| [`std.map`](/std/map) | maps from keys to values |
 | [`std.process`](/std/process) | the running program: its arguments, its environment, and how it ends |
+| [`std.set`](/std/set) | sets of items, each held once |
 
 ## std.check
 
@@ -41,7 +43,7 @@ Checks, for `test` blocks. A check gives a result, so it is followed by `?`, and
 Succeeds when the two values are equal. Otherwise it fails with an error that shows both, which the test report prints.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 test "numbers add" {
     std.check.equal(1 + 2, 3)?
@@ -59,7 +61,7 @@ The streams a program prints to, and the one it reads from.
 
 `std.console.out`, a `stream`
 
-Standard output. `@print` and `@println` write here too.
+Standard output. `$print` and `$println` write here too.
 
 #### `error`
 
@@ -98,7 +100,7 @@ Prints a value to the stream.
 Prints a value to the stream, and ends the line.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     std.console.out.println("done")
@@ -113,7 +115,7 @@ const main = () {
 The next line, without the line end that closes it. It is `none` when there is nothing more to read.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     var count = 0
@@ -122,7 +124,7 @@ const main = () {
         count = count + 1
     }
 
-    @println("{count} lines")
+    $println("{count} lines")
 }
 ```
 
@@ -171,13 +173,13 @@ const entry = record {
 The text of a file, which must be UTF-8.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     match (std.files.read("notes.txt")) {
-        ok(text) => @println(text),
-        err(not_found) => @println("there are no notes yet"),
-        err(problem) => @println("could not read the notes: {problem}")
+        ok(text) => $println(text),
+        err(not_found) => $println("there are no notes yet"),
+        err(problem) => $println("could not read the notes: {problem}")
     }
 }
 ```
@@ -196,13 +198,13 @@ Makes a file hold the text, replacing what it held. The file is made when it is 
 
 #### `write_bytes`
 
-`std.files.write_bytes(path: string, bytes: []u8): void!error`
+`std.files.write_bytes(path: string, bytes: [&]u8): void!error`
 
 The same, from bytes.
 
 #### `write_program`
 
-`std.files.write_program(path: string, bytes: []u8): void!error`
+`std.files.write_program(path: string, bytes: [&]u8): void!error`
 
 Makes a file hold the bytes, as a file that may be run as a program.
 
@@ -219,13 +221,13 @@ Makes a folder, and the folders above it that are missing. A folder that is alre
 What a folder holds, in order of name. What the folders inside it hold is not listed.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     for (entry in std.files.list(".")?) {
         if (entry.is_folder) continue
 
-        @println(entry.name)
+        $println(entry.name)
     }
 }
 ```
@@ -294,7 +296,7 @@ const error = record {
 The value a JSON text says. Nothing but blanks may follow the value, and lists and objects may be up to 256 deep inside one another.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const name_of = (text: string): ?string {
     let found = std.json.decode(text) catch (problem) {
@@ -315,7 +317,7 @@ const name_of = (text: string): ?string {
 A value as JSON text, with no blanks in it. A whole number is written with no fraction. A number JSON cannot say, an infinity or not a number, is written as `null`.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = () {
     let members: [..]std.json.member = {
@@ -324,7 +326,7 @@ const main = () {
     }
 
     // prints {"name":"Ruka","age":3}
-    @println(std.json.encode(object(members)))
+    $println(std.json.encode(object(members)))
 }
 ```
 
@@ -333,6 +335,105 @@ const main = () {
 `value.get(name: string): ?value`
 
 The member of an object with that name. It is `none` when the object has none, or when the value is not an object.
+
+## std.map
+
+Maps from keys to values. `std.map(K, V)` is the type of a map from keys of the type `K` to values of the type `V`.
+
+A key is a string, a rune, a bool, an integer, or a record, a variant or a fixed array made of those. Any other key type is a compile error. The order of the keys is not fixed.
+
+A map is shared wherever it is assigned or passed, like a growable array: changing it through one name changes it for all of them.
+
+```ruka
+const std = $import("std")
+
+const main = () {
+    var ages = std.map(string, int).empty()
+
+    ages.set("ana", 31)
+    ages.set("bo", 27)
+
+    // some(31)
+    $println("{ages.get("ana")}")
+}
+```
+
+### Functions
+
+#### `empty`
+
+`std.map(K, V).empty(): std.map(K, V)`
+
+A map with no keys.
+
+#### `from`
+
+`std.map(K, V).from(values): std.map(K, V)`
+
+A map of what `values` holds: an array of records with the fields `key` and `value`, or, for a map whose keys are strings, a record whose field names are the keys.
+
+```ruka
+let names = std.map(int, string).from({
+    {key = 1, value = "one"},
+    {key = 2, value = "two"}
+})
+
+let scores = std.map(string, int).from({dave = 35, george = 27})
+```
+
+#### `get`
+
+`map.get(key: K): ?V`
+
+The value a key is set to, or `none` when it is not set.
+
+#### `set`
+
+`map.set(key: K, value: V)`
+
+Sets a key to a value, in place of any value it had. The map has to be a `var`.
+
+#### `remove`
+
+`map.remove(key: K): ?V`
+
+Removes a key, and gives the value it had, or `none` when it was not set. The map has to be a `var`.
+
+#### `has`
+
+`map.has(key: K): bool`
+
+Whether a key is set.
+
+#### `len`
+
+`map.len(): int`
+
+How many keys are set.
+
+#### `is_empty`
+
+`map.is_empty(): bool`
+
+Whether no key is set.
+
+#### `keys`
+
+`map.keys(): [..]K`
+
+The keys that are set.
+
+#### `values`
+
+`map.values(): [..]V`
+
+The values, in the order `keys` gives the keys.
+
+#### `entries`
+
+`map.entries(): [..]record { key: K, value: V }`
+
+Each key with its value, in the order `keys` gives the keys.
 
 ## std.process
 
@@ -348,12 +449,12 @@ Why a program could not be run. It is the same type as `std.files.error`.
 
 #### `arguments`
 
-`std.process.arguments(): []string`
+`std.process.arguments(): [&]string`
 
 What was written after the program's name when it was started.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     let arguments = std.process.arguments()
@@ -365,7 +466,7 @@ const main = (): !void {
 
     let text = std.files.read(arguments[0])?
 
-    @println("{text.len()} bytes")
+    $println("{text.len()} bytes")
 }
 ```
 
@@ -393,16 +494,83 @@ Ends the program now with an exit code, which is 0 for success. Nothing deferred
 
 #### `run`
 
-`std.process.run(path: string, arguments: []string): int!error`
+`std.process.run(path: string, arguments: [&]string): int!error`
 
 Runs the program at `path` with the arguments, waits for it to end, and gives its exit code. What it prints goes where this program's own output goes. The path is the full path of the program: no folders are searched for it.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const main = (): !void {
     let code = std.process.run("/bin/ls", {"-l", "."})?
 
-    @println("ls ended with code {code}")
+    $println("ls ended with code {code}")
 }
 ```
+
+## std.set
+
+Sets of items, each held once. `std.set(T)` is the type of a set of items of the type `T`, which can be any type a [map](/std/map) key can be. Like a map, a set is shared wherever it is assigned or passed.
+
+```ruka
+const std = $import("std")
+
+const main = () {
+    var seen = std.set(string).from({"a", "b", "a"})
+
+    seen.add("c")
+
+    // 3
+    $println("{seen.len()}")
+}
+```
+
+### Functions
+
+#### `empty`
+
+`std.set(T).empty(): std.set(T)`
+
+A set with no items.
+
+#### `from`
+
+`std.set(T).from(items: [..]T): std.set(T)`
+
+A set of the items of an array.
+
+#### `add`
+
+`set.add(item: T)`
+
+Adds an item. The set holds it once, however often it is added. The set has to be a `var`.
+
+#### `remove`
+
+`set.remove(item: T): bool`
+
+Removes an item, and gives whether the set held it. The set has to be a `var`.
+
+#### `has`
+
+`set.has(item: T): bool`
+
+Whether the set holds an item.
+
+#### `len`
+
+`set.len(): int`
+
+How many items the set holds.
+
+#### `is_empty`
+
+`set.is_empty(): bool`
+
+Whether the set holds nothing.
+
+#### `items`
+
+`set.items(): [..]T`
+
+The items the set holds, in no fixed order.

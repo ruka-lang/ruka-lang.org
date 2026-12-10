@@ -92,7 +92,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.1.0, the first release. It runs on macOS on Apple silicon.</p>
+<p>This page describes version 0.2.0, which adds compile-time code, generic functions and types, and maps and sets. It runs on macOS on Apple silicon.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -102,7 +102,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.1.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.2.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -116,9 +116,9 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.1.0</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.2.0</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.1.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.2.0</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
 <tr><td><code>rukaup remove 0.1.0</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
@@ -128,8 +128,8 @@
 <h3 id="versions">Versions</h3>
 <p>A version is three numbers, such as <code>0.1.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.1.0 (in use)
-0.2.0`}</code></pre>
+<pre class="plain"><code>{`0.1.0
+0.2.0 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
@@ -137,6 +137,7 @@
     bin/rukaup
     toolchains/
         0.1.0/
+        0.2.0/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -147,7 +148,7 @@
 <h3 id="a-first-build">A first build</h3>
 <p>Put a program in a file whose name ends in <code>.ruka</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello, world!"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello, world!"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p><code>ruka build</code> compiles it. The program is written to a hidden <code>.ruka</code> folder beside you, under the file's name.</p>
 <pre class="sh"><code>{`ruka build hello.ruka
@@ -172,7 +173,7 @@
     <span class="ruka-hl-comment">// error: nothing here is named tru</span>
     <span class="ruka-hl-error"><span class="ruka-hl-keyword">let</span> ready <span class="ruka-hl-operator">=</span> tru</span>
 
-    <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>ready<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>ready<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <pre class="sh"><code>{`ruka check hello.ruka`}</code></pre>
 <pre class="plain"><code>{`error: nothing here is named tru
@@ -183,7 +184,7 @@
 <p><code>hello.ruka:3:17</code> is the file, the line, and the column. Every error in the program is reported, not only the first.</p>
 <h3 id="tests">Tests</h3>
 <p>A <code>test</code> sits in the same file as the code it checks.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">add</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     a <span class="ruka-hl-operator">+</span> b
@@ -212,13 +213,14 @@ other
 
 2 passed, 0 failed, 0.0 s`}</code></pre>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.1.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and compile-time code among them. Using one of these gives an error that says so.</p>
+<p>0.2.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
 <pre class="plain"><code>{`error: interfaces are not built yet
   --> shapes.ruka:1:15
    |
  1 | const shape = interface {
    |               ^^^^^^^^^`}</code></pre>
 <p>The commands for packages, <code>ruka new</code>, <code>ruka add</code>, <code>ruka remove</code>, and <code>ruka run</code>, come with packages. Until then a command is given the file to work on.</p>
+<p>0.2.0 also takes code written for 0.1.0: a prelude name may start with <code>@</code> as well as <code>$</code>, and <code>[]int</code>, which the reference writes as <code>[&amp;]int</code>, is a view.</p>
 </section>
 <section id="editors">
 <h2 id="editors">Editors</h2>

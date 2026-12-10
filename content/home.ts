@@ -68,7 +68,7 @@ let {x, y} = point
 let {quot, rem} = divmod(7, 2)
 
 if (some(name) = lookup(id)) {
-    @println("hello, {name}")
+    $println("hello, {name}")
 }
 
 // rows that failed are skipped
@@ -99,7 +99,7 @@ numbers.push(1)
 numbers.push(2)`,
 
 	testing: `\
-const std = @import("std")
+const std = $import("std")
 
 const add = (a: int, b: int) {
     a + b
@@ -116,7 +116,7 @@ export const examples: ExampleSource[] = [
 		id: "word-count",
 		label: "Word count",
 		source: `\
-const std = @import("std")
+const std = $import("std")
 
 const text =
     |"
@@ -129,14 +129,14 @@ const main = () {
     var counts = std.map(string, int).empty()
 
     for (word in text.words()) {
-        counts[word] = (counts[word] or 0) + 1
+        counts.set(word, (counts.get(word) or 0) + 1)
     }
 
     // most frequent first
     let ranked = counts.entries().sort_by() (entry) { -entry.value }
 
     for (entry in ranked[0..3]) {
-        @println("{entry.key}: {entry.value}")
+        $println("{entry.key}: {entry.value}")
     }
 }`,
 		output: `\
@@ -179,7 +179,7 @@ const main = () {
         right = negate(number(4.0))
     })
 
-    @println("{show(tree)} = {evaluate(tree)}")
+    $println("{show(tree)} = {evaluate(tree)}")
 }`,
 		output: `(1.0 + 2.0) * -4.0 = -12.0`
 	},
@@ -211,8 +211,8 @@ const main = () {
 
     for (line in lines) {
         match (parse_setting(line)) {
-            ok(parsed) => @println("{parsed.key} is {parsed.value}"),
-            err(message) => @println("skipped: {message}")
+            ok(parsed) => $println("{parsed.key} is {parsed.value}"),
+            err(message) => $println("skipped: {message}")
         }
     }
 }`,
@@ -225,7 +225,7 @@ skipped: expected key = value, got 'fullscreen'`
 		id: "downloads",
 		label: "Downloads",
 		source: `\
-const std = @import("std")
+const std = $import("std")
 
 const download = (name: string, milliseconds: int) {
     std.time.sleep(milliseconds)
@@ -241,15 +241,15 @@ const main = () {
         async download("app.wasm", 200)
     }
 
-    for (result in @all(downloads)) {
-        @println("finished {result}")
+    for (result in $all(downloads)) {
+        $println("finished {result}")
     }
 
     let video = async download("video.mp4", 5000)
 
-    match (@timeout(video, 1000)) {
-        some(result) => @println("finished {result}"),
-        none => @println("gave up on video.mp4 after a second")
+    match ($timeout(video, 1000)) {
+        some(result) => $println("finished {result}"),
+        none => $println("gave up on video.mp4 after a second")
     }
 }`,
 		output: `\

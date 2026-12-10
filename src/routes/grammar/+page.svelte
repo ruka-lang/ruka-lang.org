@@ -128,6 +128,7 @@
 <DocsShell title="Grammar" {groups}>
 <h1>Grammar</h1>
 <p>This page is the formal grammar of Ruka, written in a variant of Extended Backus–Naur Form. It pairs with the <a href="/reference">reference</a>: the reference describes semantics in prose, and this page pins down the surface syntax. It is the source of truth for Ruka's syntax.</p>
+<p>The productions are those of 0.3.0 and later. The 0.2.0 tool also takes the spellings before them, as the <a href="/reference">reference</a> says: <code>@</code> for <code>$</code>, <code>"[" ".." "]"</code> for a dynamic array, <code>"[" "]"</code> for a view and, in front of a literal, for a fixed array whose length is inferred.</p>
 <section id="notation">
 <h2 id="notation">Notation</h2>
 <p>Each production has the form:</p>
@@ -178,9 +179,9 @@
 <p>Reserved names, which are identifiers that cannot be declared:</p>
 <p><code>int</code> <code>uint</code> <code>float</code> <code>i8</code> <code>i16</code> <code>i32</code> <code>i64</code> <code>i128</code> <code>u8</code> <code>u16</code> <code>u32</code> <code>u64</code> <code>u128</code> <code>f32</code> <code>f64</code> <code>bool</code> <code>rune</code> <code>string</code> <code>void</code> <code>never</code> <code>type</code> <code>some</code> <code>none</code> <code>ok</code> <code>err</code>, and every <code>i</code> or <code>u</code> followed by decimal digits (<code>u3</code>, <code>i17</code>).</p>
 <h3 id="prelude-names">Prelude names</h3>
-<p>Functions and values provided by the compiler are written with <code>@</code>. Prelude types are ordinary reserved names.</p>
-<CodeBlock html={`<span class="ruka-hl-function">prelude-name</span>  <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"@"</span> identifier
-                   <span class="ruka-hl-comment">-- no whitespace between "@" and the name</span>`} />
+<p>Functions and values provided by the compiler are written with <code>$</code>. Prelude types are ordinary reserved names, or have their own syntax.</p>
+<CodeBlock html={`<span class="ruka-hl-function">prelude-name</span>  <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"$"</span> identifier
+                   <span class="ruka-hl-comment">-- no whitespace between "$" and the name</span>`} />
 <h3 id="integer-literals">Integer literals</h3>
 <p>A single <code>_</code> may separate any two digits. It may not lead, trail, follow a base prefix, or repeat.</p>
 <CodeBlock html={`<span class="ruka-hl-function">decimal-digit</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-number">[0-9]</span>
@@ -299,7 +300,7 @@
 </ul>
 <p><code>&#123;&#125;</code> is both the empty block and the empty literal.</p>
 <h3 id="types">Types</h3>
-<p>Types are compile-time expressions; any compile-time expression yielding a <code>type</code> is valid in type position, including calls such as <code>list(int)</code> and <code>ref(point)</code>.</p>
+<p>Types are compile-time expressions; any compile-time expression yielding a <code>type</code> is valid in type position, including calls such as <code>list(int)</code> and <code>$uint(8)</code>. A type made from another type by the prelude has its own syntax, so a call in a type is always to a function a program or a package declares, or to a prelude function.</p>
 <CodeBlock html={`<span class="ruka-hl-function">type</span>          <span class="ruka-hl-keyword">::=</span>  type-and
 
 <span class="ruka-hl-function">type-and</span>      <span class="ruka-hl-keyword">::=</span>  type-result <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"and"</span> type-result <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
@@ -312,12 +313,18 @@
                    <span class="ruka-hl-comment">-- option</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"!"</span> type-prefix
                    <span class="ruka-hl-comment">-- result with an inferred error type</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">".."</span> <span class="ruka-hl-string">"]"</span> type-prefix
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"&amp;"</span> type-prefix
+                   <span class="ruka-hl-comment">-- shared reference</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"async"</span> type-prefix
+                   <span class="ruka-hl-comment">-- task</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- dynamic array</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- fixed array; expr is compile-time</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"&amp;"</span> <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- view</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">".."</span> <span class="ruka-hl-string">"]"</span> type-prefix
+                   <span class="ruka-hl-comment">-- range</span>
                <span class="ruka-hl-operator">|</span>   type-primary
 
 <span class="ruka-hl-function">type-primary</span>  <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"."</span> identifier <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
@@ -325,7 +332,10 @@
                <span class="ruka-hl-operator">|</span>   type-primary <span class="ruka-hl-string">"("</span> arg-list<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span>
                    <span class="ruka-hl-comment">-- type-building call</span>
                <span class="ruka-hl-operator">|</span>   prelude-name <span class="ruka-hl-string">"("</span> arg-list<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span>
-                   <span class="ruka-hl-comment">-- prelude type-building call: @uint(8)</span>
+                   <span class="ruka-hl-comment">-- prelude type-building call: $uint(8)</span>
+               <span class="ruka-hl-operator">|</span>   type-primary <span class="ruka-hl-string">"."</span> identifier
+                   <span class="ruka-hl-comment">-- a type that the type a call gives declares:</span>
+                   <span class="ruka-hl-comment">-- list(int).node; only after a call</span>
                <span class="ruka-hl-operator">|</span>   function-type
                <span class="ruka-hl-operator">|</span>   record-type
                <span class="ruka-hl-operator">|</span>   variant-type
@@ -440,7 +450,7 @@
                <span class="ruka-hl-operator">|</span>   identifier
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"self"</span>
                <span class="ruka-hl-operator">|</span>   prelude-name
-                   <span class="ruka-hl-comment">-- usually called: @println("hi")</span>
+                   <span class="ruka-hl-comment">-- usually called: $println("hi")</span>
                <span class="ruka-hl-operator">|</span>   type-prefix-lit
                <span class="ruka-hl-operator">|</span>   data-lit
                <span class="ruka-hl-operator">|</span>   function-expr
@@ -481,12 +491,13 @@
                    <span class="ruka-hl-comment">-- array literal.</span>
 
 <span class="ruka-hl-function">type-prefix-lit</span>
-              <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">".."</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
-                   <span class="ruka-hl-comment">-- [..]u8 {…}, [..] {…}</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
-                   <span class="ruka-hl-comment">-- [3]int {…}, [] {…}, []int {…}</span>
-                   <span class="ruka-hl-comment">-- an empty "[]" prefix on a literal is a fixed array with</span>
-                   <span class="ruka-hl-comment">-- inferred length</span>`} />
+              <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
+                   <span class="ruka-hl-comment">-- []u8 {…}, [] {…}: a dynamic array</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
+                   <span class="ruka-hl-comment">-- [3]int {…}</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"_"</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
+                   <span class="ruka-hl-comment">-- [_] {…}, [_]int {…}: a fixed array whose length is the</span>
+                   <span class="ruka-hl-comment">-- number of items</span>`} />
 <p>A record type prefix is a postfix <code>data-lit</code> on a type expression: <code>point &#123;x = 1.0&#125;</code>, <code>list(int) &#123;…&#125;</code>. Spaces may separate the prefix from its literal, but the <code>&#123;</code> must be on the same line: a <code>&#123;</code> on a new line starts a new statement.</p>
 <h3 id="function-expressions">Function expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">function-expr</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> param-list<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> type-annot<span class="ruka-hl-operator">?</span> block
@@ -500,7 +511,8 @@
 <CodeBlock html={`<span class="ruka-hl-function">if-expr</span>       <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"const"</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"if"</span> <span class="ruka-hl-string">"("</span> condition <span class="ruka-hl-string">")"</span> branch else-clause<span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-function">else-clause</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"else"</span> <span class="ruka-hl-operator">(</span> if-expr <span class="ruka-hl-operator">|</span> branch <span class="ruka-hl-operator">)</span>
                    <span class="ruka-hl-comment">-- the branches of one chain may mix blocks and single</span>
-                   <span class="ruka-hl-comment">-- expressions</span>
+                   <span class="ruka-hl-comment">-- expressions; a "const" before the first "if" covers</span>
+                   <span class="ruka-hl-comment">-- every condition of the chain</span>
 
 <span class="ruka-hl-function">condition</span>     <span class="ruka-hl-keyword">::=</span>  expr
                <span class="ruka-hl-operator">|</span>   pattern <span class="ruka-hl-string">"="</span> expr

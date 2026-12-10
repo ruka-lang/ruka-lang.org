@@ -29,13 +29,13 @@
 <h3 id="read"><code>read</code></h3>
 <p><code>std.files.read(path: string): string!error</code></p>
 <p>The text of a file, which must be UTF-8.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"notes.txt"</span><span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
-        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>not_found<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"there are no notes yet"</span><span class="ruka-hl-punctuation">),</span>
-        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"could not read the notes: </span><span class="ruka-hl-punctuation">{</span>problem<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+        <span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
+        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>not_found<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"there are no notes yet"</span><span class="ruka-hl-punctuation">),</span>
+        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"could not read the notes: </span><span class="ruka-hl-punctuation">{</span>problem<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="read_bytes"><code>read_bytes</code></h3>
@@ -45,10 +45,10 @@
 <p><code>std.files.write(path: string, text: string): void!error</code></p>
 <p>Makes a file hold the text, replacing what it held. The file is made when it is not there.</p>
 <h3 id="write_bytes"><code>write_bytes</code></h3>
-<p><code>std.files.write_bytes(path: string, bytes: []u8): void!error</code></p>
+<p><code>std.files.write_bytes(path: string, bytes: [&amp;]u8): void!error</code></p>
 <p>The same, from bytes.</p>
 <h3 id="write_program"><code>write_program</code></h3>
-<p><code>std.files.write_program(path: string, bytes: []u8): void!error</code></p>
+<p><code>std.files.write_program(path: string, bytes: [&amp;]u8): void!error</code></p>
 <p>Makes a file hold the bytes, as a file that may be run as a program.</p>
 <h3 id="make_folder"><code>make_folder</code></h3>
 <p><code>std.files.make_folder(path: string): void!error</code></p>
@@ -56,13 +56,13 @@
 <h3 id="list"><code>list</code></h3>
 <p><code>std.files.list(path: string): [..]entry!error</code></p>
 <p>What a folder holds, in order of name. What the folders inside it hold is not listed.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>entry <span class="ruka-hl-keyword">in</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">list</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"."</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
         <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>entry<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">is_folder</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">continue</span>
 
-        <span class="ruka-hl-builtin">@println</span><span class="ruka-hl-punctuation">(</span>entry<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">)</span>
+        <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>entry<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">name</span><span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="remove"><code>remove</code></h3>

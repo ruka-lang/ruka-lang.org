@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.1.0, the first release. It runs on macOS on Apple silicon.
+This page describes version 0.2.0, which adds compile-time code, generic functions and types, and maps and sets. It runs on macOS on Apple silicon.
 
 ## Installing
 
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.1.0
+ruka 0.2.0
 ```
 
 ### Another folder
@@ -49,9 +49,9 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.1.0` | installs that version |
+| `rukaup install 0.2.0` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.1.0` | starts using a version that is installed |
+| `rukaup default 0.2.0` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
 | `rukaup remove 0.1.0` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
@@ -66,8 +66,8 @@ rukaup list
 ```
 
 ```
-0.1.0 (in use)
-0.2.0
+0.1.0
+0.2.0 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -81,6 +81,7 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
     bin/rukaup
     toolchains/
         0.1.0/
+        0.2.0/
     current
 ```
 
@@ -98,7 +99,7 @@ Put a program in a file whose name ends in `.ruka`.
 
 ```ruka
 const main = () {
-    @println("Hello, world!")
+    $println("Hello, world!")
 }
 ```
 
@@ -135,7 +136,7 @@ const main = () {
     // error: nothing here is named tru
     let ready = tru
 
-    @println("{ready}")
+    $println("{ready}")
 }
 ```
 
@@ -158,7 +159,7 @@ error: nothing here is named tru
 A `test` sits in the same file as the code it checks.
 
 ```ruka
-const std = @import("std")
+const std = $import("std")
 
 const add = (a: int, b: int) {
     a + b
@@ -204,7 +205,7 @@ other
 
 ### What is not here yet
 
-0.1.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and compile-time code among them. Using one of these gives an error that says so.
+0.2.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
 
 ```
 error: interfaces are not built yet
@@ -215,6 +216,8 @@ error: interfaces are not built yet
 ```
 
 The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`, come with packages. Until then a command is given the file to work on.
+
+0.2.0 also takes code written for 0.1.0: a prelude name may start with `@` as well as `$`, and `[]int`, which the reference writes as `[&]int`, is a view.
 
 ## Editors
 
