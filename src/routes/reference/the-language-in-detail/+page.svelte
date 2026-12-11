@@ -250,7 +250,7 @@
 <p><code>numbers[9]</code> stops the program when there is no item 9. <code>numbers.get(9)</code> gives an option instead.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> tenth <span class="ruka-hl-operator">=</span> numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">get</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">9</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">or</span> <span class="ruka-hl-number">0</span>`} />
 <h3 id="ranges">Ranges</h3>
-<p><code>a..b</code> stops before <code>b</code>, and <code>a..=b</code> includes it. A range is a value of its own.</p>
+<p><code>a..b</code> stops before <code>b</code>, and <code>a..=b</code> includes it. A range is a value of its own, and its type is written <code>[..]T</code>: <code>0..=9</code> is a <code>[..]int</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> digits <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..=</span><span class="ruka-hl-number">9</span>
 
 <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>digit <span class="ruka-hl-keyword">in</span> digits<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>

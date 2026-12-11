@@ -51,6 +51,10 @@
 							"title": "Commands"
 						},
 						{
+							"href": "#other-machines",
+							"title": "Other machines"
+						},
+						{
 							"href": "#errors",
 							"title": "Errors"
 						},
@@ -96,17 +100,17 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.2.1, which takes types wherever a value goes, adds <code>$caller()</code>, and no longer takes the spellings of 0.1.0. It runs on macOS on Apple silicon.</p>
+<p>This page describes version 0.3.0, which runs on Linux as well as macOS and builds programs for either, and writes the type of a range <code>[..]T</code>. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
 <pre class="sh"><code>{`curl -fsSL https://raw.githubusercontent.com/ruka-lang/ruka/main/install.sh | sh`}</code></pre>
-<p>It fetches <code>rukaup</code>, which then installs the newest version of Ruka. Everything goes in the folder <code>~/.ruka</code>.</p>
-<p>At the end it prints a line to add to your shell's start file, which is <code>~/.zshrc</code> unless you have changed your shell:</p>
+<p>It fetches the <code>rukaup</code> for your machine, which then installs the newest version of Ruka. Everything goes in the folder <code>~/.ruka</code>. On Linux, <code>curl</code> and <code>tar</code> must be installed, as they are on most systems.</p>
+<p>At the end it prints a line to add to your shell's start file, which is <code>~/.zshrc</code> on macOS and usually <code>~/.bashrc</code> on Linux:</p>
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.2.1`}</code></pre>
+<pre class="plain"><code>{`ruka 0.3.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -120,28 +124,28 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.2.1</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.3.0</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.2.1</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.3.0</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.2.0</code></td><td>removes a version</td></tr>
+<tr><td><code>rukaup remove 0.2.1</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
 <tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
 </tbody>
 </table>
 <h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.2.1</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
+<p>A version is three numbers, such as <code>0.3.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.2.0
-0.2.1 (in use)`}</code></pre>
+<pre class="plain"><code>{`0.2.1
+0.3.0 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     bin/rukaup
     toolchains/
-        0.2.0/
         0.2.1/
+        0.3.0/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -164,6 +168,7 @@
 <tbody>
 <tr><td><code>ruka check hello.ruka</code></td><td>reports the errors in a file and the files it imports, and writes nothing</td></tr>
 <tr><td><code>ruka build hello.ruka</code></td><td>compiles a program into <code>.ruka/build</code></td></tr>
+<tr><td><code>ruka build --target x86_64-linux hello.ruka</code></td><td>compiles a program for another machine</td></tr>
 <tr><td><code>ruka test hello.ruka</code></td><td>runs the tests in a file</td></tr>
 <tr><td><code>ruka test</code></td><td>runs the tests in every file under <code>src</code> and <code>tests</code></td></tr>
 <tr><td><code>ruka version</code></td><td>prints the version</td></tr>
@@ -171,6 +176,10 @@
 </tbody>
 </table>
 <p>A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.</p>
+<h3 id="other-machines">Other machines</h3>
+<p><code>ruka build</code> compiles for the machine it runs on. <code>--target</code> names another, and the program goes in a folder of that name, so it never takes the place of one for this machine.</p>
+<pre class="sh"><code>{`ruka build --target x86_64-linux hello.ruka`}</code></pre>
+<p>The program is written to <code>.ruka/build/x86_64-linux/hello</code>, ready to copy to that machine. The machines are <code>aarch64-macos</code>, <code>aarch64-linux</code> and <code>x86_64-linux</code>.</p>
 <h3 id="errors">Errors</h3>
 <p>An error shows the line it is about, marks the exact place, and says what is wrong.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -217,7 +226,7 @@ other
 
 2 passed, 0 failed, 0.0 s`}</code></pre>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.2.1 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
+<p>0.3.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
 <pre class="plain"><code>{`error: interfaces are not built yet
   --> shapes.ruka:1:15
    |
@@ -225,7 +234,7 @@ other
    |               ^^^^^^^^^`}</code></pre>
 <p>The commands for packages, <code>ruka new</code>, <code>ruka add</code>, <code>ruka remove</code>, and <code>ruka run</code>, come with packages. Until then a command is given the file to work on.</p>
 <h3 id="coming-from-an-older-version">Coming from an older version</h3>
-<p>0.2.0 took the spellings of 0.1.0 beside its own. 0.2.1 no longer takes the first two here, and the error for each says what to write.</p>
+<p>0.3.0 finishes the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.</p>
 <table>
 <thead><tr><th>Before</th><th>Now</th><th>Is</th></tr></thead>
 <tbody>
@@ -233,9 +242,10 @@ other
 <tr><td><code>ref(point)</code></td><td><code>&amp;point</code></td><td>a shared value</td></tr>
 <tr><td><code>[]int</code></td><td><code>[&amp;]int</code></td><td>a view</td></tr>
 <tr><td><code>[..]int</code></td><td><code>[]int</code></td><td>a growable array</td></tr>
+<tr><td><code>range(int)</code></td><td><code>[..]int</code></td><td>a range</td></tr>
 </tbody>
 </table>
-<p><code>[]int</code> changed its meaning: it was a view, and is now a growable array. <code>[..]int</code> still works as a growable array in 0.2.1, and becomes the type of a range in 0.3.0.</p>
+<p>Two of them changed their meaning. <code>[]int</code> was a view and is now a growable array, and <code>[..]int</code> was a growable array and is now the type of a range. An array still written <code>[..]int</code> is an error that the array is not a range, as <code>expected [..]int, found []int</code>, and <code>range(int)</code> is <code>there is no type named range</code>.</p>
 </section>
 <section id="editors">
 <h2 id="editors">Editors</h2>

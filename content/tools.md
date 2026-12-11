@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.2.1, which takes types wherever a value goes, adds `$caller()`, and no longer takes the spellings of 0.1.0. It runs on macOS on Apple silicon.
+This page describes version 0.3.0, which runs on Linux as well as macOS and builds programs for either, and writes the type of a range `[..]T`. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
 
 ## Installing
 
@@ -12,9 +12,9 @@ Run this in a terminal:
 curl -fsSL https://raw.githubusercontent.com/ruka-lang/ruka/main/install.sh | sh
 ```
 
-It fetches `rukaup`, which then installs the newest version of Ruka. Everything goes in the folder `~/.ruka`.
+It fetches the `rukaup` for your machine, which then installs the newest version of Ruka. Everything goes in the folder `~/.ruka`. On Linux, `curl` and `tar` must be installed, as they are on most systems.
 
-At the end it prints a line to add to your shell's start file, which is `~/.zshrc` unless you have changed your shell:
+At the end it prints a line to add to your shell's start file, which is `~/.zshrc` on macOS and usually `~/.bashrc` on Linux:
 
 ```sh
 export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.2.1
+ruka 0.3.0
 ```
 
 ### Another folder
@@ -49,25 +49,25 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.2.1` | installs that version |
+| `rukaup install 0.3.0` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.2.1` | starts using a version that is installed |
+| `rukaup default 0.3.0` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.2.0` | removes a version |
+| `rukaup remove 0.2.1` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
 | `rukaup help` | prints the commands |
 
 ### Versions
 
-A version is three numbers, such as `0.2.1`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+A version is three numbers, such as `0.3.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
 
 ```sh
 rukaup list
 ```
 
 ```
-0.2.0
-0.2.1 (in use)
+0.2.1
+0.3.0 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -80,8 +80,8 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
 ~/.ruka/
     bin/rukaup
     toolchains/
-        0.2.0/
         0.2.1/
+        0.3.0/
     current
 ```
 
@@ -120,12 +120,23 @@ Hello, world!
 | --- | --- |
 | `ruka check hello.ruka` | reports the errors in a file and the files it imports, and writes nothing |
 | `ruka build hello.ruka` | compiles a program into `.ruka/build` |
+| `ruka build --target x86_64-linux hello.ruka` | compiles a program for another machine |
 | `ruka test hello.ruka` | runs the tests in a file |
 | `ruka test` | runs the tests in every file under `src` and `tests` |
 | `ruka version` | prints the version |
 | `ruka lsp` | runs the language server, for an editor to talk to |
 
 A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.
+
+### Other machines
+
+`ruka build` compiles for the machine it runs on. `--target` names another, and the program goes in a folder of that name, so it never takes the place of one for this machine.
+
+```sh
+ruka build --target x86_64-linux hello.ruka
+```
+
+The program is written to `.ruka/build/x86_64-linux/hello`, ready to copy to that machine. The machines are `aarch64-macos`, `aarch64-linux` and `x86_64-linux`.
 
 ### Errors
 
@@ -205,7 +216,7 @@ other
 
 ### What is not here yet
 
-0.2.1 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
+0.3.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
 
 ```
 error: interfaces are not built yet
@@ -219,7 +230,7 @@ The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`
 
 ### Coming from an older version
 
-0.2.0 took the spellings of 0.1.0 beside its own. 0.2.1 no longer takes the first two here, and the error for each says what to write.
+0.3.0 finishes the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.
 
 | Before | Now | Is |
 | --- | --- | --- |
@@ -227,8 +238,9 @@ The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`
 | `ref(point)` | `&point` | a shared value |
 | `[]int` | `[&]int` | a view |
 | `[..]int` | `[]int` | a growable array |
+| `range(int)` | `[..]int` | a range |
 
-`[]int` changed its meaning: it was a view, and is now a growable array. `[..]int` still works as a growable array in 0.2.1, and becomes the type of a range in 0.3.0.
+Two of them changed their meaning. `[]int` was a view and is now a growable array, and `[..]int` was a growable array and is now the type of a range. An array still written `[..]int` is an error that the array is not a range, as `expected [..]int, found []int`, and `range(int)` is `there is no type named range`.
 
 ## Editors
 

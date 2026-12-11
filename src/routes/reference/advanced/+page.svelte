@@ -242,7 +242,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>?T</code></td><td>option: <code>some(value)</code> or <code>none</code></td></tr>
 <tr><td><code>!T</code>, <code>T!E</code></td><td>result: <code>ok(value)</code> or <code>err(error)</code></td></tr>
 <tr><td><code>&amp;T</code></td><td>a shared value</td></tr>
-<tr><td><code>range(T)</code></td><td>a range such as <code>0..10</code></td></tr>
+<tr><td><code>[..]T</code></td><td>a range such as <code>0..10</code></td></tr>
 <tr><td><code>async T</code></td><td>a running call</td></tr>
 </tbody>
 </table>
@@ -264,7 +264,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>$embed(path)</code>, <code>$read_file(path)</code>, <code>$list_dir(path)</code></td><td>read files at compile time</td></tr>
 <tr><td><code>$uint(width)</code>, <code>$int(width)</code></td><td>an integer type of a given width</td></tr>
 <tr><td><code>$size_of(t)</code>, <code>$align_of(t)</code></td><td>the size and alignment of a type, in bytes</td></tr>
-<tr><td><code>$target()</code></td><td>the system being compiled for</td></tr>
+<tr><td><code>$target()</code></td><td>the system and processor being compiled for</td></tr>
 <tr><td><code>$location()</code></td><td>the current file and line</td></tr>
 <tr><td><code>$caller()</code></td><td>the file and line a function was called from</td></tr>
 </tbody>

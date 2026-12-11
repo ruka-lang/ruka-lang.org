@@ -787,7 +787,7 @@ let tenth = numbers.get(9) or 0
 
 #### Ranges
 
-`a..b` stops before `b`, and `a..=b` includes it. A range is a value of its own.
+`a..b` stops before `b`, and `a..=b` includes it. A range is a value of its own, and its type is written `[..]T`: `0..=9` is a `[..]int`.
 
 ```ruka
 let digits = 0..=9
@@ -2092,7 +2092,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `?T` | option: `some(value)` or `none` |
 | `!T`, `T!E` | result: `ok(value)` or `err(error)` |
 | `&T` | a shared value |
-| `range(T)` | a range such as `0..10` |
+| `[..]T` | a range such as `0..10` |
 | `async T` | a running call |
 
 #### Functions
@@ -2113,7 +2113,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `$embed(path)`, `$read_file(path)`, `$list_dir(path)` | read files at compile time |
 | `$uint(width)`, `$int(width)` | an integer type of a given width |
 | `$size_of(t)`, `$align_of(t)` | the size and alignment of a type, in bytes |
-| `$target()` | the system being compiled for |
+| `$target()` | the system and processor being compiled for |
 | `$location()` | the current file and line |
 | `$caller()` | the file and line a function was called from |
 

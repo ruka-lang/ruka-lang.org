@@ -128,7 +128,6 @@
 <DocsShell title="Grammar" {groups}>
 <h1>Grammar</h1>
 <p>This page is the formal grammar of Ruka, written in a variant of Extended Backus–Naur Form. It pairs with the <a href="/reference">reference</a>: the reference describes semantics in prose, and this page pins down the surface syntax. It is the source of truth for Ruka's syntax.</p>
-<p>The productions are those of 0.3.0 and later. The 0.2.1 tool takes all of them but the range's type, as the <a href="/reference">reference</a> says: it reads <code>"[" ".." "]"</code> as a dynamic array, and a range's type is written <code>range(T)</code>.</p>
 <section id="notation">
 <h2 id="notation">Notation</h2>
 <p>Each production has the form:</p>
@@ -346,7 +345,8 @@
 
 <span class="ruka-hl-function">function-type</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
 <span class="ruka-hl-function">fn-type-params</span>
-              <span class="ruka-hl-keyword">::=</span>  type <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> type <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>`} />
+              <span class="ruka-hl-keyword">::=</span>  fn-type-param <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> fn-type-param <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
+<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"var"</span><span class="ruka-hl-operator">?</span> type`} />
 <h3 id="type-definitions">Type definitions</h3>
 <p>Members are separated by commas, on one line or several. A trailing comma is allowed.</p>
 <CodeBlock html={`<span class="ruka-hl-function">record-type</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"record"</span> <span class="ruka-hl-string">"{"</span> field <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> field <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
