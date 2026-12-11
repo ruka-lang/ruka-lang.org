@@ -61,6 +61,10 @@
 						{
 							"href": "#what-is-not-here-yet",
 							"title": "What is not here yet"
+						},
+						{
+							"href": "#coming-from-an-older-version",
+							"title": "Coming from an older version"
 						}
 					]
 				},
@@ -92,7 +96,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.2.0, which adds compile-time code, generic functions and types, and maps and sets. It runs on macOS on Apple silicon.</p>
+<p>This page describes version 0.2.1, which takes types wherever a value goes, adds <code>$caller()</code>, and no longer takes the spellings of 0.1.0. It runs on macOS on Apple silicon.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -102,7 +106,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.2.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.2.1`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -116,28 +120,28 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.2.0</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.2.1</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.2.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.2.1</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.1.0</code></td><td>removes a version</td></tr>
+<tr><td><code>rukaup remove 0.2.0</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
 <tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
 </tbody>
 </table>
 <h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.1.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
+<p>A version is three numbers, such as <code>0.2.1</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.1.0
-0.2.0 (in use)`}</code></pre>
+<pre class="plain"><code>{`0.2.0
+0.2.1 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     bin/rukaup
     toolchains/
-        0.1.0/
         0.2.0/
+        0.2.1/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -213,14 +217,25 @@ other
 
 2 passed, 0 failed, 0.0 s`}</code></pre>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.2.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
+<p>0.2.1 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
 <pre class="plain"><code>{`error: interfaces are not built yet
   --> shapes.ruka:1:15
    |
  1 | const shape = interface {
    |               ^^^^^^^^^`}</code></pre>
 <p>The commands for packages, <code>ruka new</code>, <code>ruka add</code>, <code>ruka remove</code>, and <code>ruka run</code>, come with packages. Until then a command is given the file to work on.</p>
-<p>0.2.0 also takes code written for 0.1.0: a prelude name may start with <code>@</code> as well as <code>$</code>, and <code>[]int</code>, which the reference writes as <code>[&amp;]int</code>, is a view.</p>
+<h3 id="coming-from-an-older-version">Coming from an older version</h3>
+<p>0.2.0 took the spellings of 0.1.0 beside its own. 0.2.1 no longer takes the first two here, and the error for each says what to write.</p>
+<table>
+<thead><tr><th>Before</th><th>Now</th><th>Is</th></tr></thead>
+<tbody>
+<tr><td><code>@println(value)</code></td><td><code>$println(value)</code></td><td>a name from the prelude</td></tr>
+<tr><td><code>ref(point)</code></td><td><code>&amp;point</code></td><td>a shared value</td></tr>
+<tr><td><code>[]int</code></td><td><code>[&amp;]int</code></td><td>a view</td></tr>
+<tr><td><code>[..]int</code></td><td><code>[]int</code></td><td>a growable array</td></tr>
+</tbody>
+</table>
+<p><code>[]int</code> changed its meaning: it was a view, and is now a growable array. <code>[..]int</code> still works as a growable array in 0.2.1, and becomes the type of a range in 0.3.0.</p>
 </section>
 <section id="editors">
 <h2 id="editors">Editors</h2>

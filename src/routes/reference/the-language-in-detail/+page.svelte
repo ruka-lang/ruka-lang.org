@@ -34,7 +34,7 @@
 <h3 id="file-scope-variables">File-scope variables</h3>
 <p>A <code>var</code> at the top level of a file is a variable that belongs to the whole program. There is one of it, it is there before <code>main</code> runs, and any function in its file can read and change it.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">var</span> hits <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
-<span class="ruka-hl-keyword">private</span> <span class="ruka-hl-keyword">var</span> seen<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>
+<span class="ruka-hl-keyword">private</span> <span class="ruka-hl-keyword">var</span> seen<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">visit</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     hits <span class="ruka-hl-operator">=</span> hits <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span>
@@ -195,17 +195,17 @@
 <table>
 <thead><tr><th>Type</th><th>Kind</th><th>Behaviour</th></tr></thead>
 <tbody>
-<tr><td><code>[..]int</code></td><td>growable</td><td>Can <code>push</code> and <code>pop</code>. Assigning it shares the same array.</td></tr>
+<tr><td><code>[]int</code></td><td>growable</td><td>Can <code>push</code> and <code>pop</code>. Assigning it shares the same array.</td></tr>
 <tr><td><code>[3]int</code></td><td>fixed</td><td>Always three items. Assigning it copies.</td></tr>
 <tr><td><code>[&amp;]int</code></td><td>view</td><td>A window onto part of another array.</td></tr>
 </tbody>
 </table>
 <p>An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.</p>
-<CodeBlock html={`<span class="ruka-hl-comment">// a [..]int</span>
+<CodeBlock html={`<span class="ruka-hl-comment">// a []int</span>
 <span class="ruka-hl-keyword">let</span> numbers <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-comment">// a [..]u8</span>
-<span class="ruka-hl-keyword">let</span> bytes <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">u8</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-comment">// a []u8</span>
+<span class="ruka-hl-keyword">let</span> bytes <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">u8</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-comment">// a [2]int</span>
 <span class="ruka-hl-keyword">let</span> pair <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span>_<span class="ruka-hl-punctuation">]</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">}</span>
@@ -634,7 +634,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p>An array of an interface type can hold values of different types.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">let</span> shapes<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>circle_a<span class="ruka-hl-punctuation">,</span> square_b<span class="ruka-hl-punctuation">}</span>`} />
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> shapes<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>circle_a<span class="ruka-hl-punctuation">,</span> square_b<span class="ruka-hl-punctuation">}</span>`} />
 <p>An interface can include another by naming it.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">drawable</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">interface</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">,</span>
@@ -742,7 +742,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <section id="values-and-sharing">
 <h2 id="values-and-sharing">Values and sharing</h2>
 <h3 id="copies-and-shared-values">Copies and shared values</h3>
-<p>Numbers, strings, records, variants, and fixed arrays are copied when they are assigned or passed. Growable arrays, views, and maps are shared: both names refer to the same data. <code>clone()</code> makes a separate copy.</p>
+<p>Numbers, strings, records, variants, and fixed arrays are copied when they are assigned. Growable arrays, views, and maps are shared: both names refer to the same data. <code>clone()</code> makes a separate copy.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">var</span> a <span class="ruka-hl-operator">=</span> point <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1.0</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2.0</span><span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-keyword">var</span> b <span class="ruka-hl-operator">=</span> a
 
@@ -858,7 +858,7 @@ other<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x<
 <thead><tr><th>Written</th><th>Gives</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>std.files.read(path)</code></td><td><code>string!std.files.error</code></td><td>reads a file as text</td></tr>
-<tr><td><code>std.files.read_bytes(path)</code></td><td><code>[..]u8!std.files.error</code></td><td>reads a file as bytes</td></tr>
+<tr><td><code>std.files.read_bytes(path)</code></td><td><code>[]u8!std.files.error</code></td><td>reads a file as bytes</td></tr>
 <tr><td><code>std.files.write(path, text)</code></td><td><code>void!std.files.error</code></td><td>makes a file hold the text, replacing what it held</td></tr>
 <tr><td><code>std.files.write_bytes(path, bytes)</code></td><td><code>void!std.files.error</code></td><td>the same, from bytes</td></tr>
 <tr><td><code>std.console.out</code>, <code>std.console.error</code></td><td>a stream</td><td>standard output and standard error</td></tr>

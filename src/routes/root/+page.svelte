@@ -112,7 +112,7 @@
 </section>
 <section id="using-a-block-from-software">
 <h2 id="using-a-block-from-software">Using a block from software</h2>
-<p>A program on the board's processor loads a block onto the FPGA with <code>@load</code>. The block's inputs and outputs are then used like the fields of a record.</p>
+<p>A program on the board's processor loads a block onto the FPGA with <code>$load</code>. The block's inputs and outputs are then used like the fields of a record.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">pwm</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>duty<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-type">block</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">high</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">bool</span> <span class="ruka-hl-punctuation">})</span> <span class="ruka-hl-punctuation">{</span>
     reg <span class="ruka-hl-label">phase</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
 
@@ -124,7 +124,7 @@
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-keyword">var</span> led <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@load</span><span class="ruka-hl-punctuation">(</span>pwm<span class="ruka-hl-punctuation">,</span> pins <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">high</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@board</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">leds</span><span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">]})</span><span class="ruka-hl-operator">?</span>
+    <span class="ruka-hl-keyword">var</span> led <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$load</span><span class="ruka-hl-punctuation">(</span>pwm<span class="ruka-hl-punctuation">,</span> pins <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">high</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$board</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">leds</span><span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">]})</span><span class="ruka-hl-operator">?</span>
 
     <span class="ruka-hl-comment">// a quarter brightness</span>
     led<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">duty</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">64</span>

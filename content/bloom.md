@@ -78,7 +78,7 @@ const progress = (percent: u8): view {
 Code in a `*.server.ruka` file runs only on the server. A page calls its functions like any others, and the call becomes a request.
 
 ```ruka
-const todos = @import("todos.server.ruka")
+const todos = $import("todos.server.ruka")
 
 const todo_page = (): view {
     let loading = async todos.list_todos()

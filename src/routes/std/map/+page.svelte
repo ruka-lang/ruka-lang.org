@@ -53,13 +53,13 @@
 <p><code>map.is_empty(): bool</code></p>
 <p>Whether no key is set.</p>
 <h3 id="keys"><code>keys</code></h3>
-<p><code>map.keys(): [..]K</code></p>
+<p><code>map.keys(): []K</code></p>
 <p>The keys that are set.</p>
 <h3 id="values"><code>values</code></h3>
-<p><code>map.values(): [..]V</code></p>
+<p><code>map.values(): []V</code></p>
 <p>The values, in the order <code>keys</code> gives the keys.</p>
 <h3 id="entries"><code>entries</code></h3>
-<p><code>map.entries(): [..]record &#123; key: K, value: V &#125;</code></p>
+<p><code>map.entries(): []record &#123; key: K, value: V &#125;</code></p>
 <p>Each key with its value, in the order <code>keys</code> gives the keys.</p>
 </section>
 

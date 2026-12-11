@@ -12,7 +12,7 @@
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello, world!"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p><code>$println</code> prints a line. Names that start with <code>$</code> come from the <em>prelude</em>, which is available in every file. The 0.2.0 tool also takes them written with <code>@</code>, as code written before it does.</p>
+<p><code>$println</code> prints a line. Names that start with <code>$</code> come from the <em>prelude</em>, which is available in every file.</p>
 <p>Comments start with <code>//</code> and run to the end of the line. <code>/*</code> and <code>*/</code> enclose a comment that can span lines, or sit in the middle of one.</p>
 <CodeBlock html={`<span class="ruka-hl-comment">// a comment</span>
 <span class="ruka-hl-keyword">let</span> x <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1</span>   <span class="ruka-hl-comment">// a comment after code</span>
@@ -147,8 +147,8 @@ count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operato
 
 names<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"cy"</span><span class="ruka-hl-punctuation">)</span>
 names<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">]</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"anna"</span>`} />
-<p>An empty array has no values to take its type from, so it needs one. <code>[..]int</code> is the type of a growable array of <code>int</code>.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">var</span> scores<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>`} />
+<p>An empty array has no values to take its type from, so it needs one. <code>[]int</code> is the type of a growable array of <code>int</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">var</span> scores<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{}</span>`} />
 </section>
 <section id="records">
 <h2 id="records">Records</h2>

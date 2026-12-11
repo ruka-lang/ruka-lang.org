@@ -39,7 +39,7 @@
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="read_bytes"><code>read_bytes</code></h3>
-<p><code>std.files.read_bytes(path: string): [..]u8!error</code></p>
+<p><code>std.files.read_bytes(path: string): []u8!error</code></p>
 <p>The bytes of a file.</p>
 <h3 id="write"><code>write</code></h3>
 <p><code>std.files.write(path: string, text: string): void!error</code></p>
@@ -54,7 +54,7 @@
 <p><code>std.files.make_folder(path: string): void!error</code></p>
 <p>Makes a folder, and the folders above it that are missing. A folder that is already there is left as it is.</p>
 <h3 id="list"><code>list</code></h3>
-<p><code>std.files.list(path: string): [..]entry!error</code></p>
+<p><code>std.files.list(path: string): []entry!error</code></p>
 <p>What a folder holds, in order of name. What the folders inside it hold is not listed.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 

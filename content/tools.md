@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.2.0, which adds compile-time code, generic functions and types, and maps and sets. It runs on macOS on Apple silicon.
+This page describes version 0.2.1, which takes types wherever a value goes, adds `$caller()`, and no longer takes the spellings of 0.1.0. It runs on macOS on Apple silicon.
 
 ## Installing
 
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.2.0
+ruka 0.2.1
 ```
 
 ### Another folder
@@ -49,25 +49,25 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.2.0` | installs that version |
+| `rukaup install 0.2.1` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.2.0` | starts using a version that is installed |
+| `rukaup default 0.2.1` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.1.0` | removes a version |
+| `rukaup remove 0.2.0` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
 | `rukaup help` | prints the commands |
 
 ### Versions
 
-A version is three numbers, such as `0.1.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+A version is three numbers, such as `0.2.1`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
 
 ```sh
 rukaup list
 ```
 
 ```
-0.1.0
-0.2.0 (in use)
+0.2.0
+0.2.1 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -80,8 +80,8 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
 ~/.ruka/
     bin/rukaup
     toolchains/
-        0.1.0/
         0.2.0/
+        0.2.1/
     current
 ```
 
@@ -205,7 +205,7 @@ other
 
 ### What is not here yet
 
-0.2.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
+0.2.1 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
 
 ```
 error: interfaces are not built yet
@@ -217,7 +217,18 @@ error: interfaces are not built yet
 
 The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`, come with packages. Until then a command is given the file to work on.
 
-0.2.0 also takes code written for 0.1.0: a prelude name may start with `@` as well as `$`, and `[]int`, which the reference writes as `[&]int`, is a view.
+### Coming from an older version
+
+0.2.0 took the spellings of 0.1.0 beside its own. 0.2.1 no longer takes the first two here, and the error for each says what to write.
+
+| Before | Now | Is |
+| --- | --- | --- |
+| `@println(value)` | `$println(value)` | a name from the prelude |
+| `ref(point)` | `&point` | a shared value |
+| `[]int` | `[&]int` | a view |
+| `[..]int` | `[]int` | a growable array |
+
+`[]int` changed its meaning: it was a view, and is now a growable array. `[..]int` still works as a growable array in 0.2.1, and becomes the type of a range in 0.3.0.
 
 ## Editors
 

@@ -469,6 +469,10 @@
 						{
 							"href": "/reference/advanced#looking-at-types",
 							"title": "Looking at types"
+						},
+						{
+							"href": "/reference/advanced#where-a-function-was-called-from",
+							"title": "Where a function was called from"
 						}
 					]
 				},

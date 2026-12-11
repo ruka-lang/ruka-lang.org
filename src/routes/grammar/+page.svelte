@@ -128,7 +128,7 @@
 <DocsShell title="Grammar" {groups}>
 <h1>Grammar</h1>
 <p>This page is the formal grammar of Ruka, written in a variant of Extended Backus–Naur Form. It pairs with the <a href="/reference">reference</a>: the reference describes semantics in prose, and this page pins down the surface syntax. It is the source of truth for Ruka's syntax.</p>
-<p>The productions are those of 0.3.0 and later. The 0.2.0 tool also takes the spellings before them, as the <a href="/reference">reference</a> says: <code>@</code> for <code>$</code>, <code>"[" ".." "]"</code> for a dynamic array, <code>"[" "]"</code> for a view and, in front of a literal, for a fixed array whose length is inferred.</p>
+<p>The productions are those of 0.3.0 and later. The 0.2.1 tool takes all of them but the range's type, as the <a href="/reference">reference</a> says: it reads <code>"[" ".." "]"</code> as a dynamic array, and a range's type is written <code>range(T)</code>.</p>
 <section id="notation">
 <h2 id="notation">Notation</h2>
 <p>Each production has the form:</p>
@@ -317,7 +317,10 @@
                    <span class="ruka-hl-comment">-- shared reference</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"async"</span> type-prefix
                    <span class="ruka-hl-comment">-- task</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix
+               <span class="ruka-hl-operator">|</span>   array-type
+               <span class="ruka-hl-operator">|</span>   type-primary
+
+<span class="ruka-hl-function">array-type</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- dynamic array</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- fixed array; expr is compile-time</span>
@@ -325,7 +328,6 @@
                    <span class="ruka-hl-comment">-- view</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">".."</span> <span class="ruka-hl-string">"]"</span> type-prefix
                    <span class="ruka-hl-comment">-- range</span>
-               <span class="ruka-hl-operator">|</span>   type-primary
 
 <span class="ruka-hl-function">type-primary</span>  <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"."</span> identifier <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
                    <span class="ruka-hl-comment">-- named type, possibly qualified</span>
@@ -394,8 +396,11 @@
 <span class="ruka-hl-function">pow-expr</span>      <span class="ruka-hl-keyword">::=</span>  unary-expr <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"**"</span> pow-expr <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span>
 
 <span class="ruka-hl-function">unary-expr</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"not"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"-"</span> <span class="ruka-hl-operator">)</span> unary-expr
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"async"</span> postfix-expr
-                   <span class="ruka-hl-comment">-- the operand must end in a call, which starts as a task</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"?"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"!"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"&amp;"</span> <span class="ruka-hl-operator">)</span> type-prefix
+                   <span class="ruka-hl-comment">-- a type as a value: ?point, &amp;point</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"async"</span> unary-expr
+                   <span class="ruka-hl-comment">-- before a type, the type of a task; otherwise the operand</span>
+                   <span class="ruka-hl-comment">-- must end in a call, which starts as a task</span>
                <span class="ruka-hl-operator">|</span>   postfix-expr`} />
 <table>
 <thead><tr><th>Level</th><th>Operators</th><th>Associativity</th></tr></thead>
@@ -413,7 +418,7 @@
 <tr><td>11</td><td><code>+</code> <code>-</code> <code>+%</code> <code>-%</code></td><td>left</td></tr>
 <tr><td>12</td><td><code>*</code> <code>/</code> <code>%</code> <code>*%</code></td><td>left</td></tr>
 <tr><td>13</td><td><code>**</code></td><td>right</td></tr>
-<tr><td>14</td><td><code>not</code> <code>-</code> <code>async</code></td><td>prefix</td></tr>
+<tr><td>14</td><td><code>not</code> <code>-</code> <code>async</code>, and <code>?</code> <code>!</code> <code>&amp;</code> before a type</td><td>prefix</td></tr>
 <tr><td>15 (highest)</td><td>call, field, index, typed literal, <code>.await</code>, <code>?</code>, <code>!</code></td><td>postfix</td></tr>
 </tbody>
 </table>
@@ -435,6 +440,8 @@
                    <span class="ruka-hl-comment">-- propagate</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"!"</span>
                    <span class="ruka-hl-comment">-- unwrap or panic</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"!"</span> type-prefix
+                   <span class="ruka-hl-comment">-- T!E: a result type, when what is before it is a type</span>
 
 <span class="ruka-hl-function">arg-list</span>      <span class="ruka-hl-keyword">::=</span>  arg <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> arg <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span>
 <span class="ruka-hl-function">arg</span>           <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> expr
@@ -444,6 +451,7 @@
                    <span class="ruka-hl-comment">-- a trailing function with no parameters still writes them:</span>
                    <span class="ruka-hl-comment">-- f() () { … }</span>`} />
 <p>An argument is for the parameter at its place, and a trailing function is for the last parameter. There are no named arguments: a function that wants names takes a record.</p>
+<p>A <code>!</code> is followed by a type or by what goes on after an unwrap, and some of what follows could be either: in <code>a! &amp; b</code> and <code>a!(b)</code>, <code>&amp; b</code> and <code>(b)</code> are also types. Both readings are tried. Where only one parses, or one goes further, it is the expression; where both end at the same place, it is a result type when what is before the <code>!</code> gives a type, and an unwrap otherwise. What starts a new line is never the error type of the <code>!</code> above it.</p>
 <p>A postfix operator that opens with a bracket must start on the same line as the expression it follows: the <code>(</code> of a call, the <code>[</code> of an index, the <code>&#123;</code> of a typed literal, and a trailing function. A <code>(</code>, <code>[</code>, or <code>&#123;</code> at the start of a line begins a new statement. The other postfix operators (<code>.name</code>, <code>.await</code>, <code>?</code>, <code>!</code>) and binary operators may start a line and continue the expression above. The one exception is <code>-</code>: at the start of a line and with no space after it, it is the unary operator and begins a new statement; with a space after it, it is the binary operator.</p>
 <h3 id="primary-expressions">Primary expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">primary</span>       <span class="ruka-hl-keyword">::=</span>  literal
@@ -463,6 +471,8 @@
                <span class="ruka-hl-operator">|</span>   break-expr
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"continue"</span> identifier<span class="ruka-hl-operator">?</span>
                <span class="ruka-hl-operator">|</span>   record-type <span class="ruka-hl-operator">|</span> variant-type <span class="ruka-hl-operator">|</span> interface-type
+               <span class="ruka-hl-operator">|</span>   array-type
+               <span class="ruka-hl-operator">|</span>   function-type
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"("</span> expr <span class="ruka-hl-string">")"</span>
 
 <span class="ruka-hl-function">literal</span>       <span class="ruka-hl-keyword">::=</span>  integer-lit

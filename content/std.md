@@ -40,7 +40,7 @@ Checks, for `test` blocks. A check gives a result, so it is followed by `?`, and
 
 `std.check.equal(actual, expected)`
 
-Succeeds when the two values are equal. Otherwise it fails with an error that shows both, which the test report prints.
+Succeeds when the two values are equal. The two have the same type, which can be any type `==` works on. Otherwise it fails with an error that shows both and the line of the check, which the test report prints.
 
 ```ruka
 const std = $import("std")
@@ -130,7 +130,7 @@ const main = () {
 
 #### `read_bytes`
 
-`source.read_bytes(count: int): [..]u8`
+`source.read_bytes(count: int): []u8`
 
 The next `count` bytes. Fewer are given only when there are no more to read.
 
@@ -186,7 +186,7 @@ const main = () {
 
 #### `read_bytes`
 
-`std.files.read_bytes(path: string): [..]u8!error`
+`std.files.read_bytes(path: string): []u8!error`
 
 The bytes of a file.
 
@@ -216,7 +216,7 @@ Makes a folder, and the folders above it that are missing. A folder that is alre
 
 #### `list`
 
-`std.files.list(path: string): [..]entry!error`
+`std.files.list(path: string): []entry!error`
 
 What a folder holds, in order of name. What the folders inside it hold is not listed.
 
@@ -260,8 +260,8 @@ const value = variant {
     boolean: bool,
     number: float,
     text: string,
-    list: [..]value,
-    object: [..]member
+    list: []value,
+    object: []member
 }
 ```
 
@@ -320,7 +320,7 @@ A value as JSON text, with no blanks in it. A whole number is written with no fr
 const std = $import("std")
 
 const main = () {
-    let members: [..]std.json.member = {
+    let members: []std.json.member = {
         {name = "name", value = text("Ruka")},
         {name = "age", value = number(3.0)}
     }
@@ -419,19 +419,19 @@ Whether no key is set.
 
 #### `keys`
 
-`map.keys(): [..]K`
+`map.keys(): []K`
 
 The keys that are set.
 
 #### `values`
 
-`map.values(): [..]V`
+`map.values(): []V`
 
 The values, in the order `keys` gives the keys.
 
 #### `entries`
 
-`map.entries(): [..]record { key: K, value: V }`
+`map.entries(): []record { key: K, value: V }`
 
 Each key with its value, in the order `keys` gives the keys.
 
@@ -535,7 +535,7 @@ A set with no items.
 
 #### `from`
 
-`std.set(T).from(items: [..]T): std.set(T)`
+`std.set(T).from(items: []T): std.set(T)`
 
 A set of the items of an array.
 
@@ -571,6 +571,6 @@ Whether the set holds nothing.
 
 #### `items`
 
-`set.items(): [..]T`
+`set.items(): []T`
 
 The items the set holds, in no fixed order.

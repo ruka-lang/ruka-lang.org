@@ -11,7 +11,7 @@
 <h2 id="functions">Functions</h2>
 <h3 id="equal"><code>equal</code></h3>
 <p><code>std.check.equal(actual, expected)</code></p>
-<p>Succeeds when the two values are equal. Otherwise it fails with an error that shows both, which the test report prints.</p>
+<p>Succeeds when the two values are equal. The two have the same type, which can be any type <code>==</code> works on. Otherwise it fails with an error that shows both and the line of the check, which the test report prints.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">test</span> <span class="ruka-hl-string">"numbers add"</span> <span class="ruka-hl-punctuation">{</span>

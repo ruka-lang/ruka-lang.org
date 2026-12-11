@@ -31,7 +31,7 @@
     <span class="ruka-hl-function">release</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">handle</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">send</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> buffer<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">send</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> buffer<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     socket<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">write</span><span class="ruka-hl-punctuation">(</span>buffer<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>
 
@@ -64,6 +64,12 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 <span class="ruka-hl-keyword">const</span> squares <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">build_squares</span><span class="ruka-hl-punctuation">()</span>`} />
 <p>Compile-time code can read files in the package with <code>$read_file</code>, <code>$list_dir</code> and <code>$embed</code>. A path is from the file that reads it. It cannot write files, use the network, read the clock, or print.</p>
 <p>Types only exist while the program compiles. A value of type <code>type</code> can be held in a <code>const</code> and passed to a <code>const</code> parameter, but never kept while the program runs.</p>
+<p>A type is written the same way wherever it goes, so it can be given a name or passed to a function.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> scores <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">int</span>
+<span class="ruka-hl-keyword">const</span> parsed <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-operator">!</span><span class="ruka-hl-type">string</span>
+<span class="ruka-hl-keyword">const</span> check <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">bool</span>
+
+<span class="ruka-hl-keyword">let</span> bytes <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$size_of</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-operator">?</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="generic-functions">Generic functions</h3>
 <p>Types are values that exist at compile time. A <code>const</code> parameter takes one, and the function then works for any type passed in.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">swap</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -86,7 +92,7 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 <p>A function that returns a type is how generic types are made. It declares the type and its methods, then returns the type.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">stack</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">stack</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-property">items</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">t</span>
+        <span class="ruka-hl-property">items</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">t</span>
     <span class="ruka-hl-punctuation">}</span>
 
     <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">empty</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">stack</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -143,6 +149,14 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
         <span class="ruka-hl-builtin">$error</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"half takes a float, not a </span><span class="ruka-hl-punctuation">{</span>t<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="where-a-function-was-called-from">Where a function was called from</h3>
+<p><code>$caller()</code> gives the file and line of the call to the function it is written in. A function that checks something can use it to point at the code that asked.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">expect</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>condition<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">bool</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">let</span> place <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$caller</span><span class="ruka-hl-punctuation">()</span>
+
+    <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">not</span> condition<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-builtin">$panic</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"this should hold, at </span><span class="ruka-hl-punctuation">{</span>place<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">file</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">:</span><span class="ruka-hl-punctuation">{</span>place<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">line</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>It is only for functions that are called: in <code>main</code> or a <code>test</code> it is an error.</p>
 </section>
 <section id="tasks">
 <h2 id="tasks">Tasks</h2>
@@ -224,7 +238,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>string</code>, <code>rune</code></td><td>text, and a single character</td></tr>
 <tr><td><code>void</code></td><td>no value</td></tr>
 <tr><td><code>never</code></td><td>the result of a function that never returns</td></tr>
-<tr><td><code>[..]T</code>, <code>[N]T</code>, <code>[&amp;]T</code></td><td>growable array, fixed array, view</td></tr>
+<tr><td><code>[]T</code>, <code>[N]T</code>, <code>[&amp;]T</code></td><td>growable array, fixed array, view</td></tr>
 <tr><td><code>?T</code></td><td>option: <code>some(value)</code> or <code>none</code></td></tr>
 <tr><td><code>!T</code>, <code>T!E</code></td><td>result: <code>ok(value)</code> or <code>err(error)</code></td></tr>
 <tr><td><code>&amp;T</code></td><td>a shared value</td></tr>
@@ -252,6 +266,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>$size_of(t)</code>, <code>$align_of(t)</code></td><td>the size and alignment of a type, in bytes</td></tr>
 <tr><td><code>$target()</code></td><td>the system being compiled for</td></tr>
 <tr><td><code>$location()</code></td><td>the current file and line</td></tr>
+<tr><td><code>$caller()</code></td><td>the file and line a function was called from</td></tr>
 </tbody>
 </table>
 </section>

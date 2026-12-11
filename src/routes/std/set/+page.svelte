@@ -23,7 +23,7 @@
 <p><code>std.set(T).empty(): std.set(T)</code></p>
 <p>A set with no items.</p>
 <h3 id="from"><code>from</code></h3>
-<p><code>std.set(T).from(items: [..]T): std.set(T)</code></p>
+<p><code>std.set(T).from(items: []T): std.set(T)</code></p>
 <p>A set of the items of an array.</p>
 <h3 id="add"><code>add</code></h3>
 <p><code>set.add(item: T)</code></p>
@@ -41,7 +41,7 @@
 <p><code>set.is_empty(): bool</code></p>
 <p>Whether the set holds nothing.</p>
 <h3 id="items"><code>items</code></h3>
-<p><code>set.items(): [..]T</code></p>
+<p><code>set.items(): []T</code></p>
 <p>The items the set holds, in no fixed order.</p>
 </section>
 

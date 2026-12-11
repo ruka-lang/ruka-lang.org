@@ -94,7 +94,7 @@ const multiply_accumulate = (a: u16, b: u16): block(u40) {
 
 ## Using a block from software
 
-A program on the board's processor loads a block onto the FPGA with `@load`. The block's inputs and outputs are then used like the fields of a record.
+A program on the board's processor loads a block onto the FPGA with `$load`. The block's inputs and outputs are then used like the fields of a record.
 
 ```ruka
 const pwm = (duty: u8): block(record { high: bool }) {
@@ -108,7 +108,7 @@ const pwm = (duty: u8): block(record { high: bool }) {
 }
 
 const main = (): !void {
-    var led = @load(pwm, pins = {high = @board.leds[0]})?
+    var led = $load(pwm, pins = {high = $board.leds[0]})?
 
     // a quarter brightness
     led.duty = 64

@@ -14,7 +14,7 @@ const main = () {
 }
 ```
 
-`$println` prints a line. Names that start with `$` come from the *prelude*, which is available in every file. The 0.2.0 tool also takes them written with `@`, as code written before it does.
+`$println` prints a line. Names that start with `$` come from the *prelude*, which is available in every file.
 
 Comments start with `//` and run to the end of the line. `/*` and `*/` enclose a comment that can span lines, or sit in the middle of one.
 
@@ -233,10 +233,10 @@ names.push("cy")
 names[0] = "anna"
 ```
 
-An empty array has no values to take its type from, so it needs one. `[..]int` is the type of a growable array of `int`.
+An empty array has no values to take its type from, so it needs one. `[]int` is the type of a growable array of `int`.
 
 ```ruka
-var scores: [..]int = {}
+var scores: []int = {}
 ```
 
 ### Records
@@ -466,7 +466,7 @@ A `var` at the top level of a file is a variable that belongs to the whole progr
 
 ```ruka
 var hits = 0
-private var seen: [..]string = {}
+private var seen: []string = {}
 
 const visit = (name: string) {
     hits = hits + 1
@@ -699,18 +699,18 @@ There are three kinds of array.
 
 | Type | Kind | Behaviour |
 | --- | --- | --- |
-| `[..]int` | growable | Can `push` and `pop`. Assigning it shares the same array. |
+| `[]int` | growable | Can `push` and `pop`. Assigning it shares the same array. |
 | `[3]int` | fixed | Always three items. Assigning it copies. |
 | `[&]int` | view | A window onto part of another array. |
 
 An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.
 
 ```ruka
-// a [..]int
+// a []int
 let numbers = {1, 2, 3}
 
-// a [..]u8
-let bytes = [..]u8 {1, 2}
+// a []u8
+let bytes = []u8 {1, 2}
 
 // a [2]int
 let pair = [_] {1, 2}
@@ -1361,7 +1361,7 @@ const describe_all = (items: [&]shape) {
 An array of an interface type can hold values of different types.
 
 ```ruka
-let shapes: [..]shape = {circle_a, square_b}
+let shapes: []shape = {circle_a, square_b}
 ```
 
 An interface can include another by naming it.
@@ -1521,7 +1521,7 @@ A panic stops the program with a message and a stack trace. Overflow, an index o
 
 #### Copies and shared values
 
-Numbers, strings, records, variants, and fixed arrays are copied when they are assigned or passed. Growable arrays, views, and maps are shared: both names refer to the same data. `clone()` makes a separate copy.
+Numbers, strings, records, variants, and fixed arrays are copied when they are assigned. Growable arrays, views, and maps are shared: both names refer to the same data. `clone()` makes a separate copy.
 
 ```ruka
 var a = point {x = 1.0, y = 2.0}
@@ -1691,7 +1691,7 @@ These parts of `std` reach outside the program. The [standard library](./std.md)
 | Written | Gives | Does |
 | --- | --- | --- |
 | `std.files.read(path)` | `string!std.files.error` | reads a file as text |
-| `std.files.read_bytes(path)` | `[..]u8!std.files.error` | reads a file as bytes |
+| `std.files.read_bytes(path)` | `[]u8!std.files.error` | reads a file as bytes |
 | `std.files.write(path, text)` | `void!std.files.error` | makes a file hold the text, replacing what it held |
 | `std.files.write_bytes(path, bytes)` | `void!std.files.error` | the same, from bytes |
 | `std.console.out`, `std.console.error` | a stream | standard output and standard error |
@@ -1802,7 +1802,7 @@ const close (move self) = () {
     release(self.handle)
 }
 
-const send = (move buffer: [..]u8) {
+const send = (move buffer: []u8) {
     socket.write(buffer)
 }
 
@@ -1848,6 +1848,16 @@ Compile-time code can read files in the package with `$read_file`, `$list_dir` a
 
 Types only exist while the program compiles. A value of type `type` can be held in a `const` and passed to a `const` parameter, but never kept while the program runs.
 
+A type is written the same way wherever it goes, so it can be given a name or passed to a function.
+
+```ruka
+const scores = []int
+const parsed = int!string
+const check = (int) -> bool
+
+let bytes = $size_of(?u8)
+```
+
 #### Generic functions
 
 Types are values that exist at compile time. A `const` parameter takes one, and the function then works for any type passed in.
@@ -1883,7 +1893,7 @@ A function that returns a type is how generic types are made. It declares the ty
 ```ruka
 const stack = (const t: type) {
     const stack = record {
-        items: [..]t
+        items: []t
     }
 
     const empty (stack) = () {
@@ -1951,6 +1961,20 @@ const half = (const t: type, value: t) {
     }
 }
 ```
+
+#### Where a function was called from
+
+`$caller()` gives the file and line of the call to the function it is written in. A function that checks something can use it to point at the code that asked.
+
+```ruka
+const expect = (condition: bool) {
+    let place = $caller()
+
+    if (not condition) $panic("this should hold, at {place.file}:{place.line}")
+}
+```
+
+It is only for functions that are called: in `main` or a `test` it is an error.
 
 ### Tasks
 
@@ -2064,7 +2088,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `string`, `rune` | text, and a single character |
 | `void` | no value |
 | `never` | the result of a function that never returns |
-| `[..]T`, `[N]T`, `[&]T` | growable array, fixed array, view |
+| `[]T`, `[N]T`, `[&]T` | growable array, fixed array, view |
 | `?T` | option: `some(value)` or `none` |
 | `!T`, `T!E` | result: `ok(value)` or `err(error)` |
 | `&T` | a shared value |
@@ -2091,6 +2115,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `$size_of(t)`, `$align_of(t)` | the size and alignment of a type, in bytes |
 | `$target()` | the system being compiled for |
 | `$location()` | the current file and line |
+| `$caller()` | the file and line a function was called from |
 
 ### Extensions
 

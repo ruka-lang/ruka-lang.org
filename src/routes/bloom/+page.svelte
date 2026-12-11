@@ -94,7 +94,7 @@
 <section id="server-code">
 <h2 id="server-code">Server code</h2>
 <p>Code in a <code>*.server.ruka</code> file runs only on the server. A page calls its functions like any others, and the call becomes a request.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> todos <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">@import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"todos.server.ruka"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> todos <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"todos.server.ruka"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">todo_page</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-type">view</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> loading <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> todos<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">list_todos</span><span class="ruka-hl-punctuation">()</span>

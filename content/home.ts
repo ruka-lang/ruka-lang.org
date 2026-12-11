@@ -18,7 +18,7 @@ let name = "Ruka"
 let answer = 42
 var scores = {}
 
-// scores becomes a [..]int
+// scores becomes a []int
 scores.push(answer)
 
 // an annotation, for when you want a different type
@@ -39,7 +39,7 @@ let first_negative = for (number in numbers) {
 
 	control: `\
 // changes the caller's array
-const fill = (var buffer: [..]u8, byte: u8) {
+const fill = (var buffer: []u8, byte: u8) {
     buffer.push(byte)
 }
 
@@ -79,7 +79,7 @@ for (ok(row) in rows) {
 	compileTime: `\
 const stack = (const t: type) {
     const stack = record {
-        items: [..]t
+        items: []t
     }
 
     const push (var self) = (item: t) {

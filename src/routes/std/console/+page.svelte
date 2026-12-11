@@ -55,7 +55,7 @@
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>count<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string"> lines"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="read_bytes"><code>read_bytes</code></h3>
-<p><code>source.read_bytes(count: int): [..]u8</code></p>
+<p><code>source.read_bytes(count: int): []u8</code></p>
 <p>The next <code>count</code> bytes. Fewer are given only when there are no more to read.</p>
 </section>
 
