@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.3.0, which runs on Linux as well as macOS and builds programs for either, and writes the type of a range `[..]T`. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
+This page describes version 0.3.1, which shows how far a build has got, tidies the report of tests, and shows more when you hover in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
 
 ## Installing
 
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.3.0
+ruka 0.3.1
 ```
 
 ### Another folder
@@ -49,25 +49,25 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.3.0` | installs that version |
+| `rukaup install 0.3.1` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.3.0` | starts using a version that is installed |
+| `rukaup default 0.3.1` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.2.1` | removes a version |
+| `rukaup remove 0.3.0` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
 | `rukaup help` | prints the commands |
 
 ### Versions
 
-A version is three numbers, such as `0.3.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+A version is three numbers, such as `0.3.1`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
 
 ```sh
 rukaup list
 ```
 
 ```
-0.2.1
-0.3.0 (in use)
+0.3.0
+0.3.1 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -80,8 +80,8 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
 ~/.ruka/
     bin/rukaup
     toolchains/
-        0.2.1/
         0.3.0/
+        0.3.1/
     current
 ```
 
@@ -125,6 +125,8 @@ Hello, world!
 | `ruka test` | runs the tests in every file under `src` and `tests` |
 | `ruka version` | prints the version |
 | `ruka lsp` | runs the language server, for an editor to talk to |
+
+While a command works, a line in the terminal shows what it is doing, such as `checking 12 of 48 files`, and goes away when it is done.
 
 A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.
 
@@ -202,21 +204,26 @@ FAIL  add combines two numbers                  0.0 ms
 0 passed, 1 failed, 0.0 s
 ```
 
-With no file, `ruka test` runs the tests of every file in the `src` and `tests` folders, grouped by file.
+With no file, `ruka test` runs the tests of every file in the `src` and `tests` folders, grouped by file. A file in a folder is named with its folder.
 
 ```
 hello
     ok    add combines two numbers                  0.0 ms
 
-other
-    ok    one is one                                0.0 ms
+shapes/circle
+    ok    a circle has no corners                   0.0 ms
+    ok    a circle is as wide as twice its radius   0.0 ms
+shapes/square
+    ok    a square has four corners                 0.0 ms
 
-2 passed, 0 failed, 0.0 s
+4 passed, 0 failed, 0.0 s
 ```
+
+In a terminal, `ok` is green and `FAIL` red, the test that is running is shown until it ends, and a name too long for the window is cut short. Set `NO_COLOR` to leave out the colours.
 
 ### What is not here yet
 
-0.3.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
+0.3.1 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
 
 ```
 error: interfaces are not built yet
@@ -250,7 +257,7 @@ Two of them changed their meaning. `[]int` was a view and is now a growable arra
 
 - **Errors as you type.** The same errors `ruka check` reports, in every file you have open.
 - **Go to definition.** Jump from a name to where it is declared, in your files or in the standard library.
-- **Hover.** See a name's type, and its doc comment when it has one.
+- **Hover.** See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.
 
 Any editor that speaks the Language Server Protocol can use it by running `ruka lsp` for files that end in `.ruka`.
 

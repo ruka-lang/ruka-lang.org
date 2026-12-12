@@ -100,7 +100,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.3.0, which runs on Linux as well as macOS and builds programs for either, and writes the type of a range <code>[..]T</code>. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
+<p>This page describes version 0.3.1, which shows how far a build has got, tidies the report of tests, and shows more when you hover in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -110,7 +110,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.3.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.3.1`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -124,28 +124,28 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.3.0</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.3.1</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.3.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.3.1</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.2.1</code></td><td>removes a version</td></tr>
+<tr><td><code>rukaup remove 0.3.0</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
 <tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
 </tbody>
 </table>
 <h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.3.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
+<p>A version is three numbers, such as <code>0.3.1</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.2.1
-0.3.0 (in use)`}</code></pre>
+<pre class="plain"><code>{`0.3.0
+0.3.1 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     bin/rukaup
     toolchains/
-        0.2.1/
         0.3.0/
+        0.3.1/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -175,6 +175,7 @@
 <tr><td><code>ruka lsp</code></td><td>runs the language server, for an editor to talk to</td></tr>
 </tbody>
 </table>
+<p>While a command works, a line in the terminal shows what it is doing, such as <code>checking 12 of 48 files</code>, and goes away when it is done.</p>
 <p>A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.</p>
 <h3 id="other-machines">Other machines</h3>
 <p><code>ruka build</code> compiles for the machine it runs on. <code>--target</code> names another, and the program goes in a folder of that name, so it never takes the place of one for this machine.</p>
@@ -217,16 +218,20 @@
       hello.ruka:9
 
 0 passed, 1 failed, 0.0 s`}</code></pre>
-<p>With no file, <code>ruka test</code> runs the tests of every file in the <code>src</code> and <code>tests</code> folders, grouped by file.</p>
+<p>With no file, <code>ruka test</code> runs the tests of every file in the <code>src</code> and <code>tests</code> folders, grouped by file. A file in a folder is named with its folder.</p>
 <pre class="plain"><code>{`hello
     ok    add combines two numbers                  0.0 ms
 
-other
-    ok    one is one                                0.0 ms
+shapes/circle
+    ok    a circle has no corners                   0.0 ms
+    ok    a circle is as wide as twice its radius   0.0 ms
+shapes/square
+    ok    a square has four corners                 0.0 ms
 
-2 passed, 0 failed, 0.0 s`}</code></pre>
+4 passed, 0 failed, 0.0 s`}</code></pre>
+<p>In a terminal, <code>ok</code> is green and <code>FAIL</code> red, the test that is running is shown until it ends, and a name too long for the window is cut short. Set <code>NO_COLOR</code> to leave out the colours.</p>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.3.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
+<p>0.3.1 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
 <pre class="plain"><code>{`error: interfaces are not built yet
   --> shapes.ruka:1:15
    |
@@ -254,7 +259,7 @@ other
 <ul>
 <li><strong>Errors as you type.</strong> The same errors <code>ruka check</code> reports, in every file you have open.</li>
 <li><strong>Go to definition.</strong> Jump from a name to where it is declared, in your files or in the standard library.</li>
-<li><strong>Hover.</strong> See a name's type, and its doc comment when it has one.</li>
+<li><strong>Hover.</strong> See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.</li>
 </ul>
 <p>Any editor that speaks the Language Server Protocol can use it by running <code>ruka lsp</code> for files that end in <code>.ruka</code>.</p>
 <h3 id="neovim">Neovim</h3>
