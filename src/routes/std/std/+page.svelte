@@ -27,8 +27,10 @@
 <tr><td><a href="/std/files"><code>std.files</code></a></td><td>files and folders</td></tr>
 <tr><td><a href="/std/json"><code>std.json</code></a></td><td>reading and writing JSON</td></tr>
 <tr><td><a href="/std/map"><code>std.map</code></a></td><td>maps from keys to values</td></tr>
+<tr><td><a href="/std/memory"><code>std.memory</code></a></td><td>the memory the program uses</td></tr>
 <tr><td><a href="/std/process"><code>std.process</code></a></td><td>the running program: its arguments, its environment, and how it ends</td></tr>
 <tr><td><a href="/std/set"><code>std.set</code></a></td><td>sets of items, each held once</td></tr>
+<tr><td><a href="/std/time"><code>std.time</code></a></td><td>measuring how long something takes</td></tr>
 </tbody>
 </table>
 </section>

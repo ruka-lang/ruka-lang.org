@@ -6,7 +6,7 @@
 <svelte:head><title>std.set 💐 Ruka Programming Language</title></svelte:head>
 
 <h1>std.set</h1>
-<p>Sets of items, each held once. <code>std.set(T)</code> is the type of a set of items of the type <code>T</code>, which can be any type a <a href="/std/map">map</a> key can be. Like a map, a set is shared wherever it is assigned or passed.</p>
+<p>Sets of items, each held once. <code>std.set(T)</code> is the type of a set of items of the type <code>T</code>, which can be any type a <a href="/std/map">map</a> key can be. Like a map, a set is copied when it is assigned.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -47,5 +47,5 @@
 
 <nav class="pager" aria-label="Pages">
 <a class="previous" href="/std/process"><span>Previous</span>std.process</a>
-<span></span>
+<a class="next" href="/std/time"><span>Next</span>std.time</a>
 </nav>

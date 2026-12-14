@@ -153,6 +153,10 @@
 						{
 							"href": "/std/files#link",
 							"title": "link"
+						},
+						{
+							"href": "/std/files#real_path",
+							"title": "real_path"
 						}
 					]
 				}
@@ -257,6 +261,26 @@
 			]
 		},
 		{
+			"href": "/std/memory",
+			"title": "std.memory",
+			"sections": [
+				{
+					"href": "/std/memory#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/memory#collect",
+							"title": "collect"
+						},
+						{
+							"href": "/std/memory#in_use",
+							"title": "in_use"
+						}
+					]
+				}
+			]
+		},
+		{
 			"href": "/std/process",
 			"title": "std.process",
 			"sections": [
@@ -337,6 +361,48 @@
 						{
 							"href": "/std/set#items",
 							"title": "items"
+						}
+					]
+				}
+			]
+		},
+		{
+			"href": "/std/time",
+			"title": "std.time",
+			"sections": [
+				{
+					"href": "/std/time#types",
+					"title": "Types",
+					"children": [
+						{
+							"href": "/std/time#instant",
+							"title": "instant"
+						},
+						{
+							"href": "/std/time#duration",
+							"title": "duration"
+						}
+					]
+				},
+				{
+					"href": "/std/time#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/time#now",
+							"title": "now"
+						},
+						{
+							"href": "/std/time#since",
+							"title": "since"
+						},
+						{
+							"href": "/std/time#elapsed",
+							"title": "elapsed"
+						},
+						{
+							"href": "/std/time#nanoseconds",
+							"title": "nanoseconds"
 						}
 					]
 				}

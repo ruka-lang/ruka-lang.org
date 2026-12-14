@@ -343,10 +343,11 @@
                <span class="ruka-hl-operator">|</span>   interface-type
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"("</span> type <span class="ruka-hl-string">")"</span>
 
-<span class="ruka-hl-function">function-type</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
+<span class="ruka-hl-function">function-type</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"move"</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
+                   <span class="ruka-hl-comment">-- move: a function that may be called once</span>
 <span class="ruka-hl-function">fn-type-params</span>
               <span class="ruka-hl-keyword">::=</span>  fn-type-param <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> fn-type-param <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
-<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"var"</span><span class="ruka-hl-operator">?</span> type`} />
+<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> type`} />
 <h3 id="type-definitions">Type definitions</h3>
 <p>Members are separated by commas, on one line or several. A trailing comma is allowed.</p>
 <CodeBlock html={`<span class="ruka-hl-function">record-type</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"record"</span> <span class="ruka-hl-string">"{"</span> field <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> field <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>

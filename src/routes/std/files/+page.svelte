@@ -51,7 +51,7 @@
 <p><code>std.files.write_program(path: string, bytes: [&amp;]u8): void!error</code></p>
 <p>Makes a file hold the bytes, as a file that may be run as a program.</p>
 <h3 id="make_folder"><code>make_folder</code></h3>
-<p><code>std.files.make_folder(path: string): void!error</code></p>
+<p><code>std.files.make_folder(path: strand): void!error</code></p>
 <p>Makes a folder, and the folders above it that are missing. A folder that is already there is left as it is.</p>
 <h3 id="list"><code>list</code></h3>
 <p><code>std.files.list(path: string): []entry!error</code></p>
@@ -71,6 +71,9 @@
 <h3 id="link"><code>link</code></h3>
 <p><code>std.files.link(target: string, path: string): void!error</code></p>
 <p>Makes a link at <code>path</code> that stands for what is at <code>target</code>. A target that is not a full path is found from the folder the link is in.</p>
+<h3 id="real_path"><code>real_path</code></h3>
+<p><code>std.files.real_path(path: strand): string!error</code></p>
+<p>The full path of a file or folder, with every link followed and every <code>.</code> and <code>..</code> taken out. The same file has the same real path however it is reached.</p>
 </section>
 
 <nav class="pager" aria-label="Pages">

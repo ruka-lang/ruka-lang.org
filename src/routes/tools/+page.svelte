@@ -63,6 +63,10 @@
 							"title": "Tests"
 						},
 						{
+							"href": "#memory",
+							"title": "Memory"
+						},
+						{
 							"href": "#what-is-not-here-yet",
 							"title": "What is not here yet"
 						},
@@ -100,7 +104,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.3.1, which shows how far a build has got, tidies the report of tests, and shows more when you hover in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
+<p>This page describes version 0.4.0, which copies values when they are assigned, lets strings grow, frees the memory a program no longer uses, adds <code>local</code> and <code>move</code>, and shows types and parameter names as you type in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -110,7 +114,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.3.1`}</code></pre>
+<pre class="plain"><code>{`ruka 0.4.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -124,28 +128,28 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.3.1</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.4.0</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.3.1</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.4.0</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.3.0</code></td><td>removes a version</td></tr>
+<tr><td><code>rukaup remove 0.3.1</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
 <tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
 </tbody>
 </table>
 <h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.3.1</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
+<p>A version is three numbers, such as <code>0.4.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.3.0
-0.3.1 (in use)`}</code></pre>
+<pre class="plain"><code>{`0.3.1
+0.4.0 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     bin/rukaup
     toolchains/
-        0.3.0/
         0.3.1/
+        0.4.0/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -230,8 +234,11 @@ shapes/square
 
 4 passed, 0 failed, 0.0 s`}</code></pre>
 <p>In a terminal, <code>ok</code> is green and <code>FAIL</code> red, the test that is running is shown until it ends, and a name too long for the window is cut short. Set <code>NO_COLOR</code> to leave out the colours.</p>
+<h3 id="memory">Memory</h3>
+<p>A program frees the memory it no longer uses by itself. It does so each time it has taken as much new memory as it was using after the last time. The environment variable <code>RUKA_GC</code> changes how often, as a percentage of that: <code>RUKA_GC=200</code> lets the program take twice as much before it frees memory, which is faster and uses more, and <code>RUKA_GC=off</code> never frees it.</p>
+<pre class="sh"><code>{`RUKA_GC=200 ./my_program`}</code></pre>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.3.1 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
+<p>0.4.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
 <pre class="plain"><code>{`error: interfaces are not built yet
   --> shapes.ruka:1:15
    |
@@ -239,7 +246,13 @@ shapes/square
    |               ^^^^^^^^^`}</code></pre>
 <p>The commands for packages, <code>ruka new</code>, <code>ruka add</code>, <code>ruka remove</code>, and <code>ruka run</code>, come with packages. Until then a command is given the file to work on.</p>
 <h3 id="coming-from-an-older-version">Coming from an older version</h3>
-<p>0.3.0 finishes the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.</p>
+<p>In 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a <code>var</code> parameter, or make a <a href="/reference">reference</a> with <code>$ref</code>.</p>
+<ul>
+<li><strong><code>clone()</code> is gone.</strong> Assigning copies, so <code>var copy = items</code> does what <code>items.clone()</code> did. A view is copied into an array with <code>to_array()</code>. A call of <code>clone()</code> is the error <code>[]int has no method named clone</code>.</li>
+<li><strong>A part of a string is a <code>strand</code>.</strong> <code>text[0..5]</code> and <code>text.trim()</code> give one, and a strand is not a string. Where a string is wanted, write <code>.to_string()</code> to copy it into one; the error says so.</li>
+<li><strong>A view only reads.</strong> Changing the items of an array through a view is done with a <code>var</code> view parameter.</li>
+</ul>
+<p>0.3.0 finished the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.</p>
 <table>
 <thead><tr><th>Before</th><th>Now</th><th>Is</th></tr></thead>
 <tbody>
@@ -255,12 +268,14 @@ shapes/square
 <section id="editors">
 <h2 id="editors">Editors</h2>
 <h3 id="the-language-server">The language server</h3>
-<p><code>ruka lsp</code> is a language server: a program an editor starts to learn about your code. The plugins below start it for you when <code>ruka</code> is on your <code>PATH</code>. It gives an editor three things:</p>
+<p><code>ruka lsp</code> is a language server: a program an editor starts to learn about your code. The plugins below start it for you when <code>ruka</code> is on your <code>PATH</code>. It gives an editor four things:</p>
 <ul>
 <li><strong>Errors as you type.</strong> The same errors <code>ruka check</code> reports, in every file you have open.</li>
 <li><strong>Go to definition.</strong> Jump from a name to where it is declared, in your files or in the standard library.</li>
 <li><strong>Hover.</strong> See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.</li>
+<li><strong>Inlay hints.</strong> Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.</li>
 </ul>
+<p>Each kind of hint can be switched off in the editor's settings for the server, which are <code>inlayHints.types</code>, <code>inlayHints.parameterTypes</code>, <code>inlayHints.patterns</code> and <code>inlayHints.parameterNames</code>. Each is on unless it is set to <code>false</code>.</p>
 <p>Any editor that speaks the Language Server Protocol can use it by running <code>ruka lsp</code> for files that end in <code>.ruka</code>.</p>
 <h3 id="neovim">Neovim</h3>
 <p><a href="https://github.com/ruka-lang/ruka.nvim">ruka.nvim</a> adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later and a C compiler.</p>
@@ -272,11 +287,18 @@ shapes/square
         require("ruka").build()
     end
 }`}</code></pre>
-<p>Opening a Ruka file starts the language server. <code>gd</code> goes to where a name is declared, and <code>K</code> shows its type and doc comment.</p>
+<p>Opening a Ruka file starts the language server. <code>gd</code> goes to where a name is declared, <code>K</code> shows its type and doc comment, and inlay hints are shown in the file.</p>
 <p><code>:RukaBuild</code> builds the highlighting again after an update to the plugin.</p>
 <p>To use a <code>ruka</code> that is not on your <code>PATH</code>, or to start no server:</p>
 <pre class="lua"><code>{`require("ruka").setup({ server = { "~/tools/ruka/bin/ruka", "lsp" } })
 require("ruka").setup({ server = false })`}</code></pre>
+<p>To switch off a kind of hint, or not show hints at all:</p>
+<pre class="lua"><code>{`require("ruka").setup({
+    inlay_hints = {
+        enabled = true,
+        parameter_names = false
+    }
+})`}</code></pre>
 <h3 id="zed">Zed</h3>
 <p><a href="https://github.com/ruka-lang/zed-ruka">zed-ruka</a> adds highlighting, bracket matching, indentation, the outline panel, and the language server. Zed builds it when it is installed, which needs Rust installed through <a href="https://rustup.rs">rustup</a>.</p>
 <p>It is not in Zed's list of extensions yet, so for now it is installed from a copy of its repository:</p>
@@ -287,6 +309,21 @@ require("ruka").setup({ server = false })`}</code></pre>
     "lsp": {
         "ruka": {
             "binary": { "path": "/Users/you/tools/ruka/bin/ruka" }
+        }
+    }
+}`}</code></pre>
+<p>Zed shows inlay hints when they are switched on. To show them for Ruka, and to switch off a kind of hint:</p>
+<pre class="json"><code>{`{
+    "languages": {
+        "Ruka": {
+            "inlay_hints": { "enabled": true }
+        }
+    },
+    "lsp": {
+        "ruka": {
+            "settings": {
+                "inlayHints": { "parameterNames": false }
+            }
         }
     }
 }`}</code></pre>

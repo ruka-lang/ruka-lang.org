@@ -125,7 +125,7 @@
 <span class="ruka-hl-keyword">let</span> greeting <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"hello, </span><span class="ruka-hl-punctuation">{</span>name<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">!"</span>
 <span class="ruka-hl-keyword">let</span> braces <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"</span><span class="ruka-hl-escape">\\{</span><span class="ruka-hl-string">not inserted</span><span class="ruka-hl-escape">\\}</span><span class="ruka-hl-string">"</span>`} />
 <p>The escapes are <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\\</code>, <code>\"</code>, <code>\'</code>, <code>\0</code>, and <code>\u&#123;…&#125;</code> for a character by its code.</p>
-<p>Strings cannot be changed; operations on them give new strings. <code>len()</code> counts bytes, and <code>runes()</code> gives the characters one at a time. <code>trim()</code> gives the string without the spaces, tabs, and line ends at its two ends.</p>
+<p>A string held by a <code>var</code> can grow: <code>append</code> adds text to its end, <code>push</code> adds a character, and <code>clear</code> empties it. <code>len()</code> counts bytes, and <code>runes()</code> gives the characters one at a time. <code>trim()</code> gives the string without the spaces, tabs, and line ends at its two ends.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> word <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"héllo"</span>
 
 <span class="ruka-hl-comment">// 6 bytes</span>
@@ -136,7 +136,24 @@
 
 <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>letter <span class="ruka-hl-keyword">in</span> word<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">runes</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>letter<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
-<span class="ruka-hl-punctuation">}</span>`} />
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">var</span> line <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"total: "</span>
+
+line<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">append</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"12"</span><span class="ruka-hl-punctuation">)</span>
+line<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">'!'</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>A part of a string, such as <code>word[0..2]</code> or what <code>trim()</code> gives, is a <code>strand</code>: it reads the string's text without copying it. A string can be given wherever a strand is wanted, so a function that only reads text can take a <code>strand</code>. <code>to_string()</code> copies a strand into a string of its own.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">shout</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">strand</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>text <span class="ruka-hl-operator">+</span> <span class="ruka-hl-string">"!"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">let</span> start <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"hello there"</span><span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">5</span><span class="ruka-hl-punctuation">]</span>
+
+<span class="ruka-hl-function">shout</span><span class="ruka-hl-punctuation">(</span>start<span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">var</span> kept <span class="ruka-hl-operator">=</span> start<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">to_string</span><span class="ruka-hl-punctuation">()</span>
+
+kept<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">append</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">" again"</span><span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="multiline-strings">Multiline strings</h3>
 <p>A multiline string starts and ends with <code>|"</code> on its own line. Each line of text starts with <code>|</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> report <span class="ruka-hl-operator">=</span>
@@ -195,9 +212,9 @@
 <table>
 <thead><tr><th>Type</th><th>Kind</th><th>Behaviour</th></tr></thead>
 <tbody>
-<tr><td><code>[]int</code></td><td>growable</td><td>Can <code>push</code> and <code>pop</code>. Assigning it shares the same array.</td></tr>
+<tr><td><code>[]int</code></td><td>growable</td><td>Can <code>push</code> and <code>pop</code>. Assigning it copies.</td></tr>
 <tr><td><code>[3]int</code></td><td>fixed</td><td>Always three items. Assigning it copies.</td></tr>
-<tr><td><code>[&amp;]int</code></td><td>view</td><td>A window onto part of another array.</td></tr>
+<tr><td><code>[&amp;]int</code></td><td>view</td><td>A window onto part of another array, which only reads it.</td></tr>
 </tbody>
 </table>
 <p>An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.</p>
@@ -225,7 +242,7 @@
 
 <span class="ruka-hl-keyword">var</span> grid<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">][</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">float</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$fill</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">$fill</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">0.0</span><span class="ruka-hl-punctuation">))</span>`} />
 <h3 id="slices">Slices</h3>
-<p><code>numbers[1..3]</code> is a view of items 1 and 2. A view shares memory with the array it came from.</p>
+<p><code>numbers[1..3]</code> is a view of items 1 and 2. A view reads the array's items without copying them, and cannot change them. <code>to_array()</code> copies a view into a growable array of its own.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> numbers <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">10</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">20</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">30</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">40</span><span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-comment">// items 1 and 2: {20, 30}</span>
@@ -233,7 +250,7 @@
 
 <span class="ruka-hl-comment">// from item 2 on: {30, 40}</span>
 <span class="ruka-hl-keyword">let</span> rest <span class="ruka-hl-operator">=</span> numbers<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">2</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-punctuation">]</span>`} />
-<p>A function that only reads or writes items takes a view, and then accepts every kind of array.</p>
+<p>A function that only reads items takes a view, and then accepts every kind of array.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">sum</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>values<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> total <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
 
@@ -246,6 +263,15 @@
 
 <span class="ruka-hl-keyword">let</span> all <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">sum</span><span class="ruka-hl-punctuation">(</span>numbers<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-keyword">let</span> some_of_them <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">sum</span><span class="ruka-hl-punctuation">(</span>numbers<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">1</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">])</span>`} />
+<p>A function changes the items of a view only through a <code>var</code> view parameter, and the call says <code>var</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">zero_first</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> values<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    values<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">]</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">var</span> scores <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">5</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">6</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">7</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">8</span><span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-comment">// scores is now {5, 0, 7, 8}</span>
+<span class="ruka-hl-function">zero_first</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> scores<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">1</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">])</span>`} />
 <h3 id="out-of-range">Out of range</h3>
 <p><code>numbers[9]</code> stops the program when there is no item 9. <code>numbers.get(9)</code> gives an option instead.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> tenth <span class="ruka-hl-operator">=</span> numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">get</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">9</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">or</span> <span class="ruka-hl-number">0</span>`} />
@@ -257,7 +283,7 @@
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>digit<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="maps-and-sets">Maps and sets</h3>
-<p>Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is shared wherever it is assigned or passed.</p>
+<p>Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is copied when it is assigned.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">var</span> ages <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">from</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">ana</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">31</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">bo</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">27</span><span class="ruka-hl-punctuation">})</span>
@@ -439,10 +465,14 @@ ages<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">rem
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="changing-items-in-a-loop">Changing items in a loop</h3>
-<p>Loop variables cannot be changed unless the loop says <code>var</code>.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> score <span class="ruka-hl-keyword">in</span> scores<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<p>Loop variables cannot be changed unless the loop says <code>var</code>. Then the variable is the item itself, so changing it changes the array.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">var</span> scores <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-comment">// scores is now {2, 4, 6}</span>
+<span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> score <span class="ruka-hl-keyword">in</span> scores<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     score <span class="ruka-hl-operator">=</span> score <span class="ruka-hl-operator">*</span> <span class="ruka-hl-number">2</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<p><code>var</code> in a pattern works the same way: <code>some(var count)</code> in a <code>match</code> changes the option that was matched.</p>
 <h3 id="defer">Defer</h3>
 <p><code>defer</code> runs an expression or a block when the surrounding block ends, however it ends. Several defers run last to first. <code>errdefer</code> runs only when the function is returning an error.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
@@ -741,8 +771,8 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 </section>
 <section id="values-and-sharing">
 <h2 id="values-and-sharing">Values and sharing</h2>
-<h3 id="copies-and-shared-values">Copies and shared values</h3>
-<p>Numbers, strings, records, variants, and fixed arrays are copied when they are assigned. Growable arrays, views, and maps are shared: both names refer to the same data. <code>clone()</code> makes a separate copy.</p>
+<h3 id="copies">Copies</h3>
+<p>Assigning a value copies it, whatever its type: numbers, strings, records, variants, arrays, and maps. Changing the copy does not change the original.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">var</span> a <span class="ruka-hl-operator">=</span> point <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1.0</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2.0</span><span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-keyword">var</span> b <span class="ruka-hl-operator">=</span> a
 
@@ -752,16 +782,17 @@ b<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x</spa
 <span class="ruka-hl-keyword">var</span> first <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-keyword">var</span> second <span class="ruka-hl-operator">=</span> first
 
-<span class="ruka-hl-comment">// changes both: first also has 3 items</span>
+<span class="ruka-hl-comment">// changes only second: first still has 2 items</span>
 second<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>Copies are cheap: an array or a string is only really copied when one of the two is changed. Sharing is always written out: a <code>var</code> parameter, a <a href="/reference/the-language-in-detail#references">reference</a>, or a closure using a <code>var</code>.</p>
 <h3 id="what-let-protects">What <code>let</code> protects</h3>
-<p>Nothing reached through a <code>let</code> can be changed, including the items of an array. To get a version you can change, clone it.</p>
+<p>Nothing reached through a <code>let</code> can be changed, including the items of an array. To get a version you can change, assign it to a <code>var</code>.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> fixed <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-comment">// error: fixed cannot be changed</span>
 <span class="ruka-hl-error">fixed<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">)</span></span>
 
-<span class="ruka-hl-keyword">var</span> copy <span class="ruka-hl-operator">=</span> fixed<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clone</span><span class="ruka-hl-punctuation">()</span>
+<span class="ruka-hl-keyword">var</span> copy <span class="ruka-hl-operator">=</span> fixed
 copy<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="parameters-that-change-their-argument">Parameters that change their argument</h3>
 <p>A function cannot change its parameters. A <code>var</code> parameter is the exception: it changes the caller's variable, and the call says <code>var</code> too.</p>

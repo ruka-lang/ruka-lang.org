@@ -9,7 +9,7 @@
 <section id="ownership">
 <h2 id="ownership">Ownership</h2>
 <h3 id="stack-storage">Stack storage</h3>
-<p>Ruka manages memory for you. <code>local</code> asks for a value to be kept on the stack, and makes it an error for the value to outlive its function. It works on records, variants, and fixed arrays.</p>
+<p>Ruka manages memory for you. <code>local</code> asks for a value to be kept on the stack, and makes it an error for the value to outlive its function. It works on numbers, records, variants, and fixed arrays, and on records that hold strings. It does not work on a growable array, a view, a string, or a reference.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">checksum</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">local</span> data<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">64</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> total<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u32</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
 
@@ -43,10 +43,16 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 <span class="ruka-hl-error">file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">()</span></span>
 
 <span class="ruka-hl-function">send</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> data<span class="ruka-hl-punctuation">)</span>`} />
-<p>A <code>var</code> that has been moved can be used again once it is given a new value.</p>
+<p>A <code>var</code> that has been moved can be used again once it is given a new value. Only a variable the function owns can be moved: not a field, a parameter that is not <code>move</code>, or a variable of the file.</p>
 <p><code>defer file.close()</code> is the usual way to make sure something is closed.</p>
-<p>A closure written with <code>move</code> takes over the variables it uses.</p>
+<p>A closure written with <code>move</code> takes over the variables it uses: they are moved into it where it is written.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> <span class="ruka-hl-function">cleanup</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">move</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span> file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">close</span><span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">}</span>`} />
+<p>A function type says <code>move</code> for a parameter that is taken over, as in <code>(move []u8) -&gt; void</code>. A <code>move</code> closure that moves out what it took over can be called only once. Its type is written with <code>move</code> in front, <code>move () -&gt; void</code>, and it is passed to a <code>move</code> parameter.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">run_once</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> action<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-keyword">move</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">void</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-function">action</span><span class="ruka-hl-punctuation">()</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-function">run_once</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> cleanup<span class="ruka-hl-punctuation">)</span>`} />
 </section>
 <section id="compile-time-code">
 <h2 id="compile-time-code">Compile-time code</h2>
@@ -236,6 +242,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>float</code>, <code>f32</code>, <code>f64</code></td><td>floats</td></tr>
 <tr><td><code>bool</code></td><td><code>true</code> or <code>false</code></td></tr>
 <tr><td><code>string</code>, <code>rune</code></td><td>text, and a single character</td></tr>
+<tr><td><code>strand</code></td><td>a part of a string, which reads its text</td></tr>
 <tr><td><code>void</code></td><td>no value</td></tr>
 <tr><td><code>never</code></td><td>the result of a function that never returns</td></tr>
 <tr><td><code>[]T</code>, <code>[N]T</code>, <code>[&amp;]T</code></td><td>growable array, fixed array, view</td></tr>

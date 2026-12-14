@@ -606,7 +606,7 @@ let braces = "\{not inserted\}"
 
 The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, and `\u{…}` for a character by its code.
 
-Strings cannot be changed; operations on them give new strings. `len()` counts bytes, and `runes()` gives the characters one at a time. `trim()` gives the string without the spaces, tabs, and line ends at its two ends.
+A string held by a `var` can grow: `append` adds text to its end, `push` adds a character, and `clear` empties it. `len()` counts bytes, and `runes()` gives the characters one at a time. `trim()` gives the string without the spaces, tabs, and line ends at its two ends.
 
 ```ruka
 let word = "héllo"
@@ -620,6 +620,27 @@ let letters = word.rune_count()
 for (letter in word.runes()) {
     $println("{letter}")
 }
+
+var line = "total: "
+
+line.append("12")
+line.push('!')
+```
+
+A part of a string, such as `word[0..2]` or what `trim()` gives, is a `strand`: it reads the string's text without copying it. A string can be given wherever a strand is wanted, so a function that only reads text can take a `strand`. `to_string()` copies a strand into a string of its own.
+
+```ruka
+const shout = (text: strand) {
+    $println(text + "!")
+}
+
+let start = "hello there"[0..5]
+
+shout(start)
+
+var kept = start.to_string()
+
+kept.append(" again")
 ```
 
 #### Multiline strings
@@ -699,9 +720,9 @@ There are three kinds of array.
 
 | Type | Kind | Behaviour |
 | --- | --- | --- |
-| `[]int` | growable | Can `push` and `pop`. Assigning it shares the same array. |
+| `[]int` | growable | Can `push` and `pop`. Assigning it copies. |
 | `[3]int` | fixed | Always three items. Assigning it copies. |
-| `[&]int` | view | A window onto part of another array. |
+| `[&]int` | view | A window onto part of another array, which only reads it. |
 
 An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.
 
@@ -748,7 +769,7 @@ var grid: [4][4]float = $fill($fill(0.0))
 
 #### Slices
 
-`numbers[1..3]` is a view of items 1 and 2. A view shares memory with the array it came from.
+`numbers[1..3]` is a view of items 1 and 2. A view reads the array's items without copying them, and cannot change them. `to_array()` copies a view into a growable array of its own.
 
 ```ruka
 let numbers = {10, 20, 30, 40}
@@ -760,7 +781,7 @@ let middle = numbers[1..3]
 let rest = numbers[2..]
 ```
 
-A function that only reads or writes items takes a view, and then accepts every kind of array.
+A function that only reads items takes a view, and then accepts every kind of array.
 
 ```ruka
 const sum = (values: [&]int) {
@@ -775,6 +796,19 @@ const sum = (values: [&]int) {
 
 let all = sum(numbers)
 let some_of_them = sum(numbers[1..3])
+```
+
+A function changes the items of a view only through a `var` view parameter, and the call says `var`.
+
+```ruka
+const zero_first = (var values: [&]int) {
+    values[0] = 0
+}
+
+var scores = {5, 6, 7, 8}
+
+// scores is now {5, 0, 7, 8}
+zero_first(var scores[1..3])
 ```
 
 #### Out of range
@@ -799,7 +833,7 @@ for (digit in digits) {
 
 #### Maps and sets
 
-Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is shared wherever it is assigned or passed.
+Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is copied when it is assigned.
 
 ```ruka
 const std = $import("std")
@@ -1074,13 +1108,18 @@ outer: for (row in grid) {
 
 #### Changing items in a loop
 
-Loop variables cannot be changed unless the loop says `var`.
+Loop variables cannot be changed unless the loop says `var`. Then the variable is the item itself, so changing it changes the array.
 
 ```ruka
+var scores = {1, 2, 3}
+
+// scores is now {2, 4, 6}
 for (var score in scores) {
     score = score * 2
 }
 ```
+
+`var` in a pattern works the same way: `some(var count)` in a `match` changes the option that was matched.
 
 #### Defer
 
@@ -1519,9 +1558,9 @@ A panic stops the program with a message and a stack trace. Overflow, an index o
 
 ### Values and sharing
 
-#### Copies and shared values
+#### Copies
 
-Numbers, strings, records, variants, and fixed arrays are copied when they are assigned. Growable arrays, views, and maps are shared: both names refer to the same data. `clone()` makes a separate copy.
+Assigning a value copies it, whatever its type: numbers, strings, records, variants, arrays, and maps. Changing the copy does not change the original.
 
 ```ruka
 var a = point {x = 1.0, y = 2.0}
@@ -1533,13 +1572,15 @@ b.x = 9.0
 var first = {1, 2}
 var second = first
 
-// changes both: first also has 3 items
+// changes only second: first still has 2 items
 second.push(3)
 ```
 
+Copies are cheap: an array or a string is only really copied when one of the two is changed. Sharing is always written out: a `var` parameter, a [reference](#references), or a closure using a `var`.
+
 #### What `let` protects
 
-Nothing reached through a `let` can be changed, including the items of an array. To get a version you can change, clone it.
+Nothing reached through a `let` can be changed, including the items of an array. To get a version you can change, assign it to a `var`.
 
 ```ruka
 let fixed = {1, 2, 3}
@@ -1547,7 +1588,7 @@ let fixed = {1, 2, 3}
 // error: fixed cannot be changed
 fixed.push(4)
 
-var copy = fixed.clone()
+var copy = fixed
 copy.push(4)
 ```
 
@@ -1773,7 +1814,7 @@ const point = record { x: float, y: float }
 
 #### Stack storage
 
-Ruka manages memory for you. `local` asks for a value to be kept on the stack, and makes it an error for the value to outlive its function. It works on records, variants, and fixed arrays.
+Ruka manages memory for you. `local` asks for a value to be kept on the stack, and makes it an error for the value to outlive its function. It works on numbers, records, variants, and fixed arrays, and on records that hold strings. It does not work on a growable array, a view, a string, or a reference.
 
 ```ruka
 const checksum = (local data: [64]u8) {
@@ -1816,14 +1857,24 @@ file.read()
 send(move data)
 ```
 
-A `var` that has been moved can be used again once it is given a new value.
+A `var` that has been moved can be used again once it is given a new value. Only a variable the function owns can be moved: not a field, a parameter that is not `move`, or a variable of the file.
 
 `defer file.close()` is the usual way to make sure something is closed.
 
-A closure written with `move` takes over the variables it uses.
+A closure written with `move` takes over the variables it uses: they are moved into it where it is written.
 
 ```ruka
 let cleanup = move () { file.close() }
+```
+
+A function type says `move` for a parameter that is taken over, as in `(move []u8) -> void`. A `move` closure that moves out what it took over can be called only once. Its type is written with `move` in front, `move () -> void`, and it is passed to a `move` parameter.
+
+```ruka
+const run_once = (move action: move () -> void) {
+    action()
+}
+
+run_once(move cleanup)
 ```
 
 ### Compile-time code
@@ -2086,6 +2137,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `float`, `f32`, `f64` | floats |
 | `bool` | `true` or `false` |
 | `string`, `rune` | text, and a single character |
+| `strand` | a part of a string, which reads its text |
 | `void` | no value |
 | `never` | the result of a function that never returns |
 | `[]T`, `[N]T`, `[&]T` | growable array, fixed array, view |

@@ -383,8 +383,8 @@
 					"title": "Values and sharing",
 					"children": [
 						{
-							"href": "/reference/the-language-in-detail#copies-and-shared-values",
-							"title": "Copies and shared values"
+							"href": "/reference/the-language-in-detail#copies",
+							"title": "Copies"
 						},
 						{
 							"href": "/reference/the-language-in-detail#what-let-protects",

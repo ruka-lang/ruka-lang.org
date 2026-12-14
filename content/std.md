@@ -27,8 +27,10 @@ const main = (): !void {
 | [`std.files`](/std/files) | files and folders |
 | [`std.json`](/std/json) | reading and writing JSON |
 | [`std.map`](/std/map) | maps from keys to values |
+| [`std.memory`](/std/memory) | the memory the program uses |
 | [`std.process`](/std/process) | the running program: its arguments, its environment, and how it ends |
 | [`std.set`](/std/set) | sets of items, each held once |
+| [`std.time`](/std/time) | measuring how long something takes |
 
 ## std.check
 
@@ -210,7 +212,7 @@ Makes a file hold the bytes, as a file that may be run as a program.
 
 #### `make_folder`
 
-`std.files.make_folder(path: string): void!error`
+`std.files.make_folder(path: strand): void!error`
 
 Makes a folder, and the folders above it that are missing. A folder that is already there is left as it is.
 
@@ -243,6 +245,12 @@ Removes a file or a link, or a folder that holds nothing.
 `std.files.link(target: string, path: string): void!error`
 
 Makes a link at `path` that stands for what is at `target`. A target that is not a full path is found from the folder the link is in.
+
+#### `real_path`
+
+`std.files.real_path(path: strand): string!error`
+
+The full path of a file or folder, with every link followed and every `.` and `..` taken out. The same file has the same real path however it is reached.
 
 ## std.json
 
@@ -342,7 +350,7 @@ Maps from keys to values. `std.map(K, V)` is the type of a map from keys of the 
 
 A key is a string, a rune, a bool, an integer, or a record, a variant or a fixed array made of those. Any other key type is a compile error. The order of the keys is not fixed.
 
-A map is shared wherever it is assigned or passed, like a growable array: changing it through one name changes it for all of them.
+A map is copied when it is assigned, like a growable array: changing the copy does not change the original.
 
 ```ruka
 const std = $import("std")
@@ -435,6 +443,34 @@ The values, in the order `keys` gives the keys.
 
 Each key with its value, in the order `keys` gives the keys.
 
+## std.memory
+
+The memory the program uses. Ruka frees memory the program can no longer reach by itself; these functions are for watching it work, in programs and tests.
+
+```ruka
+const std = $import("std")
+
+const main = () {
+    std.memory.collect()
+
+    $println("{std.memory.in_use()} bytes in use")
+}
+```
+
+### Functions
+
+#### `collect`
+
+`std.memory.collect(): void`
+
+Frees every block of memory the program can no longer reach, now.
+
+#### `in_use`
+
+`std.memory.in_use(): int`
+
+How many bytes the program's memory takes, counting what it can no longer reach that has not been freed yet.
+
 ## std.process
 
 The running program: what it was started with, and how it ends.
@@ -510,7 +546,7 @@ const main = (): !void {
 
 ## std.set
 
-Sets of items, each held once. `std.set(T)` is the type of a set of items of the type `T`, which can be any type a [map](/std/map) key can be. Like a map, a set is shared wherever it is assigned or passed.
+Sets of items, each held once. `std.set(T)` is the type of a set of items of the type `T`, which can be any type a [map](/std/map) key can be. Like a map, a set is copied when it is assigned.
 
 ```ruka
 const std = $import("std")
@@ -574,3 +610,55 @@ Whether the set holds nothing.
 `set.items(): []T`
 
 The items the set holds, in no fixed order.
+
+## std.time
+
+A clock for measuring how long something takes. It only goes forward, and its readings mean something only when two are compared. A clock of the date and time is planned.
+
+```ruka
+const std = $import("std")
+
+const main = () {
+    let started = std.time.now()
+
+    work()
+
+    $println("took {started.elapsed().milliseconds()} ms")
+}
+```
+
+### Types
+
+#### `instant`
+
+A reading of the clock.
+
+#### `duration`
+
+A length of time.
+
+### Functions
+
+#### `now`
+
+`std.time.now(): instant`
+
+The clock's reading now.
+
+#### `since`
+
+`instant.since(earlier: instant): duration`
+
+How long it is from `earlier` to this instant.
+
+#### `elapsed`
+
+`instant.elapsed(): duration`
+
+How long it is from this instant to now.
+
+#### `nanoseconds`
+
+`duration.nanoseconds(): int`
+
+The duration in nanoseconds. `microseconds()`, `milliseconds()` and `seconds()` give it in those units, leaving out any part of one.

@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.3.1, which shows how far a build has got, tidies the report of tests, and shows more when you hover in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
+This page describes version 0.4.0, which copies values when they are assigned, lets strings grow, frees the memory a program no longer uses, adds `local` and `move`, and shows types and parameter names as you type in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
 
 ## Installing
 
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.3.1
+ruka 0.4.0
 ```
 
 ### Another folder
@@ -49,25 +49,25 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.3.1` | installs that version |
+| `rukaup install 0.4.0` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.3.1` | starts using a version that is installed |
+| `rukaup default 0.4.0` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.3.0` | removes a version |
+| `rukaup remove 0.3.1` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
 | `rukaup help` | prints the commands |
 
 ### Versions
 
-A version is three numbers, such as `0.3.1`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+A version is three numbers, such as `0.4.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
 
 ```sh
 rukaup list
 ```
 
 ```
-0.3.0
-0.3.1 (in use)
+0.3.1
+0.4.0 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -80,8 +80,8 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
 ~/.ruka/
     bin/rukaup
     toolchains/
-        0.3.0/
         0.3.1/
+        0.4.0/
     current
 ```
 
@@ -221,9 +221,17 @@ shapes/square
 
 In a terminal, `ok` is green and `FAIL` red, the test that is running is shown until it ends, and a name too long for the window is cut short. Set `NO_COLOR` to leave out the colours.
 
+### Memory
+
+A program frees the memory it no longer uses by itself. It does so each time it has taken as much new memory as it was using after the last time. The environment variable `RUKA_GC` changes how often, as a percentage of that: `RUKA_GC=200` lets the program take twice as much before it frees memory, which is faster and uses more, and `RUKA_GC=off` never frees it.
+
+```sh
+RUKA_GC=200 ./my_program
+```
+
 ### What is not here yet
 
-0.3.1 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
+0.4.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
 
 ```
 error: interfaces are not built yet
@@ -237,7 +245,13 @@ The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`
 
 ### Coming from an older version
 
-0.3.0 finishes the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.
+In 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a `var` parameter, or make a [reference](./reference.md) with `$ref`.
+
+- **`clone()` is gone.** Assigning copies, so `var copy = items` does what `items.clone()` did. A view is copied into an array with `to_array()`. A call of `clone()` is the error `[]int has no method named clone`.
+- **A part of a string is a `strand`.** `text[0..5]` and `text.trim()` give one, and a strand is not a string. Where a string is wanted, write `.to_string()` to copy it into one; the error says so.
+- **A view only reads.** Changing the items of an array through a view is done with a `var` view parameter.
+
+0.3.0 finished the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.
 
 | Before | Now | Is |
 | --- | --- | --- |
@@ -253,11 +267,14 @@ Two of them changed their meaning. `[]int` was a view and is now a growable arra
 
 ### The language server
 
-`ruka lsp` is a language server: a program an editor starts to learn about your code. The plugins below start it for you when `ruka` is on your `PATH`. It gives an editor three things:
+`ruka lsp` is a language server: a program an editor starts to learn about your code. The plugins below start it for you when `ruka` is on your `PATH`. It gives an editor four things:
 
 - **Errors as you type.** The same errors `ruka check` reports, in every file you have open.
 - **Go to definition.** Jump from a name to where it is declared, in your files or in the standard library.
 - **Hover.** See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.
+- **Inlay hints.** Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.
+
+Each kind of hint can be switched off in the editor's settings for the server, which are `inlayHints.types`, `inlayHints.parameterTypes`, `inlayHints.patterns` and `inlayHints.parameterNames`. Each is on unless it is set to `false`.
 
 Any editor that speaks the Language Server Protocol can use it by running `ruka lsp` for files that end in `.ruka`.
 
@@ -277,7 +294,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 }
 ```
 
-Opening a Ruka file starts the language server. `gd` goes to where a name is declared, and `K` shows its type and doc comment.
+Opening a Ruka file starts the language server. `gd` goes to where a name is declared, `K` shows its type and doc comment, and inlay hints are shown in the file.
 
 `:RukaBuild` builds the highlighting again after an update to the plugin.
 
@@ -286,6 +303,17 @@ To use a `ruka` that is not on your `PATH`, or to start no server:
 ```lua
 require("ruka").setup({ server = { "~/tools/ruka/bin/ruka", "lsp" } })
 require("ruka").setup({ server = false })
+```
+
+To switch off a kind of hint, or not show hints at all:
+
+```lua
+require("ruka").setup({
+    inlay_hints = {
+        enabled = true,
+        parameter_names = false
+    }
+})
 ```
 
 ### Zed
@@ -307,6 +335,25 @@ To use a `ruka` that is not on your `PATH`, name it in Zed's settings:
     "lsp": {
         "ruka": {
             "binary": { "path": "/Users/you/tools/ruka/bin/ruka" }
+        }
+    }
+}
+```
+
+Zed shows inlay hints when they are switched on. To show them for Ruka, and to switch off a kind of hint:
+
+```json
+{
+    "languages": {
+        "Ruka": {
+            "inlay_hints": { "enabled": true }
+        }
+    },
+    "lsp": {
+        "ruka": {
+            "settings": {
+                "inlayHints": { "parameterNames": false }
+            }
         }
     }
 }

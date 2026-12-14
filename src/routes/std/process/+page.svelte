@@ -54,6 +54,6 @@
 </section>
 
 <nav class="pager" aria-label="Pages">
-<a class="previous" href="/std/map"><span>Previous</span>std.map</a>
+<a class="previous" href="/std/memory"><span>Previous</span>std.memory</a>
 <a class="next" href="/std/set"><span>Next</span>std.set</a>
 </nav>

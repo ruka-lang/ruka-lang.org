@@ -8,7 +8,7 @@
 <h1>std.map</h1>
 <p>Maps from keys to values. <code>std.map(K, V)</code> is the type of a map from keys of the type <code>K</code> to values of the type <code>V</code>.</p>
 <p>A key is a string, a rune, a bool, an integer, or a record, a variant or a fixed array made of those. Any other key type is a compile error. The order of the keys is not fixed.</p>
-<p>A map is shared wherever it is assigned or passed, like a growable array: changing it through one name changes it for all of them.</p>
+<p>A map is copied when it is assigned, like a growable array: changing the copy does not change the original.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -65,5 +65,5 @@
 
 <nav class="pager" aria-label="Pages">
 <a class="previous" href="/std/json"><span>Previous</span>std.json</a>
-<a class="next" href="/std/process"><span>Next</span>std.process</a>
+<a class="next" href="/std/memory"><span>Next</span>std.memory</a>
 </nav>
