@@ -569,6 +569,18 @@ let small: u8 = $cast(big)
 let low = big.truncate(u8)
 ```
 
+A record converts to another record that has the same fields, with the same names and types, in any order.
+
+```ruka
+const point = record { x: float, y: float }
+const position = record { y: float, x: float }
+
+let here = point {x = 3.0, y = 4.0}
+let place: position = $cast(here)
+```
+
+A record with a private field converts to no other.
+
 A character converts to and from an integer the same way. A number that is not a character stops the program.
 
 ```ruka
@@ -755,6 +767,22 @@ A value followed by the head of a `for` loop, inside braces, builds an array wit
 ```ruka
 let squares = {x * x for (x in 0..10)}
 let evens = {x for (x in 0..100) if (x % 2 == 0)}
+```
+
+Like any array written without a type, it is growable. A type picks another kind. A fixed array needs a loop whose number of turns is known at compile time, and no `if`.
+
+```ruka
+let bytes = []u8 {0 for (0..4)}
+let first: [4]int = {x + 1 for (x in 0..4)}
+```
+
+The pattern can be one that does not match every item, which leaves out the items it does not match.
+
+```ruka
+let results: []!int = {ok(1), err("no number"), ok(3)}
+
+// {1, 3}
+let found = {n for (ok(n) in results)}
 ```
 
 #### Filling a fixed array
@@ -1329,26 +1357,46 @@ let lengths = points.map(point.length)
 let distance = point.length(p)
 ```
 
+The type of a method is written with the type it belongs to in parentheses first: `point.length` is a `(point) () -> float`, and a method that takes `(var self)` and a `float` is a `(var point) (float) -> void`.
+
 #### Adding methods to other types
 
-To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own that keeps everything the original had.
+To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own, a copy, that keeps everything the original had.
 
 ```ruka
 const meters = float
 
-const to_feet (self) = () {
+const to_feet (self: meters) = () {
     $cast(float, self) * 3.28084
 }
 
 let height: meters = 1.8
-let feet = height.to_feet()
+let feet = (height + 0.5).to_feet()
 ```
 
-`override` in place of `const` replaces a method the original already had.
+A number written in the code can be used as a `meters`. A value that is already a `float` cannot: `$cast` converts between a copy and its original, and costs nothing when the program runs.
 
 ```ruka
-override format (self) = () {
-    "{$cast(float, self)} m"
+let measured: float = 2.5
+
+// error: expected a meters, found an f64
+let wrong: meters = measured
+let right: meters = $cast(measured)
+```
+
+`override` in place of `const` replaces a method the original already had, with one of the same type.
+
+```ruka
+const point = record { x: int, y: int }
+
+const size (self: point) = () {
+    self.x * self.x + self.y * self.y
+}
+
+const place = point
+
+override size (self: place) = () {
+    self.x + self.y
 }
 ```
 
@@ -1382,37 +1430,129 @@ const main = () {
 
 ### Interfaces
 
-An interface is a list of methods. Any type that has those methods fits the interface; nothing needs to be declared.
+An interface is a list of what a type can do. Any type that has everything in the list fits the interface; nothing needs to be declared.
 
 ```ruka
 const shape = interface {
-    area(self): () -> float,
-    perimeter(self): () -> float
+    area: (self) () -> float,
+    grow: (var self) (float) -> void,
+    new: (float) -> self
+}
+```
+
+Each member has a name and a type. `self` stands for the type that fits.
+
+| Written | Asks for |
+| --- | --- |
+| `area: (self) () -> float` | a method that takes `(self)` |
+| `grow: (var self) (float) -> void` | a method that takes `(var self)` |
+| `new: (float) -> self` | a function that belongs to the type |
+
+This `circle` fits `shape`.
+
+```ruka
+const circle = record {
+    radius: float
 }
 
-const describe_all = (items: [&]shape) {
+const area (self: circle) = () {
+    3.14159 * self.radius * self.radius
+}
+
+const grow (var self: circle) = (by: float) {
+    self.radius = self.radius + by
+}
+
+const new (circle) = (radius: float) {
+    circle {radius}
+}
+```
+
+#### Functions over an interface
+
+A function that works for every type that fits an interface names the interface as the type of a `const` parameter. See [Generic functions](#generic-functions) for more on these.
+
+```ruka
+const total_area = (const t: shape, items: [&]t) {
+    var total = 0.0
+
     for (item in items) {
-        $println("{item.area()}")
+        total = total + item.area()
+    }
+
+    total
+}
+
+let circles = {circle.new(1.0), circle.new(2.0)}
+let area = total_area(circles)
+```
+
+Inside the function only what the interface lists can be used, along with what works on every type: printing, `==`, and assigning. A function that belongs to the type is called on `t`.
+
+```ruka
+const grown = (const t: shape, size: float): t {
+    var made = t.new(size)
+
+    made.grow(1.0)
+
+    // error: t has no field or method named radius
+    $println(made.radius)
+
+    made
+}
+```
+
+Calling it with a type that does not fit is an error that says what is missing.
+
+```ruka
+// error: int does not satisfy shape: it has no area
+let wrong = total_area([]int {1, 2})
+```
+
+#### Joining interfaces
+
+An interface can include another by naming it, and `and` asks for two at once.
+
+```ruka
+const named = interface {
+    name: (self) () -> string
+}
+
+const labelled_shape = interface {
+    shape,
+    label: (self) () -> string
+}
+
+const describe = (const t: shape and named, item: t) {
+    $println("{item.name()} covers {item.area()}")
+}
+```
+
+#### Asking whether a type fits
+
+`$satisfies` gives `true` when a type fits an interface. It is worked out at compile time, so a `const if` can choose by it.
+
+```ruka
+const show = (const t: type, value: t) {
+    const if ($satisfies(t, shape)) {
+        $println("a shape of {value.area()}")
+    } else {
+        $println(value)
     }
 }
 ```
+
+#### Mixing types
 
 An array of an interface type can hold values of different types.
 
 ```ruka
 let shapes: []shape = {circle_a, square_b}
-```
 
-An interface can include another by naming it.
-
-```ruka
-const drawable = interface {
-    shape,
-    draw(self): (&canvas) -> void
+for (item in shapes) {
+    $println("{item.area()}")
 }
 ```
-
-`$satisfies(circle, shape)` at the top of a file checks that a type fits, and reports what is missing.
 
 #### Interfaces the language uses
 
@@ -1927,7 +2067,7 @@ swap(int, var x, var y)
 A `const` argument can be left out when the other arguments settle it.
 
 ```ruka
-const largest = (const t: comparable, a: t, b: t) {
+const largest = (const t: type, a: t, b: t) {
     if (a > b) a else b
 }
 
@@ -1935,7 +2075,7 @@ let n = largest(4, 9)
 let x = largest(float, 4, 9)
 ```
 
-Giving the parameter an interface as its type, as `comparable` above, limits it to types that fit the interface.
+Giving the parameter an [interface](#interfaces) as its type, in place of `type`, limits it to types that fit the interface.
 
 #### Functions that build types
 
@@ -1994,7 +2134,7 @@ const describe = (const t: type, value: t) {
 | Function | Gives |
 | --- | --- |
 | `$type_of(value)` | the type of a value |
-| `$type_info(t)` | a description of a type: `record_info` with its fields, or `variant_info` with its tags |
+| `$type_info(t)` | a description of a type: `record_info` with its fields, `variant_info` with its tags, or `interface_info` with its members |
 | `$type(info)` | a type built from such a description |
 | `$field(value, name)` | a field, by a name known at compile time; on a variant, the value of a tag as an option |
 | `$error(message)` | a compile error with your message |
@@ -2159,7 +2299,7 @@ The prelude is what every file can use without importing anything. Its types are
 | `$all(tasks)` | waits for every task |
 | `$first(tasks)` | waits for the first task to finish |
 | `$timeout(task, milliseconds)` | waits for a task for a limited time |
-| `$satisfies(t, interface)` | checks that a type fits an interface |
+| `$satisfies(t, interface)` | whether a type fits an interface, known at compile time |
 | `$type_of(value)`, `$type_info(t)`, `$type(info)`, `$field(value, name)` | look at types at compile time |
 | `$error(message)` | reports a compile error |
 | `$embed(path)`, `$read_file(path)`, `$list_dir(path)` | read files at compile time |

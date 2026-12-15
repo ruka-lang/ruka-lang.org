@@ -339,6 +339,22 @@
 					"title": "Interfaces",
 					"children": [
 						{
+							"href": "/reference/the-language-in-detail#functions-over-an-interface",
+							"title": "Functions over an interface"
+						},
+						{
+							"href": "/reference/the-language-in-detail#joining-interfaces",
+							"title": "Joining interfaces"
+						},
+						{
+							"href": "/reference/the-language-in-detail#asking-whether-a-type-fits",
+							"title": "Asking whether a type fits"
+						},
+						{
+							"href": "/reference/the-language-in-detail#mixing-types",
+							"title": "Mixing types"
+						},
+						{
 							"href": "/reference/the-language-in-detail#interfaces-the-language-uses",
 							"title": "Interfaces the language uses"
 						}

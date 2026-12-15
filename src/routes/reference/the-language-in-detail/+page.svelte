@@ -103,6 +103,13 @@
 
 <span class="ruka-hl-comment">// 44, the low 8 bits of 300</span>
 <span class="ruka-hl-keyword">let</span> low <span class="ruka-hl-operator">=</span> big<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">truncate</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">u8</span><span class="ruka-hl-punctuation">)</span>`} />
+<p>A record converts to another record that has the same fields, with the same names and types, in any order.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">point</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">x</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span> <span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">position</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">y</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">x</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span> <span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">let</span> here <span class="ruka-hl-operator">=</span> point <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">3.0</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">4.0</span><span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-keyword">let</span> place<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">position</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$cast</span><span class="ruka-hl-punctuation">(</span>here<span class="ruka-hl-punctuation">)</span>`} />
+<p>A record with a private field converts to no other.</p>
 <p>A character converts to and from an integer the same way. A number that is not a character stops the program.</p>
 <CodeBlock html={`<span class="ruka-hl-comment">// 97</span>
 <span class="ruka-hl-keyword">let</span> code<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">u32</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$cast</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">'a'</span><span class="ruka-hl-punctuation">)</span>
@@ -236,6 +243,14 @@ kept<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">app
 <p>A value followed by the head of a <code>for</code> loop, inside braces, builds an array with one item for each turn of the loop. An <code>if</code> after the head keeps only some of the items.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> squares <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>x <span class="ruka-hl-operator">*</span> x <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>x <span class="ruka-hl-keyword">in</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">10</span><span class="ruka-hl-punctuation">)}</span>
 <span class="ruka-hl-keyword">let</span> evens <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>x <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>x <span class="ruka-hl-keyword">in</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">100</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>x <span class="ruka-hl-operator">%</span> <span class="ruka-hl-number">2</span> <span class="ruka-hl-operator">==</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">)}</span>`} />
+<p>Like any array written without a type, it is growable. A type picks another kind. A fixed array needs a loop whose number of turns is known at compile time, and no <code>if</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> bytes <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">u8</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">0</span> <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">)}</span>
+<span class="ruka-hl-keyword">let</span> first<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>x <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span> <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>x <span class="ruka-hl-keyword">in</span> <span class="ruka-hl-number">0</span><span class="ruka-hl-operator">..</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">)}</span>`} />
+<p>The pattern can be one that does not match every item, which leaves out the items it does not match.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> results<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-operator">!</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">),</span> <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"no number"</span><span class="ruka-hl-punctuation">),</span> <span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)}</span>
+
+<span class="ruka-hl-comment">// {1, 3}</span>
+<span class="ruka-hl-keyword">let</span> found <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>n <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>n<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">in</span> results<span class="ruka-hl-punctuation">)}</span>`} />
 <h3 id="filling-a-fixed-array">Filling a fixed array</h3>
 <p><code>$fill</code> gives every item of a fixed array the same value.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> buffer<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">4096</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">u8</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$fill</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">)</span>
@@ -615,19 +630,34 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 
 <span class="ruka-hl-comment">// the same as p.length()</span>
 <span class="ruka-hl-keyword">let</span> distance <span class="ruka-hl-operator">=</span> point<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">length</span><span class="ruka-hl-punctuation">(</span>p<span class="ruka-hl-punctuation">)</span>`} />
+<p>The type of a method is written with the type it belongs to in parentheses first: <code>point.length</code> is a <code>(point) () -&gt; float</code>, and a method that takes <code>(var self)</code> and a <code>float</code> is a <code>(var point) (float) -&gt; void</code>.</p>
 <h3 id="adding-methods-to-other-types">Adding methods to other types</h3>
-<p>To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own that keeps everything the original had.</p>
+<p>To add methods to a type from elsewhere, give it a new name in your file and attach the methods to that name. The new name becomes a type of its own, a copy, that keeps everything the original had.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> meters <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">float</span>
 
-<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">to_feet</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">to_feet</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">meters</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-builtin">$cast</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-number">3.28084</span>
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">let</span> height<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">meters</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1.8</span>
-<span class="ruka-hl-keyword">let</span> feet <span class="ruka-hl-operator">=</span> height<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">to_feet</span><span class="ruka-hl-punctuation">()</span>`} />
-<p><code>override</code> in place of <code>const</code> replaces a method the original already had.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">override</span> <span class="ruka-hl-function">format</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span><span class="ruka-hl-builtin">$cast</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string"> m"</span>
+<span class="ruka-hl-keyword">let</span> feet <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>height <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">0.5</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">to_feet</span><span class="ruka-hl-punctuation">()</span>`} />
+<p>A number written in the code can be used as a <code>meters</code>. A value that is already a <code>float</code> cannot: <code>$cast</code> converts between a copy and its original, and costs nothing when the program runs.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> measured<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2.5</span>
+
+<span class="ruka-hl-comment">// error: expected a meters, found an f64</span>
+<span class="ruka-hl-error"><span class="ruka-hl-keyword">let</span> wrong<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">meters</span> <span class="ruka-hl-operator">=</span> measured</span>
+<span class="ruka-hl-keyword">let</span> right<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">meters</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$cast</span><span class="ruka-hl-punctuation">(</span>measured<span class="ruka-hl-punctuation">)</span>`} />
+<p><code>override</code> in place of <code>const</code> replaces a method the original already had, with one of the same type.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">point</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">x</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">y</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span> <span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">size</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">point</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">+</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">y</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">y</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> place <span class="ruka-hl-operator">=</span> point
+
+<span class="ruka-hl-keyword">override</span> <span class="ruka-hl-function">size</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">place</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">x</span> <span class="ruka-hl-operator">+</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">y</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="a-file-as-a-type">A file as a type</h3>
 <p>A file often defines one main type, named <code>t</code>, together with its methods. From another file the type is <code>vector.t</code>, and what belongs to the type is reached through it.</p>
@@ -652,25 +682,95 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 </section>
 <section id="interfaces">
 <h2 id="interfaces">Interfaces</h2>
-<p>An interface is a list of methods. Any type that has those methods fits the interface; nothing needs to be declared.</p>
+<p>An interface is a list of what a type can do. Any type that has everything in the list fits the interface; nothing needs to be declared.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">interface</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span>
-    <span class="ruka-hl-function">perimeter</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">float</span>
+    <span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-function">grow</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">void</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-function">new</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-builtin">self</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>Each member has a name and a type. <code>self</code> stands for the type that fits.</p>
+<table>
+<thead><tr><th>Written</th><th>Asks for</th></tr></thead>
+<tbody>
+<tr><td><code>area: (self) () -&gt; float</code></td><td>a method that takes <code>(self)</code></td></tr>
+<tr><td><code>grow: (var self) (float) -&gt; void</code></td><td>a method that takes <code>(var self)</code></td></tr>
+<tr><td><code>new: (float) -&gt; self</code></td><td>a function that belongs to the type</td></tr>
+</tbody>
+</table>
+<p>This <code>circle</code> fits <code>shape</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">circle</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-property">radius</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span>
 <span class="ruka-hl-punctuation">}</span>
 
-<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">describe_all</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>items<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">area</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">circle</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-number">3.14159</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">radius</span> <span class="ruka-hl-operator">*</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">radius</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">grow</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">var</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">circle</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>by<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">radius</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">radius</span> <span class="ruka-hl-operator">+</span> by
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">new</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">circle</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>radius<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    circle <span class="ruka-hl-punctuation">{</span>radius<span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="functions-over-an-interface">Functions over an interface</h3>
+<p>A function that works for every type that fits an interface names the interface as the type of a <code>const</code> parameter. See <a href="/reference/advanced#generic-functions">Generic functions</a> for more on these.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">total_area</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">,</span> items<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">var</span> total <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0.0</span>
+
     <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>item <span class="ruka-hl-keyword">in</span> items<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>item<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+        total <span class="ruka-hl-operator">=</span> total <span class="ruka-hl-operator">+</span> item<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">()</span>
+    <span class="ruka-hl-punctuation">}</span>
+
+    total
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">let</span> circles <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>circle<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">new</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1.0</span><span class="ruka-hl-punctuation">),</span> circle<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">new</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">2.0</span><span class="ruka-hl-punctuation">)}</span>
+<span class="ruka-hl-keyword">let</span> area <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">total_area</span><span class="ruka-hl-punctuation">(</span>circles<span class="ruka-hl-punctuation">)</span>`} />
+<p>Inside the function only what the interface lists can be used, along with what works on every type: printing, <code>==</code>, and assigning. A function that belongs to the type is called on <code>t</code>.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">grown</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">,</span> size<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-type">t</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">var</span> made <span class="ruka-hl-operator">=</span> t<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">new</span><span class="ruka-hl-punctuation">(</span>size<span class="ruka-hl-punctuation">)</span>
+
+    made<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">grow</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">1.0</span><span class="ruka-hl-punctuation">)</span>
+
+    <span class="ruka-hl-comment">// error: t has no field or method named radius</span>
+    <span class="ruka-hl-error"><span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>made<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">radius</span><span class="ruka-hl-punctuation">)</span></span>
+
+    made
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>Calling it with a type that does not fit is an error that says what is missing.</p>
+<CodeBlock html={`<span class="ruka-hl-comment">// error: int does not satisfy shape: it has no area</span>
+<span class="ruka-hl-error"><span class="ruka-hl-keyword">let</span> wrong <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">total_area</span><span class="ruka-hl-punctuation">([]</span><span class="ruka-hl-type">int</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">})</span></span>`} />
+<h3 id="joining-interfaces">Joining interfaces</h3>
+<p>An interface can include another by naming it, and <code>and</code> asks for two at once.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">named</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">interface</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-function">name</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">string</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">labelled_shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">interface</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-function">label</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">string</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">describe</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">shape</span> <span class="ruka-hl-keyword">and</span> <span class="ruka-hl-type">named</span><span class="ruka-hl-punctuation">,</span> item<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>item<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">name</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string"> covers </span><span class="ruka-hl-punctuation">{</span>item<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="asking-whether-a-type-fits">Asking whether a type fits</h3>
+<p><code>$satisfies</code> gives <code>true</code> when a type fits an interface. It is worked out at compile time, so a <code>const if</code> can choose by it.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">show</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> value<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">$satisfies</span><span class="ruka-hl-punctuation">(</span>t<span class="ruka-hl-punctuation">,</span> shape<span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
+        <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"a shape of </span><span class="ruka-hl-punctuation">{</span>value<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-punctuation">}</span> <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-punctuation">{</span>
+        <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>value<span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="mixing-types">Mixing types</h3>
 <p>An array of an interface type can hold values of different types.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">let</span> shapes<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>circle_a<span class="ruka-hl-punctuation">,</span> square_b<span class="ruka-hl-punctuation">}</span>`} />
-<p>An interface can include another by naming it.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">drawable</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">interface</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-type">shape</span><span class="ruka-hl-punctuation">,</span>
-    <span class="ruka-hl-function">draw</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-type">canvas</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">-&gt;</span> <span class="ruka-hl-type">void</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> shapes<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">shape</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>circle_a<span class="ruka-hl-punctuation">,</span> square_b<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>item <span class="ruka-hl-keyword">in</span> shapes<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>item<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">area</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p><code>$satisfies(circle, shape)</code> at the top of a file checks that a type fits, and reports what is missing.</p>
 <h3 id="interfaces-the-language-uses">Interfaces the language uses</h3>
 <p>Giving a type one of these methods makes the matching feature work on it.</p>
 <table>

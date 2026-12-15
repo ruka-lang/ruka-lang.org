@@ -338,16 +338,23 @@
                    <span class="ruka-hl-comment">-- a type that the type a call gives declares:</span>
                    <span class="ruka-hl-comment">-- list(int).node; only after a call</span>
                <span class="ruka-hl-operator">|</span>   function-type
+               <span class="ruka-hl-operator">|</span>   method-type
                <span class="ruka-hl-operator">|</span>   record-type
                <span class="ruka-hl-operator">|</span>   variant-type
                <span class="ruka-hl-operator">|</span>   interface-type
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"self"</span>
+                   <span class="ruka-hl-comment">-- the type that satisfies an interface; only in one</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"("</span> type <span class="ruka-hl-string">")"</span>
 
 <span class="ruka-hl-function">function-type</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"move"</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
                    <span class="ruka-hl-comment">-- move: a function that may be called once</span>
 <span class="ruka-hl-function">fn-type-params</span>
               <span class="ruka-hl-keyword">::=</span>  fn-type-param <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> fn-type-param <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span>
-<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> type`} />
+<span class="ruka-hl-function">fn-type-param</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"move"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> type
+
+<span class="ruka-hl-function">method-type</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> receiver-qual<span class="ruka-hl-operator">?</span> type <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"("</span> fn-type-params<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">"-&gt;"</span> type
+                   <span class="ruka-hl-comment">-- the receiver's type, then a function type's parameters and</span>
+                   <span class="ruka-hl-comment">-- result: (var circle) (f64) -&gt; void</span>`} />
 <h3 id="type-definitions">Type definitions</h3>
 <p>Members are separated by commas, on one line or several. A trailing comma is allowed.</p>
 <CodeBlock html={`<span class="ruka-hl-function">record-type</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"record"</span> <span class="ruka-hl-string">"{"</span> field <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> field <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
@@ -361,7 +368,10 @@
 
 <span class="ruka-hl-function">interface-type</span>
               <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"interface"</span> <span class="ruka-hl-string">"{"</span> iface-member <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> iface-member <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
-<span class="ruka-hl-function">iface-member</span>  <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-string">"("</span> receiver-qual<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"self"</span> <span class="ruka-hl-string">")"</span> <span class="ruka-hl-string">":"</span> function-type
+<span class="ruka-hl-function">iface-member</span>  <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-string">":"</span> type
+                   <span class="ruka-hl-comment">-- a method, by its method type, whose receiver is self:</span>
+                   <span class="ruka-hl-comment">-- area: (self) () -&gt; f64; or an associated function, by its</span>
+                   <span class="ruka-hl-comment">-- function type: new: (f64) -&gt; self</span>
                <span class="ruka-hl-operator">|</span>   type
                    <span class="ruka-hl-comment">-- embedded interface</span>`} />
 <h3 id="expressions">Expressions</h3>
@@ -474,6 +484,7 @@
                <span class="ruka-hl-operator">|</span>   record-type <span class="ruka-hl-operator">|</span> variant-type <span class="ruka-hl-operator">|</span> interface-type
                <span class="ruka-hl-operator">|</span>   array-type
                <span class="ruka-hl-operator">|</span>   function-type
+               <span class="ruka-hl-operator">|</span>   method-type
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"("</span> expr <span class="ruka-hl-string">")"</span>
 
 <span class="ruka-hl-function">literal</span>       <span class="ruka-hl-keyword">::=</span>  integer-lit

@@ -87,13 +87,13 @@ file<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">clo
 
 <span class="ruka-hl-function">swap</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> x<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-keyword">var</span> y<span class="ruka-hl-punctuation">)</span>`} />
 <p>A <code>const</code> argument can be left out when the other arguments settle it.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">largest</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">comparable</span><span class="ruka-hl-punctuation">,</span> a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">,</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">largest</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">,</span> a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">,</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">t</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>a <span class="ruka-hl-operator">&gt;</span> b<span class="ruka-hl-punctuation">)</span> a <span class="ruka-hl-keyword">else</span> b
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">let</span> n <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">largest</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">9</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-keyword">let</span> x <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">largest</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">float</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">4</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">9</span><span class="ruka-hl-punctuation">)</span>`} />
-<p>Giving the parameter an interface as its type, as <code>comparable</code> above, limits it to types that fit the interface.</p>
+<p>Giving the parameter an <a href="/reference/the-language-in-detail#interfaces">interface</a> as its type, in place of <code>type</code>, limits it to types that fit the interface.</p>
 <h3 id="functions-that-build-types">Functions that build types</h3>
 <p>A function that returns a type is how generic types are made. It declares the type and its methods, then returns the type.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">stack</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">const</span> t<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">type</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -140,7 +140,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <thead><tr><th>Function</th><th>Gives</th></tr></thead>
 <tbody>
 <tr><td><code>$type_of(value)</code></td><td>the type of a value</td></tr>
-<tr><td><code>$type_info(t)</code></td><td>a description of a type: <code>record_info</code> with its fields, or <code>variant_info</code> with its tags</td></tr>
+<tr><td><code>$type_info(t)</code></td><td>a description of a type: <code>record_info</code> with its fields, <code>variant_info</code> with its tags, or <code>interface_info</code> with its members</td></tr>
 <tr><td><code>$type(info)</code></td><td>a type built from such a description</td></tr>
 <tr><td><code>$field(value, name)</code></td><td>a field, by a name known at compile time; on a variant, the value of a tag as an option</td></tr>
 <tr><td><code>$error(message)</code></td><td>a compile error with your message</td></tr>
@@ -265,7 +265,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 <tr><td><code>$all(tasks)</code></td><td>waits for every task</td></tr>
 <tr><td><code>$first(tasks)</code></td><td>waits for the first task to finish</td></tr>
 <tr><td><code>$timeout(task, milliseconds)</code></td><td>waits for a task for a limited time</td></tr>
-<tr><td><code>$satisfies(t, interface)</code></td><td>checks that a type fits an interface</td></tr>
+<tr><td><code>$satisfies(t, interface)</code></td><td>whether a type fits an interface, known at compile time</td></tr>
 <tr><td><code>$type_of(value)</code>, <code>$type_info(t)</code>, <code>$type(info)</code>, <code>$field(value, name)</code></td><td>look at types at compile time</td></tr>
 <tr><td><code>$error(message)</code></td><td>reports a compile error</td></tr>
 <tr><td><code>$embed(path)</code>, <code>$read_file(path)</code>, <code>$list_dir(path)</code></td><td>read files at compile time</td></tr>

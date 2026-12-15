@@ -2,7 +2,7 @@
 
 Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
 
-This page describes version 0.4.0, which copies values when they are assigned, lets strings grow, frees the memory a program no longer uses, adds `local` and `move`, and shows types and parameter names as you type in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
+This page describes version 0.5.0, which adds interfaces for functions that work on many types, types made by copying another, conversions between records, arrays built from a loop, and `ruka run`. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
 
 ## Installing
 
@@ -27,7 +27,7 @@ ruka version
 ```
 
 ```
-ruka 0.4.0
+ruka 0.5.0
 ```
 
 ### Another folder
@@ -49,25 +49,25 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | Command | Does |
 | --- | --- |
 | `rukaup install` | installs the newest version |
-| `rukaup install 0.4.0` | installs that version |
+| `rukaup install 0.5.0` | installs that version |
 | `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.4.0` | starts using a version that is installed |
+| `rukaup default 0.5.0` | starts using a version that is installed |
 | `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.3.1` | removes a version |
+| `rukaup remove 0.4.0` | removes a version |
 | `rukaup version` | prints the version of `rukaup` |
 | `rukaup help` | prints the commands |
 
 ### Versions
 
-A version is three numbers, such as `0.4.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+A version is three numbers, such as `0.5.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
 
 ```sh
 rukaup list
 ```
 
 ```
-0.3.1
-0.4.0 (in use)
+0.4.0
+0.5.0 (in use)
 ```
 
 `rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
@@ -80,8 +80,8 @@ Removing the version in use leaves none in use. Choose another with `rukaup defa
 ~/.ruka/
     bin/rukaup
     toolchains/
-        0.3.1/
         0.4.0/
+        0.5.0/
     current
 ```
 
@@ -103,15 +103,23 @@ const main = () {
 }
 ```
 
-`ruka build` compiles it. The program is written to a hidden `.ruka` folder beside you, under the file's name.
+`ruka run` compiles it and runs it.
 
 ```sh
-ruka build hello.ruka
-.ruka/build/hello
+ruka run hello.ruka
 ```
 
 ```
 Hello, world!
+```
+
+What follows `--` is given to the program, as in `ruka run hello.ruka -- one two`, which reads it with `std.process.arguments()`.
+
+`ruka build` only compiles. The program is written to a hidden `.ruka` folder beside you, under the file's name.
+
+```sh
+ruka build hello.ruka
+.ruka/build/hello
 ```
 
 ### Commands
@@ -119,6 +127,7 @@ Hello, world!
 | Command | Does |
 | --- | --- |
 | `ruka check hello.ruka` | reports the errors in a file and the files it imports, and writes nothing |
+| `ruka run hello.ruka` | compiles a program and runs it |
 | `ruka build hello.ruka` | compiles a program into `.ruka/build` |
 | `ruka build --target x86_64-linux hello.ruka` | compiles a program for another machine |
 | `ruka test hello.ruka` | runs the tests in a file |
@@ -128,7 +137,7 @@ Hello, world!
 
 While a command works, a line in the terminal shows what it is doing, such as `checking 12 of 48 files`, and goes away when it is done.
 
-A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.
+A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong. `ruka run` ends with the code of the program it ran.
 
 ### Other machines
 
@@ -231,21 +240,33 @@ RUKA_GC=200 ./my_program
 
 ### What is not here yet
 
-0.4.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.
+0.5.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet:
+
+- **Packages.** The commands for them, `ruka new`, `ruka add` and `ruka remove`, come with them. Until then a command is given the file to work on.
+- **Tasks,** which are `async` and `await`.
+- **Arrays of an interface type,** and any other value whose type is an interface. An interface can be the type of a `const` parameter.
+- **Methods the language uses.** Writing `format`, `eq`, `compare`, `iter`, `add` or `cast` for a type does not change how it prints, compares, loops, adds or converts in this version. `for` goes over arrays and ranges.
+- **The methods of floats,** such as `sqrt`.
+
+Using one of these gives an error, such as:
 
 ```
-error: interfaces are not built yet
-  --> shapes.ruka:1:15
+error: async is not built yet
+  --> fetch.ruka:1:15
    |
- 1 | const shape = interface {
-   |               ^^^^^^^^^
+ 1 | const fetch = async (): int {
+   |               ^^^^^^^^^^^^^^^
 ```
-
-The commands for packages, `ruka new`, `ruka add`, `ruka remove`, and `ruka run`, come with packages. Until then a command is given the file to work on.
 
 ### Coming from an older version
 
-In 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a `var` parameter, or make a [reference](./reference.md) with `$ref`.
+In 0.5.0, a method attached to another name for a type belongs to that name alone.
+
+- **The name becomes a type of its own.** After `const meters = f64`, a method declared with `(self: meters)` makes `meters` a copy of `f64`, where it used to add the method to `f64` itself. A value that is already an `f64` has to be converted with `$cast`, and the error is `expected an f64, found a meters` or the other way about.
+- **A method cannot be added to a type from elsewhere by its own name,** as `(self: string)`. Give the type a name in your file, and attach the method to that.
+- **`takes_self` is gone** from what `$type_info` gives for a method. The method's type says it: `(circle) () -> f64`.
+
+Since 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a `var` parameter, or make a [reference](./reference.md) with `$ref`.
 
 - **`clone()` is gone.** Assigning copies, so `var copy = items` does what `items.clone()` did. A view is copied into an array with `to_array()`. A call of `clone()` is the error `[]int has no method named clone`.
 - **A part of a string is a `strand`.** `text[0..5]` and `text.trim()` give one, and a strand is not a string. Where a string is wanted, write `.to_string()` to copy it into one; the error says so.
@@ -270,8 +291,8 @@ Two of them changed their meaning. `[]int` was a view and is now a growable arra
 `ruka lsp` is a language server: a program an editor starts to learn about your code. The plugins below start it for you when `ruka` is on your `PATH`. It gives an editor four things:
 
 - **Errors as you type.** The same errors `ruka check` reports, in every file you have open.
-- **Go to definition.** Jump from a name to where it is declared, in your files or in the standard library.
-- **Hover.** See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.
+- **Go to definition.** Jump from a name to where it is declared, in your files or in the standard library. A method used through an interface leads to where the interface lists it.
+- **Hover.** See a name's type, and its doc comment when it has one. A type shows how it is declared, a method used through an interface shows what the interface lists, and the functions, types and methods that come with the language say what they do.
 - **Inlay hints.** Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.
 
 Each kind of hint can be switched off in the editor's settings for the server, which are `inlayHints.types`, `inlayHints.parameterTypes`, `inlayHints.patterns` and `inlayHints.parameterNames`. Each is on unless it is set to `false`.

@@ -104,7 +104,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.4.0, which copies values when they are assigned, lets strings grow, frees the memory a program no longer uses, adds <code>local</code> and <code>move</code>, and shows types and parameter names as you type in an editor. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
+<p>This page describes version 0.5.0, which adds interfaces for functions that work on many types, types made by copying another, conversions between records, arrays built from a loop, and <code>ruka run</code>. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -114,7 +114,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.4.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.5.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -128,28 +128,28 @@
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.4.0</code></td><td>installs that version</td></tr>
+<tr><td><code>rukaup install 0.5.0</code></td><td>installs that version</td></tr>
 <tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.4.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>rukaup default 0.5.0</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.3.1</code></td><td>removes a version</td></tr>
+<tr><td><code>rukaup remove 0.4.0</code></td><td>removes a version</td></tr>
 <tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
 <tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
 </tbody>
 </table>
 <h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.4.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
+<p>A version is three numbers, such as <code>0.5.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
 <pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.3.1
-0.4.0 (in use)`}</code></pre>
+<pre class="plain"><code>{`0.4.0
+0.5.0 (in use)`}</code></pre>
 <p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
 <p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     bin/rukaup
     toolchains/
-        0.3.1/
         0.4.0/
+        0.5.0/
     current`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
 <h3 id="updating-rukaup">Updating rukaup</h3>
@@ -162,15 +162,19 @@
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Hello, world!"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p><code>ruka build</code> compiles it. The program is written to a hidden <code>.ruka</code> folder beside you, under the file's name.</p>
+<p><code>ruka run</code> compiles it and runs it.</p>
+<pre class="sh"><code>{`ruka run hello.ruka`}</code></pre>
+<pre class="plain"><code>{`Hello, world!`}</code></pre>
+<p>What follows <code>--</code> is given to the program, as in <code>ruka run hello.ruka -- one two</code>, which reads it with <code>std.process.arguments()</code>.</p>
+<p><code>ruka build</code> only compiles. The program is written to a hidden <code>.ruka</code> folder beside you, under the file's name.</p>
 <pre class="sh"><code>{`ruka build hello.ruka
 .ruka/build/hello`}</code></pre>
-<pre class="plain"><code>{`Hello, world!`}</code></pre>
 <h3 id="commands">Commands</h3>
 <table>
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>ruka check hello.ruka</code></td><td>reports the errors in a file and the files it imports, and writes nothing</td></tr>
+<tr><td><code>ruka run hello.ruka</code></td><td>compiles a program and runs it</td></tr>
 <tr><td><code>ruka build hello.ruka</code></td><td>compiles a program into <code>.ruka/build</code></td></tr>
 <tr><td><code>ruka build --target x86_64-linux hello.ruka</code></td><td>compiles a program for another machine</td></tr>
 <tr><td><code>ruka test hello.ruka</code></td><td>runs the tests in a file</td></tr>
@@ -180,7 +184,7 @@
 </tbody>
 </table>
 <p>While a command works, a line in the terminal shows what it is doing, such as <code>checking 12 of 48 files</code>, and goes away when it is done.</p>
-<p>A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong.</p>
+<p>A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong. <code>ruka run</code> ends with the code of the program it ran.</p>
 <h3 id="other-machines">Other machines</h3>
 <p><code>ruka build</code> compiles for the machine it runs on. <code>--target</code> names another, and the program goes in a folder of that name, so it never takes the place of one for this machine.</p>
 <pre class="sh"><code>{`ruka build --target x86_64-linux hello.ruka`}</code></pre>
@@ -238,15 +242,28 @@ shapes/square
 <p>A program frees the memory it no longer uses by itself. It does so each time it has taken as much new memory as it was using after the last time. The environment variable <code>RUKA_GC</code> changes how often, as a percentage of that: <code>RUKA_GC=200</code> lets the program take twice as much before it frees memory, which is faster and uses more, and <code>RUKA_GC=off</code> never frees it.</p>
 <pre class="sh"><code>{`RUKA_GC=200 ./my_program`}</code></pre>
 <h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.4.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet: packages, interfaces, tasks, and building an array from a loop among them. Using one of these gives an error that says so.</p>
-<pre class="plain"><code>{`error: interfaces are not built yet
-  --> shapes.ruka:1:15
+<p>0.5.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet:</p>
+<ul>
+<li><strong>Packages.</strong> The commands for them, <code>ruka new</code>, <code>ruka add</code> and <code>ruka remove</code>, come with them. Until then a command is given the file to work on.</li>
+<li><strong>Tasks,</strong> which are <code>async</code> and <code>await</code>.</li>
+<li><strong>Arrays of an interface type,</strong> and any other value whose type is an interface. An interface can be the type of a <code>const</code> parameter.</li>
+<li><strong>Methods the language uses.</strong> Writing <code>format</code>, <code>eq</code>, <code>compare</code>, <code>iter</code>, <code>add</code> or <code>cast</code> for a type does not change how it prints, compares, loops, adds or converts in this version. <code>for</code> goes over arrays and ranges.</li>
+<li><strong>The methods of floats,</strong> such as <code>sqrt</code>.</li>
+</ul>
+<p>Using one of these gives an error, such as:</p>
+<pre class="plain"><code>{`error: async is not built yet
+  --> fetch.ruka:1:15
    |
- 1 | const shape = interface {
-   |               ^^^^^^^^^`}</code></pre>
-<p>The commands for packages, <code>ruka new</code>, <code>ruka add</code>, <code>ruka remove</code>, and <code>ruka run</code>, come with packages. Until then a command is given the file to work on.</p>
+ 1 | const fetch = async (): int {
+   |               ^^^^^^^^^^^^^^^`}</code></pre>
 <h3 id="coming-from-an-older-version">Coming from an older version</h3>
-<p>In 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a <code>var</code> parameter, or make a <a href="/reference">reference</a> with <code>$ref</code>.</p>
+<p>In 0.5.0, a method attached to another name for a type belongs to that name alone.</p>
+<ul>
+<li><strong>The name becomes a type of its own.</strong> After <code>const meters = f64</code>, a method declared with <code>(self: meters)</code> makes <code>meters</code> a copy of <code>f64</code>, where it used to add the method to <code>f64</code> itself. A value that is already an <code>f64</code> has to be converted with <code>$cast</code>, and the error is <code>expected an f64, found a meters</code> or the other way about.</li>
+<li><strong>A method cannot be added to a type from elsewhere by its own name,</strong> as <code>(self: string)</code>. Give the type a name in your file, and attach the method to that.</li>
+<li><strong><code>takes_self</code> is gone</strong> from what <code>$type_info</code> gives for a method. The method's type says it: <code>(circle) () -&gt; f64</code>.</li>
+</ul>
+<p>Since 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a <code>var</code> parameter, or make a <a href="/reference">reference</a> with <code>$ref</code>.</p>
 <ul>
 <li><strong><code>clone()</code> is gone.</strong> Assigning copies, so <code>var copy = items</code> does what <code>items.clone()</code> did. A view is copied into an array with <code>to_array()</code>. A call of <code>clone()</code> is the error <code>[]int has no method named clone</code>.</li>
 <li><strong>A part of a string is a <code>strand</code>.</strong> <code>text[0..5]</code> and <code>text.trim()</code> give one, and a strand is not a string. Where a string is wanted, write <code>.to_string()</code> to copy it into one; the error says so.</li>
@@ -271,8 +288,8 @@ shapes/square
 <p><code>ruka lsp</code> is a language server: a program an editor starts to learn about your code. The plugins below start it for you when <code>ruka</code> is on your <code>PATH</code>. It gives an editor four things:</p>
 <ul>
 <li><strong>Errors as you type.</strong> The same errors <code>ruka check</code> reports, in every file you have open.</li>
-<li><strong>Go to definition.</strong> Jump from a name to where it is declared, in your files or in the standard library.</li>
-<li><strong>Hover.</strong> See a name's type, and its doc comment when it has one. A type shows how it is declared, and the functions, types and methods that come with the language say what they do.</li>
+<li><strong>Go to definition.</strong> Jump from a name to where it is declared, in your files or in the standard library. A method used through an interface leads to where the interface lists it.</li>
+<li><strong>Hover.</strong> See a name's type, and its doc comment when it has one. A type shows how it is declared, a method used through an interface shows what the interface lists, and the functions, types and methods that come with the language say what they do.</li>
 <li><strong>Inlay hints.</strong> Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.</li>
 </ul>
 <p>Each kind of hint can be switched off in the editor's settings for the server, which are <code>inlayHints.types</code>, <code>inlayHints.parameterTypes</code>, <code>inlayHints.patterns</code> and <code>inlayHints.parameterNames</code>. Each is on unless it is set to <code>false</code>.</p>
