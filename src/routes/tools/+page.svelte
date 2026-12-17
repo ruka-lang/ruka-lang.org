@@ -480,7 +480,7 @@ help: write [1, 2]`}</code></pre>
         require("ruka").build()
     end
 }`}</code></pre>
-<p>Opening a Ruka file starts the language server. <code>gd</code> goes to where a name is declared, <code>K</code> shows its type and doc comment, and inlay hints are shown in the file. Neovim's own keys do the rest: <code>grr</code> lists the references of a name, and <code>grn</code> renames it. Completion comes from the server, so it works with a completion plugin such as <a href="https://github.com/hrsh7th/nvim-cmp">nvim-cmp</a>, or with <code>Ctrl-X Ctrl-O</code>.</p>
+<p>Opening a Ruka file starts the language server, through Neovim's built-in client, and shows inlay hints in the file. Completion comes from the server, so it works with a completion plugin such as <a href="https://github.com/hrsh7th/nvim-cmp">nvim-cmp</a>.</p>
 <p><code>:RukaBuild</code> builds the highlighting again after an update to the plugin.</p>
 <p>To use a <code>ruka</code> that is not on your <code>PATH</code>, or to start no server:</p>
 <pre class="lua"><code>{`require("ruka").setup({ server = { "~/tools/ruka/bin/ruka", "lsp" } })

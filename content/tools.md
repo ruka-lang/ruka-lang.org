@@ -493,7 +493,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 }
 ```
 
-Opening a Ruka file starts the language server. `gd` goes to where a name is declared, `K` shows its type and doc comment, and inlay hints are shown in the file. Neovim's own keys do the rest: `grr` lists the references of a name, and `grn` renames it. Completion comes from the server, so it works with a completion plugin such as [nvim-cmp](https://github.com/hrsh7th/nvim-cmp), or with `Ctrl-X Ctrl-O`.
+Opening a Ruka file starts the language server, through Neovim's built-in client, and shows inlay hints in the file. Completion comes from the server, so it works with a completion plugin such as [nvim-cmp](https://github.com/hrsh7th/nvim-cmp).
 
 `:RukaBuild` builds the highlighting again after an update to the plugin.
 
