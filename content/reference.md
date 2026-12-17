@@ -124,14 +124,14 @@ const double = (n) {
 }
 
 const shout = (text) {
-    text.to_upper() + "!"
+    text + "!"
 }
 ```
 
 Functions are values. They can be stored in variables and passed to other functions.
 
 ```ruka
-let numbers = {1, 2, 3}
+let numbers = [1, 2, 3]
 let doubled = numbers.map(double)
 let squared = numbers.map((n) { n * n })
 ```
@@ -216,10 +216,10 @@ The cases must cover every possible value, so most matches end with `else`.
 
 ### Arrays
 
-An array is a list of values of the same type, written in braces.
+An array is a list of values of the same type, written in brackets.
 
 ```ruka
-let numbers = {1, 2, 3}
+let numbers = [1, 2, 3]
 let first = numbers[0]
 let count = numbers.len()
 ```
@@ -227,7 +227,7 @@ let count = numbers.len()
 An array declared with `var` can grow and change.
 
 ```ruka
-var names = {"ana", "bo"}
+var names = ["ana", "bo"]
 
 names.push("cy")
 names[0] = "anna"
@@ -236,7 +236,7 @@ names[0] = "anna"
 An empty array has no values to take its type from, so it needs one. `[]int` is the type of a growable array of `int`.
 
 ```ruka
-var scores: []int = {}
+var scores: []int = []
 ```
 
 ### Records
@@ -246,26 +246,28 @@ A record groups named values. Define a record type by listing its fields, then b
 ```ruka
 const point = record { x: float, y: float }
 
-let origin = point {x = 0.0, y = 0.0}
+let origin = point { x = 0.0, y = 0.0 }
 
 $println("{origin.x}")
 ```
 
-When the type is already known, the name can be left off. A field can also take its value from a variable of the same name.
+The name can be left off when only one record in the file has those fields. A field can also take its value from a variable of the same name.
 
 ```ruka
+let corner = { x = 1.0, y = 2.0 }
+
 let x = 3.0
 let y = 4.0
-let p: point = {x, y}
+let p = { x, y }
 ```
 
 Fields of a `var` record can be changed. Destructuring takes fields out into variables.
 
 ```ruka
-var cursor = point {x = 0.0, y = 0.0}
+var cursor = point { x = 0.0, y = 0.0 }
 cursor.x = 10.0
 
-let {x, y} = cursor
+let { x, y } = cursor
 ```
 
 #### Methods
@@ -295,10 +297,10 @@ A function that belongs to the type itself, such as one that builds a value, nam
 
 ```ruka
 const new (point) = (x: float, y: float) {
-    point {x, y}
+    point { x, y }
 }
 
-let corner = point.new(1.0, 1.0)
+let start = point.new(1.0, 1.0)
 ```
 
 ### Variants
@@ -313,7 +315,7 @@ const shape = variant {
 }
 
 let a = shape.circle(2.0)
-let b = shape.rect({w = 2.0, h = 3.0})
+let b = shape.rect({ w = 2.0, h = 3.0 })
 let c = shape.empty
 ```
 
@@ -322,35 +324,41 @@ let c = shape.empty
 ```ruka
 const area = (s: shape) {
     match (s) {
-        circle(radius) => 3.14159 * radius * radius,
-        rect({w, h}) => w * h,
-        empty => 0.0
+        #circle(radius) => 3.14159 * radius * radius,
+        #rect({ w, h }) => w * h,
+        #empty => 0.0
     }
 }
+```
+
+A tag written with a `#` stands without its type's name. It works anywhere the variant can be told, as here, where `shape` is the only one with a `circle`.
+
+```ruka
+let d = #circle(1.5)
 ```
 
 ### Missing values and errors
 
 #### Options
 
-A value that may be missing has an option type, written `?` before the type. It is either `some(value)` or `none`.
+A value that may be missing has an option type, written `?` before the type. It is either `#some(value)` or `#none`.
 
 ```ruka
 const first_word = (text: string): ?string {
     let words = text.split(" ")
 
     if (words.len() == 0) {
-        return none
+        return #none
     }
 
-    some(words[0])
+    #some(words[0])
 }
 ```
 
-`if` can test for `some` and take the value out in one step. `or` gives a value to use instead when there is none.
+`if` can test for `#some` and take the value out in one step. `or` gives a value to use instead when there is none.
 
 ```ruka
-if (some(word) = first_word(line)) {
+if (#some(word) = first_word(line)) {
     $println("starts with {word}")
 }
 
@@ -359,17 +367,17 @@ let word = first_word(line) or "nothing"
 
 #### Errors
 
-A function that can fail returns a result type, written `!` before the type. It is either `ok(value)` or `err(error)`.
+A function that can fail returns a result type, written `!` before the type. It is either `#ok(value)` or `#err(error)`.
 
 ```ruka
 const parse_port = (text: string): !u16 {
     let n = text.parse_int()?
 
     if (n < 1 or n > 65535) {
-        return err("port out of range: {n}")
+        return #err("port out of range: {n}")
     }
 
-    ok($cast(n))
+    #ok($cast(n))
 }
 ```
 
@@ -390,7 +398,7 @@ Each file is a module. `$import` loads another file, and its declarations are re
 
 ```ruka
 const math = $import("math.ruka")
-const {clamp, lerp} = $import("math.ruka")
+const { clamp, lerp } = $import("math.ruka")
 
 let half = math.lerp(0.0, 10.0, 0.5)
 ```
@@ -466,7 +474,7 @@ A `var` at the top level of a file is a variable that belongs to the whole progr
 
 ```ruka
 var hits = 0
-private var seen: []string = {}
+private var seen: []string = []
 
 const visit = (name: string) {
     hits = hits + 1
@@ -575,7 +583,7 @@ A record converts to another record that has the same fields, with the same name
 const point = record { x: float, y: float }
 const position = record { y: float, x: float }
 
-let here = point {x = 3.0, y = 4.0}
+let here = point { x = 3.0, y = 4.0 }
 let place: position = $cast(here)
 ```
 
@@ -736,24 +744,24 @@ There are three kinds of array.
 | `[3]int` | fixed | Always three items. Assigning it copies. |
 | `[&]int` | view | A window onto part of another array, which only reads it. |
 
-An array written without a type is growable. A type in front of the braces picks another kind; parts of it can be left out.
+An array written without a type is growable. A type in front of the brackets picks another kind. `[_]` counts the items for you.
 
 ```ruka
 // a []int
-let numbers = {1, 2, 3}
+let numbers = [1, 2, 3]
 
 // a []u8
-let bytes = []u8 {1, 2}
+let bytes = []u8 [1, 2]
 
 // a [2]int
-let pair = [_] {1, 2}
-let rgb: [3]u8 = {255, 128, 0}
+let pair = [_] [1, 2]
+let rgb: [3]u8 = [255, 128, 0]
 ```
 
-`len()` gives the number of items as an `int`. `pop()` takes the last item off a growable array and gives it as an option, which is `none` when the array is empty.
+`len()` gives the number of items as an `int`. `pop()` takes the last item off a growable array and gives it as an option, which is `#none` when the array is empty.
 
 ```ruka
-var stack = {1, 2}
+var stack = [1, 2]
 
 let last = stack.pop() or 0
 ```
@@ -762,27 +770,27 @@ let last = stack.pop() or 0
 
 #### Building an array from a loop
 
-A value followed by the head of a `for` loop, inside braces, builds an array with one item for each turn of the loop. An `if` after the head keeps only some of the items.
+A value followed by the head of a `for` loop, inside brackets, builds an array with one item for each turn of the loop. An `if` after the head keeps only some of the items.
 
 ```ruka
-let squares = {x * x for (x in 0..10)}
-let evens = {x for (x in 0..100) if (x % 2 == 0)}
+let squares = [x * x for (x in 0..10)]
+let evens = [x for (x in 0..100) if (x % 2 == 0)]
 ```
 
 Like any array written without a type, it is growable. A type picks another kind. A fixed array needs a loop whose number of turns is known at compile time, and no `if`.
 
 ```ruka
-let bytes = []u8 {0 for (0..4)}
-let first: [4]int = {x + 1 for (x in 0..4)}
+let bytes = []u8 [0 for (0..4)]
+let first: [4]int = [x + 1 for (x in 0..4)]
 ```
 
 The pattern can be one that does not match every item, which leaves out the items it does not match.
 
 ```ruka
-let results: []!int = {ok(1), err("no number"), ok(3)}
+let results: []!int = [#ok(1), #err("no number"), #ok(3)]
 
-// {1, 3}
-let found = {n for (ok(n) in results)}
+// [1, 3]
+let found = [n for (#ok(n) in results)]
 ```
 
 #### Filling a fixed array
@@ -800,12 +808,12 @@ var grid: [4][4]float = $fill($fill(0.0))
 `numbers[1..3]` is a view of items 1 and 2. A view reads the array's items without copying them, and cannot change them. `to_array()` copies a view into a growable array of its own.
 
 ```ruka
-let numbers = {10, 20, 30, 40}
+let numbers = [10, 20, 30, 40]
 
-// items 1 and 2: {20, 30}
+// items 1 and 2: [20, 30]
 let middle = numbers[1..3]
 
-// from item 2 on: {30, 40}
+// from item 2 on: [30, 40]
 let rest = numbers[2..]
 ```
 
@@ -833,9 +841,9 @@ const zero_first = (var values: [&]int) {
     values[0] = 0
 }
 
-var scores = {5, 6, 7, 8}
+var scores = [5, 6, 7, 8]
 
-// scores is now {5, 0, 7, 8}
+// scores is now [5, 0, 7, 8]
 zero_first(var scores[1..3])
 ```
 
@@ -866,7 +874,7 @@ Maps and sets come from the standard library. Looking up a key gives an option. 
 ```ruka
 const std = $import("std")
 
-var ages = std.map(string, int).from({ana = 31, bo = 27})
+var ages = std.map(string, int).from({ ana = 31, bo = 27 })
 let ana = ages.get("ana") or 0
 
 ages.set("cy", 40)
@@ -876,10 +884,10 @@ ages.remove("bo")
 A map can also be built from key and value pairs, which works for keys that are not strings.
 
 ```ruka
-let names = std.map(int, string).from({
-    {key = 1, value = "one"},
-    {key = 2, value = "two"}
-})
+let names = std.map(int, string).from([
+    { key = 1, value = "one" },
+    { key = 2, value = "two" }
+])
 ```
 
 The [standard library page](/std/map) lists every method. For now a map is used only through its methods; `ages["ana"]` and looping over a map are planned.
@@ -898,7 +906,7 @@ const config = record {
     private retries: int = 3
 }
 
-let settings = config {title = "app"}
+let settings = config { title = "app" }
 ```
 
 #### Inline records
@@ -910,22 +918,44 @@ const divmod = (a: int, b: int): record { quot: int, rem: int } {
     let quot = a / b
     let rem = a % b
 
-    {quot, rem}
+    { quot, rem }
 }
 
-let {quot, rem} = divmod(7, 2)
+let { quot, rem } = divmod(7, 2)
 ```
 
-A record literal needs a type from somewhere: the type in front of it, an annotation, a parameter, or a function's result.
+#### Records without a name in front
+
+A record written without its type takes it from where it goes: an annotation, a parameter, or a function's result. When none of those says, it is the one record your file names that has exactly the fields written, and whose fields take the values.
 
 ```ruka
-// error: the type of this record is unknown
-let p = {x = 1.0, y = 2.0}
+const point = record { x: float, y: float }
+const size = record { w: float, h: float }
+
+// a point
+let p = { x = 1.0, y = 2.0 }
+
+// error: no record this file names fits the fields x and h
+let q = { x = 1.0, h = 2.0 }
 ```
+
+When two records fit, it is an error that names both. Write the one you mean in front.
+
+```ruka
+const point = record { x: float, y: float }
+const offset = record { x: float, y: float }
+
+// error: this record could be point or offset
+let p = { x = 1.0, y = 2.0 }
+
+let q = offset { x = 1.0, y = 2.0 }
+```
+
+The records a file names are those it declares and those it takes [out of an import](#imports) by name. Every field has to be written for a record to be found this way, even one with a default, and a record with a `private` field is never found.
 
 ### Variants in detail
 
-A tag is written like a call when it carries a value and bare when it does not. When the variant type is already known, the type's name can be left off.
+A tag is written after its type, `shape.circle(2.0)`, or with a `#` in place of the type. It has parentheses when it carries a value, and none when it does not.
 
 ```ruka
 const shape = variant {
@@ -934,24 +964,28 @@ const shape = variant {
     empty
 }
 
-let a: shape = circle(2.0)
-let b = shape.empty
+let a: shape = #circle(2.0)
+let b = #rect({ w = 2.0, h = 3.0 })
+let c = shape.empty
 ```
 
-When a name in scope is spelled like a tag, the name wins. Write the type's name to get the tag.
+With a `#`, the variant is the one expected where the tag goes. When nothing says which, it is the one variant your file names that has the tag. When two have it, write the type.
 
 ```ruka
-let empty = 0
+const shape = variant { circle: float, empty }
+const jar = variant { full, empty }
 
-// error: empty is the number here; write shape.empty
-let nothing: shape = empty
+// error: empty could be a tag of shape or jar
+let a = #empty
+
+let b = jar.empty
 ```
 
-A value is compared with a tag using `==`, and the type's name can be left off there too.
+A value is compared with a tag using `==`, and the `#` form works there too.
 
 ```ruka
 const is_blank = (s: shape) {
-    s == empty
+    s == #empty
 }
 ```
 
@@ -1000,31 +1034,31 @@ A pattern describes the shape of a value and names its parts. Patterns are used 
 | Wildcard | `_` | anything |
 | Literal | `0`, `"yes"`, `'a'` | that value |
 | Range | `1..=9`, `..0`, `100..` | a value in the range |
-| Tag | `some(x)`, `none`, `rect({w, h})` | that tag of a variant |
-| Record | `{x, y}` | a record, taking out the named fields |
-| Array | `{first, second}` | an array, taking out items in order |
+| Tag | `#some(x)`, `#none`, `#rect({ w, h })` | that tag of a variant |
+| Record | `{ x, y }` | a record, taking out the named fields |
+| Array | `[first, second]` | an array, taking out items in order |
 | Alternatives | `'a' or 'e'` | either pattern |
 
-A bare name in a pattern is a tag when the value's variant has a tag of that name. Otherwise it is a new name for whatever is there.
+A name in a pattern is a new name for whatever is there. A tag always has its `#`, or its type in front, as `shape.empty`.
 
 #### Destructuring
 
 A pattern in a declaration takes a value apart.
 
 ```ruka
-let {x, y} = position
+let { x, y } = position
 
 // names the field x as left
-let {x as left} = position
+let { x as left } = position
 
 // the first two items
-let {red, green} = rgb
+let [red, green] = rgb
 ```
 
 Taking items out of a growable array gives options, since the array may be shorter.
 
 ```ruka
-let {first, second} = numbers
+let [first, second] = numbers
 
 let start = first or 0
 ```
@@ -1062,8 +1096,8 @@ A case with a guard does not count towards this, since its condition may not hol
 
 ```ruka
 match (find_user(id)) {
-    some(user) as found => remember(found),
-    none => $println("no such user")
+    #some(user) as found => remember(found),
+    #none => $println("no such user")
 }
 ```
 
@@ -1072,15 +1106,15 @@ match (find_user(id)) {
 `if` and `while` can test a pattern with `=`. A `for` loop with a pattern skips the items that do not match.
 
 ```ruka
-if (some(user) = find_user(id)) {
+if (#some(user) = find_user(id)) {
     $println("hello, {user.name}")
 }
 
-while (some(line) = input.next()) {
+while (#some(line) = input.next()) {
     process(line)
 }
 
-for (ok(row) in rows) {
+for (#ok(row) in rows) {
     handle(row)
 }
 ```
@@ -1106,13 +1140,13 @@ An `if` without `else` has no value.
 Where the value of an `if` or a `match` is used, its branches have to give the same type.
 
 ```ruka
-// error: this branch gives a string, but the one before it gives an int
+// error: this branch gives a string, but the one before it gives a number
 let label = if (is_done) 1 else "pending"
 ```
 
 #### Loops with a value
 
-`break` can carry a value out of a loop. The loop then gives an option: `some` of the value, or `none` when the loop ran to its end.
+`break` can carry a value out of a loop. The loop then gives an option: `#some` of the value, or `#none` when the loop ran to its end.
 
 ```ruka
 let first_negative = for (number in numbers) {
@@ -1139,15 +1173,15 @@ outer: for (row in grid) {
 Loop variables cannot be changed unless the loop says `var`. Then the variable is the item itself, so changing it changes the array.
 
 ```ruka
-var scores = {1, 2, 3}
+var scores = [1, 2, 3]
 
-// scores is now {2, 4, 6}
+// scores is now [2, 4, 6]
 for (var score in scores) {
     score = score * 2
 }
 ```
 
-`var` in a pattern works the same way: `some(var count)` in a `match` changes the option that was matched.
+`var` in a pattern works the same way: `#some(var count)` in a `match` changes the option that was matched.
 
 #### Defer
 
@@ -1187,9 +1221,11 @@ defer {
 
 #### Parameter and result types
 
-A parameter's type is worked out from the function's body. When the body does not settle it, write the type.
+A parameter's type is worked out from the function's body, never from the calls to it.
 
 ```ruka
+const point = record { x: float, y: float }
+
 const double = (n) {
     // n is an int
     n * 2
@@ -1200,8 +1236,43 @@ const half = (x) {
     x * 0.5
 }
 
-const area = (w: float, h: float) {
+const across = (p) {
+    // p is a point, the one type here with an x
+    p.x
+}
+
+const sum = (numbers) {
+    // numbers is a [&]int, a view that takes any array of int
+    var total = 0
+
+    for (number in numbers) {
+        total = total + number
+    }
+
+    total
+}
+```
+
+| What the body does | What the parameter is |
+| --- | --- |
+| passes it where a type is known | that type |
+| uses its fields and methods | the one type your file names that has them all |
+| matches it, or compares it with tags | the one variant that has them all |
+| loops over it, or indexes it | a view, or a growable array for a `var` or `move` parameter |
+| uses it with a number | `int`, or `float` beside a number with a fraction |
+| uses it as an index | `int` |
+| adds it to text, or compares it with text | `strand`, or `string` for a `var` or `move` parameter |
+
+When the body does not settle it, it is an error, and you write the type.
+
+```ruka
+// error: the type of w cannot be told from how it is used
+const area = (w, h) {
     w * h
+}
+
+const volume = (w: float, h: float, d: float) {
+    w * h * d
 }
 ```
 
@@ -1233,16 +1304,16 @@ Arguments are passed in order. There are no named arguments and no default value
 ```ruka
 const label_options = record {
     name: string,
-    title: ?string = none,
+    title: ?string = #none,
     width: int = 80
 }
 
 const label = (options: label_options) {
-    if (some(title) = options.title) "{title} {options.name}" else options.name
+    if (#some(title) = options.title) "{title} {options.name}" else options.name
 }
 
-let plain = label({name = "Ruka"})
-let formal = label({title = "Dr.", name = "Ruka"})
+let plain = label({ name = "Ruka" })
+let formal = label({ title = "Dr.", name = "Ruka" })
 ```
 
 #### Trailing functions
@@ -1334,12 +1405,12 @@ What goes in the parentheses after a method's name decides how it uses the value
 | `(move self)` | uses the value up; see [Ownership](#ownership) |
 | `(point)` | belongs to the type `point` itself |
 
-Methods are declared in the same file as their type. When the file has several types that could fit, give `self` a type: `(self: point)`.
+Methods are declared in the same file as their type. A plain `self` belongs to the one type the file declares. When it declares several, give `self` a type: `(self: point)`.
 
 A constant can belong to a type in the same way as a function.
 
 ```ruka
-const origin (point) = point {x = 0.0, y = 0.0}
+const origin (point) = point { x = 0.0, y = 0.0 }
 
 let start = point.origin
 ```
@@ -1409,7 +1480,7 @@ A file often defines one main type, named `t`, together with its methods. From a
 const t = record { x: float, y: float }
 
 const new (t) = (x: float, y: float) {
-    t {x, y}
+    t { x, y }
 }
 
 const length (self) = () {
@@ -1464,7 +1535,7 @@ const grow (var self: circle) = (by: float) {
 }
 
 const new (circle) = (radius: float) {
-    circle {radius}
+    circle { radius }
 }
 ```
 
@@ -1483,7 +1554,7 @@ const total_area = (const t: shape, items: [&]t) {
     total
 }
 
-let circles = {circle.new(1.0), circle.new(2.0)}
+let circles = [circle.new(1.0), circle.new(2.0)]
 let area = total_area(circles)
 ```
 
@@ -1506,7 +1577,7 @@ Calling it with a type that does not fit is an error that says what is missing.
 
 ```ruka
 // error: int does not satisfy shape: it has no area
-let wrong = total_area([]int {1, 2})
+let wrong = total_area([]int [1, 2])
 ```
 
 #### Joining interfaces
@@ -1547,7 +1618,7 @@ const show = (const t: type, value: t) {
 An array of an interface type can hold values of different types.
 
 ```ruka
-let shapes: []shape = {circle_a, square_b}
+let shapes: []shape = [circle_a, square_b]
 
 for (item in shapes) {
     $println("{item.area()}")
@@ -1570,13 +1641,13 @@ Giving a type one of these methods makes the matching feature work on it.
 
 ```ruka
 const add (self) = (other: point) {
-    point {x = self.x + other.x, y = self.y + other.y}
+    point { x = self.x + other.x, y = self.y + other.y }
 }
 
 let sum = p + q
 ```
 
-Every type gets `eq` and `format` without writing them: two values are equal when their fields are equal, and a value prints as it would be written.
+Every type gets `eq` and `format` without writing them: two values are equal when their fields are equal, and a value prints as it would be written: `point { x = 1.0, y = 2.0 }`, `[1, 2, 3]`, `#circle(2.0)`.
 
 ### Errors in detail
 
@@ -1592,26 +1663,26 @@ const parse_error = variant {
 
 const parse_digit = (text: string): int!parse_error {
     if (text.len() == 0) {
-        return err(empty)
+        return #err(#empty)
     }
 
     let letter = text.runes().first()
 
     if (letter < '0' or letter > '9') {
-        return err(bad_digit(letter))
+        return #err(#bad_digit(letter))
     }
 
-    ok($cast(letter - '0'))
+    #ok($cast(int, letter) - $cast(int, '0'))
 }
 ```
 
 `!int` leaves the error type to be worked out from the body. `int!parse_error` states it.
 
-A function that returns `!void` and reaches its end has succeeded, so it does not write `ok`.
+A function that returns `!void` and reaches its end has succeeded, so it does not write `#ok`. To leave one early, write `return` or `return void`.
 
-#### Leaving out `some`, `ok`, and `err`
+#### Leaving out `#some`, `#ok`, and `#err`
 
-Where an option or a result is expected and its type is known, a plain value is wrapped for you: in `some` for an option, and in `ok` or `err` for a result, by which side its type fits. This works wherever the type is known: a declaration with a type, an argument, a field, an assignment, and what a function returns.
+Where an option or a result is expected and its type is known, a plain value is wrapped for you: in `#some` for an option, and in `#ok` or `#err` for a result, by which side its type fits. This works wherever the type is known: a declaration with a type, an argument, a field, an assignment, and what a function returns.
 
 ```ruka
 let count: ?int = 5
@@ -1626,27 +1697,27 @@ const half = (number: int): int!string {
 Only one layer is added, and a value that already fits is left alone.
 
 ```ruka
-// the outer none
-let missing: ??int = none
+// the outer #none
+let missing: ??int = #none
 
-// error: write some(12), which becomes some(some(12))
+// error: write #some(12), which becomes #some(#some(12))
 let nested: ??int = 12
 ```
 
-When a value could be either side of a result, write `ok` or `err` to say which. With `!T`, where the error type is worked out for you, a plain value is always the `ok` side, and errors are written `err(…)`.
+When a value could be either side of a result, write `#ok` or `#err` to say which. With `!T`, where the error type is worked out for you, a plain value is always the `#ok` side, and errors are written `#err(…)`.
 
 ```ruka
 const name_of = (id: int): string!string {
-    if (id < 0) return err("no such id")
+    if (id < 0) return #err("no such id")
 
-    // error: a string fits both sides here; write ok("guest")
+    // error: a string fits both sides here; write #ok("guest")
     "guest"
 }
 ```
 
 #### Passing errors on
 
-`?` after a result gives the value, or returns the error from the current function. On an option it returns `none`.
+`?` after a result gives the value, or returns the error from the current function. On an option it returns `#none`.
 
 ```ruka
 const std = $import("std")
@@ -1654,7 +1725,20 @@ const std = $import("std")
 const first_line = (path: string): !string {
     let text = std.files.open(path)?.read_all()?
 
-    ok(text.lines().first())
+    #ok(text.lines().first())
+}
+```
+
+A function that uses `?` does not have to write its result type. It gives a result, and its last value is wrapped in `#ok`. When the `?` is on an option, it gives an option, wrapped in `#some`.
+
+```ruka
+const std = $import("std")
+
+// gives a !int
+const size_of = (path: string) {
+    let text = std.files.read(path)?
+
+    text.len()
 }
 ```
 
@@ -1694,7 +1778,7 @@ let home = environment.get("HOME")!
 
 #### Panics
 
-A panic stops the program with a message and a stack trace. Overflow, an index out of range, and a failed `!` all panic, and `$panic("message")` does so directly. A panic cannot be caught, so use results for failures you expect.
+A panic stops the program with a message and a stack trace. Overflow, an index out of range, a failed `!`, and a function that calls itself without end all panic, and `$panic("message")` does so directly. A panic cannot be caught, so use results for failures you expect.
 
 ### Values and sharing
 
@@ -1703,13 +1787,13 @@ A panic stops the program with a message and a stack trace. Overflow, an index o
 Assigning a value copies it, whatever its type: numbers, strings, records, variants, arrays, and maps. Changing the copy does not change the original.
 
 ```ruka
-var a = point {x = 1.0, y = 2.0}
+var a = point { x = 1.0, y = 2.0 }
 var b = a
 
 // changes only b: a.x is still 1.0
 b.x = 9.0
 
-var first = {1, 2}
+var first = [1, 2]
 var second = first
 
 // changes only second: first still has 2 items
@@ -1723,7 +1807,7 @@ Copies are cheap: an array or a string is only really copied when one of the two
 Nothing reached through a `let` can be changed, including the items of an array. To get a version you can change, assign it to a `var`.
 
 ```ruka
-let fixed = {1, 2, 3}
+let fixed = [1, 2, 3]
 
 // error: fixed cannot be changed
 fixed.push(4)
@@ -1742,7 +1826,7 @@ const reset = (var p: point) {
     p.y = 0.0
 }
 
-var cursor = point {x = 3.0, y = 4.0}
+var cursor = point { x = 3.0, y = 4.0 }
 
 reset(var cursor)
 ```
@@ -1752,7 +1836,7 @@ reset(var cursor)
 `$ref(value)` makes a value that is shared wherever it is assigned or passed. Its type is written with `&`: a shared `point` is a `&point`. Fields and methods are used through it directly. Changing the value needs the name to be a `var`, as changing anything does. Two references are `==` when they share the same value.
 
 ```ruka
-var shared = $ref(point {x = 0.0, y = 0.0})
+var shared = $ref(point { x = 0.0, y = 0.0 })
 var other = shared
 
 // shared.x becomes 5.0 as well
@@ -1761,26 +1845,26 @@ other.x = 5.0
 
 ### Braces and lines
 
-Braces write both blocks and literals. Which one you get depends on where the `{` is.
+Braces write both blocks and records. Which one you get depends on where the `{` is.
 
 - After a function's parameters, after `if (…)`, `while (…)`, `for (…)`, `else`, `catch`, `defer`, and `errdefer`, it is a block.
-- After the `=>` of a match case, it is a literal if it has a comma in it, and a block otherwise.
-- Anywhere else, it is a literal.
+- After the `=>` of a match case, it is a record if it has a comma in it, and a block otherwise.
+- Anywhere else, it is a record.
 
 ```ruka
 const corner = (flipped: bool) {
     match (flipped) {
-        true => point {x = 1.0, y = 0.0},
+        true => point { x = 1.0, y = 0.0 },
         false => {
             $println("not flipped")
 
-            point {x = 0.0, y = 1.0}
+            point { x = 0.0, y = 1.0 }
         }
     }
 }
 ```
 
-Items in a literal, parameters, arguments, fields in a type, and match cases are separated by commas. A comma after the last one is allowed.
+Items in an array, fields, parameters, arguments, fields in a type, and match cases are separated by commas. A comma after the last one is allowed.
 
 Statements are separated by new lines. A line that starts with `.` or an operator carries on from the line above. A line that starts with `(`, `[`, or `{` begins a new statement.
 
@@ -1795,10 +1879,10 @@ What follows `return`, `break`, or `continue` belongs to it only on the same lin
 ```ruka
 const first_big = (numbers: [&]int) {
     for (number in numbers) {
-        if (number > 100) return some(number)
+        if (number > 100) return #some(number)
     }
 
-    none
+    #none
 }
 ```
 
@@ -1822,29 +1906,34 @@ const negated_double = (number: int) {
 
 ```ruka
 const math = $import("math.ruka")
-const {clamp, lerp} = $import("math.ruka")
+const { clamp, lerp } = $import("math.ruka")
 ```
 
 A [file-scope variable](#file-scope-variables) is reached through the import's name. It cannot be taken out by destructuring, since the new name would be a copy that no longer follows the variable.
 
 #### Packages
 
-A package is a folder with a `package.ruka` file that describes it. The file is a list of `const`s, each a plain value.
+A package is a folder with a `package.ruka` file that describes it, and its code in a folder named `src`. `ruka new shapes` makes one. The file is a list of `const`s, each a plain value.
 
 ```ruka
-const name = "shapes"
-const version = "0.1.0"
-
-const program = "src/main.ruka"
-const library = "src/shapes.ruka"
-
-const dependencies = {
-    {name = "geometry", git = "https://example.com/geometry", version = "1.2.0"},
-    {name = "units", path = "../units"}
+const package = {
+    name = "shapes",
+    version = "0.1.0",
+    ruka = #min("0.6.0")
 }
+
+const build = {
+    program = "src/main.ruka",
+    library = "src/shapes.ruka"
+}
+
+const dependencies = [
+    #git({ name = "geometry", url = "https://example.com/geometry", version = "1.2.0" }),
+    #path({ name = "units", folder = "../units" })
+]
 ```
 
-`program` is the file a program starts in, and `library` is the file other packages see. A package has either or both. A dependency is a git repository at an exact version, or a folder on your machine.
+`program` is the file a program starts in, and `library` is the file other packages see. A package has either or both. A dependency is a git repository at an exact version, or a folder on your machine. [Tools](./tools.md#packages) lists everything a package file can say.
 
 Other packages are imported by name.
 
@@ -1878,7 +1967,7 @@ These parts of `std` reach outside the program. The [standard library](./std.md)
 | `std.console.out`, `std.console.error` | a stream | standard output and standard error |
 | `stream.print(value)`, `stream.println(value)` | nothing | prints a value, as `$print` and `$println` do |
 | `std.console.input` | a source | standard input |
-| `source.read_line()` | `?string` | the next line, without its line end; `none` when there is nothing more to read |
+| `source.read_line()` | `?string` | the next line, without its line end; `#none` when there is nothing more to read |
 | `std.process.arguments()` | `[&]string` | what was written after the program's name |
 | `std.process.path()` | `string` | where the running program's own file is |
 | `std.process.exit(code)` | | ends the program now with an exit code |
@@ -1921,7 +2010,7 @@ const std = $import("std")
 const main = () {
     var count = 0
 
-    while (some(line) = std.console.input.read_line()) {
+    while (#some(line) = std.console.input.read_line()) {
         count = count + 1
     }
 
@@ -1931,7 +2020,7 @@ const main = () {
 
 #### The `ruka` tool
 
-`ruka check`, `ruka build`, and `ruka test` report errors, compile, and run tests. [Tools](./tools.md#the-ruka-tool) describes them, along with installing Ruka and setting up an editor.
+`ruka check`, `ruka build`, `ruka run`, and `ruka test` report errors, compile, run a program, and run tests. [Tools](./tools.md#the-ruka-tool) describes them, along with installing Ruka and setting up an editor.
 
 #### Doc comments
 
@@ -2023,7 +2112,7 @@ run_once(move cleanup)
 
 ```ruka
 const build_squares = () {
-    var table = {}
+    var table = []
 
     for (i in 0..16) {
         table.push(i * i)
@@ -2064,7 +2153,7 @@ const swap = (const t: type, var a: t, var b: t) {
 swap(int, var x, var y)
 ```
 
-A `const` argument can be left out when the other arguments settle it.
+A function with a `const` parameter writes the types of all its parameters. A `const` argument can be left out when the other arguments settle it.
 
 ```ruka
 const largest = (const t: type, a: t, b: t) {
@@ -2082,13 +2171,13 @@ Giving the parameter an [interface](#interfaces) as its type, in place of `type`
 A function that returns a type is how generic types are made. It declares the type and its methods, then returns the type.
 
 ```ruka
-const stack = (const t: type) {
+const stack = (const t: type): type {
     const stack = record {
         items: []t
     }
 
     const empty (stack) = () {
-        stack {items = {}}
+        stack { items = [] }
     }
 
     const push (var self) = (item: t) {
@@ -2117,7 +2206,7 @@ numbers.push(1)
 const describe = (const t: type, value: t) {
     var out = ""
 
-    const if (record_info(info) = $type_info(t)) {
+    const if (#record_info(info) = $type_info(t)) {
         const for (field in info.fields) {
             out = out + "{field.name} = {$field(value, field.name)} "
         }
@@ -2134,7 +2223,7 @@ const describe = (const t: type, value: t) {
 | Function | Gives |
 | --- | --- |
 | `$type_of(value)` | the type of a value |
-| `$type_info(t)` | a description of a type: `record_info` with its fields, `variant_info` with its tags, or `interface_info` with its members |
+| `$type_info(t)` | a description of a type: `#record_info` with its fields, `#variant_info` with its tags, or `#interface_info` with its members |
 | `$type(info)` | a type built from such a description |
 | `$field(value, name)` | a field, by a name known at compile time; on a variant, the value of a tag as an option |
 | `$error(message)` | a compile error with your message |
@@ -2210,7 +2299,7 @@ const warm_cache = (urls: [&]string) {
 
 ```ruka
 const fetch_all = (urls: [&]string) {
-    var requests = {}
+    var requests = []
 
     for (url in urls) {
         requests.push(async fetch_page(url))
@@ -2226,7 +2315,7 @@ Tasks of different types go in a record, and the results come back in a record w
 let user_request = async fetch_user(id)
 let posts_request = async fetch_posts(id)
 
-let loaded = $all({user = user_request, posts = posts_request})
+let loaded = $all({ user = user_request, posts = posts_request })
 
 $println("{loaded.user.name} has {loaded.posts.len()} posts")
 ```
@@ -2237,7 +2326,7 @@ $println("{loaded.user.name} has {loaded.posts.len()} posts")
 let primary = async fetch_page(url)
 let mirror = async fetch_page(mirror_url)
 
-if (ok(page) = $first({primary, mirror})) {
+if (#ok(page) = $first([primary, mirror])) {
     show(page)
 }
 ```
@@ -2248,20 +2337,20 @@ With a record of tasks, `$first` gives a variant that says which one finished.
 let incoming = async socket.receive()
 let typed = async keyboard.read_key()
 
-match ($first({message = incoming, key = typed})) {
-    message(text) => handle_message(text),
-    key(pressed) => handle_key(pressed)
+match ($first({ message = incoming, key = typed })) {
+    #message(text) => handle_message(text),
+    #key(pressed) => handle_key(pressed)
 }
 ```
 
-`$timeout` waits for a task for a number of milliseconds, and gives `none` if it takes longer.
+`$timeout` waits for a task for a number of milliseconds, and gives `#none` if it takes longer.
 
 ```ruka
 let request = async fetch_page(url)
 
 match ($timeout(request, 5000)) {
-    some(page) => show(page),
-    none => $println("timed out after five seconds")
+    #some(page) => show(page),
+    #none => $println("timed out after five seconds")
 }
 ```
 
@@ -2278,11 +2367,11 @@ The prelude is what every file can use without importing anything. Its types are
 | `bool` | `true` or `false` |
 | `string`, `rune` | text, and a single character |
 | `strand` | a part of a string, which reads its text |
-| `void` | no value |
+| `void` | no value; also written for the one value it has |
 | `never` | the result of a function that never returns |
 | `[]T`, `[N]T`, `[&]T` | growable array, fixed array, view |
-| `?T` | option: `some(value)` or `none` |
-| `!T`, `T!E` | result: `ok(value)` or `err(error)` |
+| `?T` | option: `#some(value)` or `#none` |
+| `!T`, `T!E` | result: `#ok(value)` or `#err(error)` |
 | `&T` | a shared value |
 | `[..]T` | a range such as `0..10` |
 | `async T` | a running call |
@@ -2314,10 +2403,9 @@ The prelude is what every file can use without importing anything. Its types are
 An extension adds features to the language for one kind of work. A package turns one on in its `package.ruka`.
 
 ```ruka
-{
-    name = "todo-app",
-    version = "0.1.0",
-    extensions = {"bloom"}
+const build = {
+    program = "src/main.ruka",
+    extensions = ["bloom"]
 }
 ```
 

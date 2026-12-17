@@ -41,12 +41,12 @@
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">name_of</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-operator">?</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> found <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">decode</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">catch</span> <span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-keyword">return</span> <span class="ruka-hl-type">none</span>
+        <span class="ruka-hl-keyword">return</span> <span class="ruka-hl-type">#none</span>
     <span class="ruka-hl-punctuation">}</span>
 
     <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>found<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">get</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"name"</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-function">text</span><span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">),</span>
-        <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-type">none</span>
+        <span class="ruka-hl-type">#text</span><span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-type">#some</span><span class="ruka-hl-punctuation">(</span>name<span class="ruka-hl-punctuation">),</span>
+        <span class="ruka-hl-keyword">else</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-type">#none</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="encode"><code>encode</code></h3>
@@ -55,17 +55,17 @@
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-keyword">let</span> members<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">std</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">member</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"name"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">text</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">)},</span>
-        <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"age"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">number</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">3.0</span><span class="ruka-hl-punctuation">)}</span>
-    <span class="ruka-hl-punctuation">}</span>
+    <span class="ruka-hl-keyword">let</span> members<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">std</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">member</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span>
+        <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"name"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">#text</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"Ruka"</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">},</span>
+        <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"age"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">#number</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">3.0</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">}</span>
+    <span class="ruka-hl-punctuation">]</span>
 
     <span class="ruka-hl-comment">// prints {"name":"Ruka","age":3}</span>
-    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">encode</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-function">object</span><span class="ruka-hl-punctuation">(</span>members<span class="ruka-hl-punctuation">)))</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">encode</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">#object</span><span class="ruka-hl-punctuation">(</span>members<span class="ruka-hl-punctuation">)))</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="get"><code>get</code></h3>
 <p><code>value.get(name: string): ?value</code></p>
-<p>The member of an object with that name. It is <code>none</code> when the object has none, or when the value is not an object.</p>
+<p>The member of an object with that name. It is <code>#none</code> when the object has none, or when the value is not an object.</p>
 </section>
 
 <nav class="pager" aria-label="Pages">

@@ -1,8 +1,8 @@
 # Tools
 
-Ruka comes with three tools. `rukaup` installs Ruka and keeps it up to date. `ruka` checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.
+Ruka is one tool, `ruka`. It checks, builds, and tests your code, manages packages, and installs new versions of itself. The editor plugins colour your code, show its errors as you type, and help you write it.
 
-This page describes version 0.5.0, which adds interfaces for functions that work on many types, types made by copying another, conversions between records, arrays built from a loop, and `ruka run`. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.
+This page describes version 0.6.0, which adds packages, finds more types for you, and writes arrays in brackets and tags with a `#`. [Coming from an older version](#coming-from-an-older-version) lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.
 
 ## Installing
 
@@ -12,12 +12,17 @@ Run this in a terminal:
 curl -fsSL https://raw.githubusercontent.com/ruka-lang/ruka/main/install.sh | sh
 ```
 
-It fetches the `rukaup` for your machine, which then installs the newest version of Ruka. Everything goes in the folder `~/.ruka`. On Linux, `curl` and `tar` must be installed, as they are on most systems.
+It asks two things, and pressing Enter picks the usual answer to each:
 
-At the end it prints a line to add to your shell's start file, which is `~/.zshrc` on macOS and usually `~/.bashrc` on Linux:
+- **Which version to install.** The latest, unless you type another.
+- **Whether to put `ruka` on your `PATH`.** It adds a line to your shell's start file, such as `~/.zshrc`. When there is no start file, it offers to create one, and does so only when you answer `y`.
+
+Everything else goes in the folder `~/.ruka`. On Linux, `curl` and `tar` must be installed, as they are on most systems.
+
+If you would rather add the line yourself, answer `n` and it is printed for you:
 
 ```sh
-export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"
+export PATH="$HOME/.ruka/current/bin:$PATH"
 ```
 
 Open a new terminal and check that it worked:
@@ -27,7 +32,7 @@ ruka version
 ```
 
 ```
-ruka 0.5.0
+ruka 0.6.0
 ```
 
 ### Another folder
@@ -42,54 +47,46 @@ export RUKA_HOME="$HOME/tools/ruka"
 
 Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start file.
 
-## rukaup
+## Versions of Ruka
 
-`rukaup` installs versions of Ruka, keeps several side by side, and decides which one `ruka` is.
+`ruka self` installs versions of Ruka, keeps several side by side, and says which one is in use.
 
 | Command | Does |
 | --- | --- |
-| `rukaup install` | installs the newest version |
-| `rukaup install 0.5.0` | installs that version |
-| `rukaup update` | installs the newest version and starts using it |
-| `rukaup default 0.5.0` | starts using a version that is installed |
-| `rukaup list` | shows the versions that are installed |
-| `rukaup remove 0.4.0` | removes a version |
-| `rukaup version` | prints the version of `rukaup` |
-| `rukaup help` | prints the commands |
+| `ruka self update` | installs the newest version and starts using it |
+| `ruka self install` | lists the versions you can install |
+| `ruka self install 0.6.0` | installs that version |
+| `ruka self use 0.6.0` | starts using a version that is installed |
+| `ruka self list` | shows the versions that are installed |
+| `ruka self remove 0.6.0` | removes a version that is not in use |
 
-### Versions
+Installing a version does not start using it, unless none is in use. `ruka self use` does. Versions before 0.6.0 cannot be installed this way.
 
-A version is three numbers, such as `0.5.0`. The first one you install is the one in use. Installing another does not change that; `rukaup default` does.
+### A version for each package
 
-```sh
-rukaup list
-```
+A package says in its [package file](#the-package-file) which versions of Ruka build it. When the version in use is not one of them, `ruka` uses the newest installed one that is, with nothing for you to do. When none is installed, it says which to install:
 
 ```
-0.4.0
-0.5.0 (in use)
+error: this package needs ruka 0.7.0 or newer, and this is 0.6.0
+  --> package.ruka:4:12
+   |
+ 4 |     ruka = #min("0.7.0")
+   |            ^^^^^^^^^^^^^
+   |
+help: install it with `ruka self install 0.7.0`: ruka uses it for this package once it is there
 ```
-
-`rukaup update` is the short way to move to the newest version: it installs it if needed and starts using it.
-
-Removing the version in use leaves none in use. Choose another with `rukaup default`.
 
 ### Where things are kept
 
 ```
 ~/.ruka/
-    bin/rukaup
     toolchains/
-        0.4.0/
-        0.5.0/
+        0.6.0/
     current
+    default
 ```
 
 Each version has its own folder under `toolchains`, holding `ruka` and the standard library. `current` points at the version in use, which is how `ruka` on your `PATH` is always that one.
-
-### Updating rukaup
-
-Run the install command again. It fetches the newest `rukaup` and leaves your installed versions as they are.
 
 ## The ruka tool
 
@@ -126,14 +123,21 @@ ruka build hello.ruka
 
 | Command | Does |
 | --- | --- |
+| `ruka new shapes` | makes a [package](#packages) in a new folder |
 | `ruka check hello.ruka` | reports the errors in a file and the files it imports, and writes nothing |
 | `ruka run hello.ruka` | compiles a program and runs it |
 | `ruka build hello.ruka` | compiles a program into `.ruka/build` |
 | `ruka build --target x86_64-linux hello.ruka` | compiles a program for another machine |
+| `ruka build --release hello.ruka` | compiles a program for others to use |
 | `ruka test hello.ruka` | runs the tests in a file |
 | `ruka test` | runs the tests in every file under `src` and `tests` |
+| `ruka add`, `ruka remove` | change what a package [depends on](#dependencies) |
+| `ruka self` | installs and changes [versions of Ruka](#versions-of-ruka) |
 | `ruka version` | prints the version |
+| `ruka help` | prints the commands |
 | `ruka lsp` | runs the language server, for an editor to talk to |
+
+In the folder of a package, `check`, `run` and `build` need no file: they work on the whole package.
 
 While a command works, a line in the terminal shows what it is doing, such as `checking 12 of 48 files`, and goes away when it is done.
 
@@ -148,6 +152,16 @@ ruka build --target x86_64-linux hello.ruka
 ```
 
 The program is written to `.ruka/build/x86_64-linux/hello`, ready to copy to that machine. The machines are `aarch64-macos`, `aarch64-linux` and `x86_64-linux`.
+
+### Debug builds and releases
+
+`ruka build`, `ruka run` and `ruka test` make debug builds, for working on a program. `--release` makes one for the people who will use it, in a folder of its own.
+
+```sh
+ruka build --release hello.ruka
+```
+
+The program is written to `.ruka/build/release/hello`. Both kinds hold the names of your functions, so a debugger such as `lldb` or `gdb` can show them, and both stop at an overflow or an index out of range. Add `--strip` to leave the names out of a release, which makes it a little smaller. For now that is the only difference; faster code for releases is planned.
 
 ### Errors
 
@@ -238,15 +252,131 @@ A program frees the memory it no longer uses by itself. It does so each time it 
 RUKA_GC=200 ./my_program
 ```
 
-### What is not here yet
+A function that calls itself without end runs out of stack, which stops the program:
 
-0.5.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet:
+```
+panic: the program ran out of stack, most often since a function calls itself without end
+```
 
-- **Packages.** The commands for them, `ruka new`, `ruka add` and `ruka remove`, come with them. Until then a command is given the file to work on.
+A program has the stack your system gives, usually 8 MB. A package that needs more can ask for it with [`stack_megabytes`](#the-package-file).
+
+## Packages
+
+A package is a folder that holds a program, code for others to use, or both. Use one for anything larger than a file.
+
+### A new package
+
+```sh
+ruka new shapes
+cd shapes
+ruka run
+```
+
+```
+Hello from shapes
+```
+
+It holds a file that describes the package, and the code in `src`:
+
+```
+shapes/
+    .gitignore
+    package.ruka
+    src/
+        main.ruka
+```
+
+`ruka new --library units` makes a package for others to import in place of a program.
+
+### The package file
+
+`package.ruka` is a list of `const`s, each a plain value.
+
+```ruka
+const package = {
+    name = "shapes",
+    version = "0.1.0",
+    ruka = #min("0.6.0")
+}
+
+const build = {
+    program = "src/main.ruka"
+}
+```
+
+`package` says what the package is. All three are needed.
+
+| Setting | Holds |
+| --- | --- |
+| `name` | the name of the package, and of its program |
+| `version` | three numbers, such as `"0.1.0"` |
+| `ruka` | the versions of Ruka that build it: `#min("0.6.0")` for that one and any newer, or `#exact("0.6.0")` for only that one |
+
+`build` says how it is built. Leave out what you do not need, but have a `program` or a `library`.
+
+| Setting | Holds |
+| --- | --- |
+| `program` | the file a program starts in |
+| `programs` | more than one program, as `[{ name = "draw", file = "src/draw.ruka" }]` |
+| `library` | the file whose declarations other packages can use |
+| `targets` | the machines `ruka build` builds for, as `["aarch64-macos", "x86_64-linux"]` |
+| `strip` | `true` to leave the names of functions out of releases |
+| `stack_megabytes` | how much stack its programs get, when the usual is not enough |
+| `step_limit` | how many steps code that runs at compile time may take |
+
+With `programs`, `ruka run draw` runs one by its name.
+
+### Dependencies
+
+A dependency is another package that yours uses. Add one from a git repository, or from a folder on your machine:
+
+```sh
+ruka add --git https://example.com/geometry
+ruka add --path ../units
+```
+
+`ruka add --git` takes the newest version; `--version 1.2.0` picks one. Both write the dependency in `package.ruka`:
+
+```ruka
+const dependencies = [
+    #git({ name = "geometry", url = "https://example.com/geometry", version = "1.2.0" }),
+    #path({ name = "units", folder = "../units" })
+]
+```
+
+Import it by its name to use what its library declares.
+
+```ruka
+const units = $import("units")
+
+const main = () {
+    $println("{units.add(2, 3)}")
+}
+```
+
+`ruka remove geometry` takes one out again. To move to a newer version, run `ruka add` again or change the number.
+
+Versions are exact, so a package never changes by itself. If two packages ask for different versions of a third, the newer is used when the two are compatible, which means the same first number, or before 1.0.0 the same first two. Otherwise it is an error.
+
+### The lock file
+
+When a package has git dependencies, `ruka` writes `lock.ruka` beside `package.ruka`. It records exactly which code was fetched, so everyone who builds your package gets the same. Commit it, and do not edit it.
+
+What is fetched is kept in the package's `.ruka` folder, which can be deleted at any time. Fetching needs `git`.
+
+### Sharing a package
+
+Give it a `library`, push it to a git repository with `package.ruka` at the top, and tag each version, as `v0.1.0`. Anyone who can read the repository can then add it.
+
+## What is not here yet
+
+0.6.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet:
+
 - **Tasks,** which are `async` and `await`.
 - **Arrays of an interface type,** and any other value whose type is an interface. An interface can be the type of a `const` parameter.
 - **Methods the language uses.** Writing `format`, `eq`, `compare`, `iter`, `add` or `cast` for a type does not change how it prints, compares, loops, adds or converts in this version. `for` goes over arrays and ranges.
-- **The methods of floats,** such as `sqrt`.
+- **The methods of floats,** such as `sqrt`, and some of those of strings and arrays, such as `split` and `map`.
+- **`|>`,** and `break` with a value.
 
 Using one of these gives an error, such as:
 
@@ -258,19 +388,62 @@ error: async is not built yet
    |               ^^^^^^^^^^^^^^^
 ```
 
-### Coming from an older version
+## Coming from an older version
 
-In 0.5.0, a method attached to another name for a type belongs to that name alone.
+### To 0.6.0
+
+Two changes of syntax touch most files. `ruka check` finds each place, and its errors show what to write.
+
+| Before | Now |
+| --- | --- |
+| `{1, 2, 3}` | `[1, 2, 3]` |
+| `{x * x for (x in 0..5)}` | `[x * x for (x in 0..5)]` |
+| `let {first, second} = numbers` | `let [first, second] = numbers` |
+| `some(x)`, `none`, `ok(x)`, `err(e)` | `#some(x)`, `#none`, `#ok(x)`, `#err(e)` |
+| `circle(2.0)`, for a tag without its type | `#circle(2.0)` |
+
+```
+error: an array is written in brackets
+  --> old.ruka:3:13
+   |
+ 3 |     let y = { 1, 2 }
+   |             ^^^^^^^^
+   |
+help: write [1, 2]
+```
+
+A tag after its type, as `shape.circle(2.0)`, stays as it was, and so do the tags listed in a `variant`.
+
+These change too:
+
+- **`rukaup` is gone.** Run the [install command](#installing) again: it installs 0.6.0, removes `rukaup`, and puts the new folder on your `PATH`. Then take the old line, the one with `.ruka/bin`, out of your shell's start file. `ruka self` does what `rukaup` did.
+- **Braces are always a record.** `{ quot, rem }` was an array where nothing said otherwise, and is now a record with those fields. Write `[quot, rem]` for the array.
+- **Printed values look as they are written:** `[1, 2, 3]`, `point { x = 1, y = 2 }` and `#circle(2.0)`. Code that printed a tag to get its name now gets the `#` as well; use a `match` to write the name.
+- **The type of a `const` parameter is always written:** `(const t: type, x: t)`, where `(const t, x: t)` was allowed.
+- **A function that uses `?` and has no written result** wraps its last value in `#ok`. Where the error was a string, a string at the end was taken as the error. Write `#err(…)` for an error.
+- **A parameter that is only compared with text, or added to it,** is now a `strand` and not a `string`. Write `string` where you need one.
+- **An `if` without an `else`** can no longer be used as a value.
+- **Some mistakes are found sooner:** a number used as an index and then as a float, or an operator used on a parameter that turns out to be a string.
+- **A function that returns `!int` but never fails** can no longer be passed where `() -> int!string` is wanted. Write that type as its result.
+- **On Linux, glibc 2.35 or newer is needed.** Debian 11 and Ubuntu 20.04 are older.
+
+### To 0.5.0
+
+A method attached to another name for a type belongs to that name alone.
 
 - **The name becomes a type of its own.** After `const meters = f64`, a method declared with `(self: meters)` makes `meters` a copy of `f64`, where it used to add the method to `f64` itself. A value that is already an `f64` has to be converted with `$cast`, and the error is `expected an f64, found a meters` or the other way about.
 - **A method cannot be added to a type from elsewhere by its own name,** as `(self: string)`. Give the type a name in your file, and attach the method to that.
 - **`takes_self` is gone** from what `$type_info` gives for a method. The method's type says it: `(circle) () -> f64`.
 
-Since 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a `var` parameter, or make a [reference](./reference.md) with `$ref`.
+### To 0.4.0
+
+Assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a `var` parameter, or make a [reference](./reference.md) with `$ref`.
 
 - **`clone()` is gone.** Assigning copies, so `var copy = items` does what `items.clone()` did. A view is copied into an array with `to_array()`. A call of `clone()` is the error `[]int has no method named clone`.
 - **A part of a string is a `strand`.** `text[0..5]` and `text.trim()` give one, and a strand is not a string. Where a string is wanted, write `.to_string()` to copy it into one; the error says so.
 - **A view only reads.** Changing the items of an array through a view is done with a `var` view parameter.
+
+### To 0.3.0
 
 0.3.0 finished the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.
 
@@ -288,14 +461,19 @@ Two of them changed their meaning. `[]int` was a view and is now a growable arra
 
 ### The language server
 
-`ruka lsp` is a language server: a program an editor starts to learn about your code. The plugins below start it for you when `ruka` is on your `PATH`. It gives an editor four things:
+`ruka lsp` is a language server: a program an editor starts to learn about your code. The plugins below start it for you when `ruka` is on your `PATH`. It gives an editor:
 
-- **Errors as you type.** The same errors `ruka check` reports, in every file you have open.
+- **Errors as you type.** The same errors `ruka check` reports. In a package, they are shown for every file in it, so a change that breaks another file shows there at once.
 - **Go to definition.** Jump from a name to where it is declared, in your files or in the standard library. A method used through an interface leads to where the interface lists it.
+- **Find references.** List everywhere a name is used, in the whole package.
+- **Rename.** Change a name everywhere it is used. A rename that would change what the code means is refused, with the reason. Names inside strings and comments are left alone.
+- **Completion.** After a `.`, the fields and methods of a value, or what a type or a file has. After a `#`, the tags that fit. Inside a record, the fields not written yet.
 - **Hover.** See a name's type, and its doc comment when it has one. A type shows how it is declared, a method used through an interface shows what the interface lists, and the functions, types and methods that come with the language say what they do.
 - **Inlay hints.** Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.
 
 Each kind of hint can be switched off in the editor's settings for the server, which are `inlayHints.types`, `inlayHints.parameterTypes`, `inlayHints.patterns` and `inlayHints.parameterNames`. Each is on unless it is set to `false`.
+
+A package is checked with the version of Ruka its package file asks for. After changing that, restart the server.
 
 Any editor that speaks the Language Server Protocol can use it by running `ruka lsp` for files that end in `.ruka`.
 
@@ -315,7 +493,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 }
 ```
 
-Opening a Ruka file starts the language server. `gd` goes to where a name is declared, `K` shows its type and doc comment, and inlay hints are shown in the file.
+Opening a Ruka file starts the language server. `gd` goes to where a name is declared, `K` shows its type and doc comment, and inlay hints are shown in the file. Neovim's own keys do the rest: `grr` lists the references of a name, and `grn` renames it. Completion comes from the server, so it works with a completion plugin such as [nvim-cmp](https://github.com/hrsh7th/nvim-cmp), or with `Ctrl-X Ctrl-O`.
 
 `:RukaBuild` builds the highlighting again after an update to the plugin.
 

@@ -6,7 +6,7 @@ The Ruka website (Bun + SvelteKit 5 + TypeScript). It is written for people lear
 
 - `content/reference.md` — the reference. Its three `##` headings are the sections, each shown as its own page; `###` and `####` headings are the entries listed in the sidebar.
 - `content/std.md` — the standard library. Each `##` heading is a module, shown as its own page; its `###` headings (values, types, functions) and their `####` entries are listed in the sidebar. It lists what the released version ships.
-- `content/tools.md` — the tools page: installing, `rukaup`, the `ruka` tool, and the editor plugins. It describes the released version, so its commands and output are what that version does.
+- `content/tools.md` — the tools page: installing, the versions of Ruka, the `ruka` tool, packages, and the editor plugins. It describes the released version, so its commands and output are what that version does.
 - `content/bloom.md`, `content/root.md` — short introductions to the extensions, linked from the end of the reference.
 - `content/home.ts` — the landing page's snippets and examples, with each example's output written out.
 - The grammar page is the one copy of the spec: it is generated from `../ruka/docs/grammar.md`.

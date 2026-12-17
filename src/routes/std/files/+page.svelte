@@ -33,9 +33,9 @@
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"notes.txt"</span><span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
-        <span class="ruka-hl-type">ok</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
-        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>not_found<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"there are no notes yet"</span><span class="ruka-hl-punctuation">),</span>
-        <span class="ruka-hl-type">err</span><span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"could not read the notes: </span><span class="ruka-hl-punctuation">{</span>problem<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+        <span class="ruka-hl-type">#ok</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
+        <span class="ruka-hl-type">#err</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">#not_found</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"there are no notes yet"</span><span class="ruka-hl-punctuation">),</span>
+        <span class="ruka-hl-type">#err</span><span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"could not read the notes: </span><span class="ruka-hl-punctuation">{</span>problem<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
     <span class="ruka-hl-punctuation">}</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="read_bytes"><code>read_bytes</code></h3>
@@ -68,6 +68,9 @@
 <h3 id="remove"><code>remove</code></h3>
 <p><code>std.files.remove(path: string): void!error</code></p>
 <p>Removes a file or a link, or a folder that holds nothing.</p>
+<h3 id="remove_folder"><code>remove_folder</code></h3>
+<p><code>std.files.remove_folder(path: string): void!error</code></p>
+<p>Removes a folder and everything in it. A link is removed itself, and what it stands for is left. A folder that is not there is left alone.</p>
 <h3 id="link"><code>link</code></h3>
 <p><code>std.files.link(target: string, path: string): void!error</code></p>
 <p>Makes a link at <code>path</code> that stands for what is at <code>target</code>. A target that is not a full path is found from the folder the link is in.</p>

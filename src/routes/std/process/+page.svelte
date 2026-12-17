@@ -11,6 +11,12 @@
 <h2 id="types">Types</h2>
 <h3 id="error"><code>error</code></h3>
 <p>Why a program could not be run. It is the same type as <code>std.files.error</code>.</p>
+<h3 id="ending"><code>ending</code></h3>
+<p>How a program ended: its exit code, and what it printed to standard output.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-type">ending</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">record</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-property">code</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-property">text</span><span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span>
+<span class="ruka-hl-punctuation">}</span>`} />
 </section>
 <section id="functions">
 <h2 id="functions">Functions</h2>
@@ -33,7 +39,7 @@
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="variable"><code>variable</code></h3>
 <p><code>std.process.variable(name: string): ?string</code></p>
-<p>What a variable of the program's environment holds, or <code>none</code> when it is not set.</p>
+<p>What a variable of the program's environment holds, or <code>#none</code> when it is not set.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">let</span> home <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">variable</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"HOME"</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">or</span> <span class="ruka-hl-string">"/"</span>`} />
 <h3 id="path"><code>path</code></h3>
 <p><code>std.process.path(): string</code></p>
@@ -47,9 +53,19 @@
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-keyword">let</span> code <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">run</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/bin/ls"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-string">"-l"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-string">"."</span><span class="ruka-hl-punctuation">})</span><span class="ruka-hl-operator">?</span>
+    <span class="ruka-hl-keyword">let</span> code <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">run</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/bin/ls"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-string">"-l"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-string">"."</span><span class="ruka-hl-punctuation">])</span><span class="ruka-hl-operator">?</span>
 
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"ls ended with code </span><span class="ruka-hl-punctuation">{</span>code<span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<h3 id="output"><code>output</code></h3>
+<p><code>std.process.output(path: string, arguments: [&amp;]string): ending!error</code></p>
+<p>Runs a program as <code>run</code> does, and gives what it printed to standard output along with its exit code. What it prints to standard error goes where this program's does.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">let</span> found <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">output</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/bin/date"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">[])</span><span class="ruka-hl-operator">?</span>
+
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"it is </span><span class="ruka-hl-punctuation">{</span>found<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">text</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">trim</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 </section>
 

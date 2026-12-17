@@ -97,6 +97,10 @@
 							"title": "Primary expressions"
 						},
 						{
+							"href": "#tags",
+							"title": "Tags"
+						},
+						{
 							"href": "#data-literals",
 							"title": "Data literals"
 						},
@@ -291,13 +295,13 @@
 <p>A function body is always a block. <code>if</code>, <code>while</code>, <code>for</code>, and <code>catch</code> take a <code>branch</code>. <code>=&gt;</code> appears only in match arms.</p>
 <CodeBlock html={`<span class="ruka-hl-function">branch</span>        <span class="ruka-hl-keyword">::=</span>  block
                <span class="ruka-hl-operator">|</span>   expr`} />
-<p>Braces are a block or a data literal, decided by where they appear:</p>
+<p>Braces are a block or a record literal, decided by where they appear:</p>
 <ul>
 <li>After a function signature, after the head of <code>if</code>, <code>while</code>, or <code>for</code>, after <code>else</code>, and after <code>catch</code>, a <code>&#123;</code> starts a block.</li>
-<li>After the <code>=&gt;</code> of a match arm, braces that contain a top-level comma are a data literal; otherwise they are a block.</li>
-<li>Everywhere else, including at the start of a statement, a <code>&#123;</code> starts a data literal.</li>
+<li>After the <code>=&gt;</code> of a match arm, braces that contain a top-level comma are a record literal; otherwise they are a block.</li>
+<li>Everywhere else, including at the start of a statement, a <code>&#123;</code> starts a record literal.</li>
 </ul>
-<p><code>&#123;&#125;</code> is both the empty block and the empty literal.</p>
+<p><code>&#123;&#125;</code> is both the empty block and the record literal that gives no field. An array literal is in brackets, so nothing else is in braces.</p>
 <h3 id="types">Types</h3>
 <p>Types are compile-time expressions; any compile-time expression yielding a <code>type</code> is valid in type position, including calls such as <code>list(int)</code> and <code>$uint(8)</code>. A type made from another type by the prelude has its own syntax, so a call in a type is always to a function a program or a package declares, or to a prelude function.</p>
 <CodeBlock html={`<span class="ruka-hl-function">type</span>          <span class="ruka-hl-keyword">::=</span>  type-and
@@ -467,6 +471,7 @@
 <h3 id="primary-expressions">Primary expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">primary</span>       <span class="ruka-hl-keyword">::=</span>  literal
                <span class="ruka-hl-operator">|</span>   identifier
+               <span class="ruka-hl-operator">|</span>   bare-tag
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"self"</span>
                <span class="ruka-hl-operator">|</span>   prelude-name
                    <span class="ruka-hl-comment">-- usually called: $println("hi")</span>
@@ -493,34 +498,36 @@
                <span class="ruka-hl-operator">|</span>   char-lit
                <span class="ruka-hl-operator">|</span>   string-lit
                <span class="ruka-hl-operator">|</span>   multiline-lit`} />
+<h3 id="tags">Tags</h3>
+<CodeBlock html={`<span class="ruka-hl-function">bare-tag</span>      <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"#"</span> identifier
+                   <span class="ruka-hl-comment">-- a tag without its type: #empty, and #circle(2.0) as the</span>
+                   <span class="ruka-hl-comment">-- callee of a call. There is no space after the "#"</span>`} />
 <h3 id="data-literals">Data literals</h3>
-<CodeBlock html={`<span class="ruka-hl-function">data-lit</span>      <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"{"</span> data-items<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"{"</span> comprehension <span class="ruka-hl-string">"}"</span>
+<CodeBlock html={`<span class="ruka-hl-function">data-lit</span>      <span class="ruka-hl-keyword">::=</span>  record-lit <span class="ruka-hl-operator">|</span> array-lit
+
+<span class="ruka-hl-function">record-lit</span>    <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"{"</span> <span class="ruka-hl-operator">(</span> field-item <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> field-item <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
+<span class="ruka-hl-function">field-item</span>    <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-string">"="</span> expr
+               <span class="ruka-hl-operator">|</span>   identifier
+                   <span class="ruka-hl-comment">-- short for "name = name"</span>
+
+<span class="ruka-hl-function">array-lit</span>     <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-operator">(</span> expr <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> expr <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"]"</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> comprehension <span class="ruka-hl-string">"]"</span>
 
 <span class="ruka-hl-function">comprehension</span> <span class="ruka-hl-keyword">::=</span>  expr <span class="ruka-hl-string">"for"</span> <span class="ruka-hl-string">"("</span> <span class="ruka-hl-operator">(</span> pattern <span class="ruka-hl-string">"in"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span> expr <span class="ruka-hl-string">")"</span> comp-filter<span class="ruka-hl-operator">?</span>
                    <span class="ruka-hl-comment">-- builds an array: the first expr once for each item</span>
 <span class="ruka-hl-function">comp-filter</span>   <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"if"</span> <span class="ruka-hl-string">"("</span> expr <span class="ruka-hl-string">")"</span>
                    <span class="ruka-hl-comment">-- keeps only the items for which the condition holds</span>
 
-<span class="ruka-hl-function">data-items</span>    <span class="ruka-hl-keyword">::=</span>  data-item <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">","</span> data-item <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-string">","</span><span class="ruka-hl-operator">?</span>
-<span class="ruka-hl-function">data-item</span>     <span class="ruka-hl-keyword">::=</span>  identifier <span class="ruka-hl-string">"="</span> expr
-                   <span class="ruka-hl-comment">-- record field</span>
-               <span class="ruka-hl-operator">|</span>   expr
-                   <span class="ruka-hl-comment">-- an array element, or a record field shorthand</span>
-                   <span class="ruka-hl-comment">-- a literal is a record or an array; which is decided by its</span>
-                   <span class="ruka-hl-comment">-- type prefix or result location. A bare identifier item is a</span>
-                   <span class="ruka-hl-comment">-- field shorthand in a record literal and an element in an</span>
-                   <span class="ruka-hl-comment">-- array literal.</span>
-
 <span class="ruka-hl-function">type-prefix-lit</span>
-              <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
-                   <span class="ruka-hl-comment">-- []u8 {…}, [] {…}: a dynamic array</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
-                   <span class="ruka-hl-comment">-- [3]int {…}</span>
-               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"_"</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> data-lit
-                   <span class="ruka-hl-comment">-- [_] {…}, [_]int {…}: a fixed array whose length is the</span>
+              <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"]"</span> type-prefix array-lit
+                   <span class="ruka-hl-comment">-- []u8 […]: a dynamic array</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> expr <span class="ruka-hl-string">"]"</span> type-prefix array-lit
+                   <span class="ruka-hl-comment">-- [3]int […]</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"["</span> <span class="ruka-hl-string">"_"</span> <span class="ruka-hl-string">"]"</span> type-prefix<span class="ruka-hl-operator">?</span> array-lit
+                   <span class="ruka-hl-comment">-- [_] […], [_]int […]: a fixed array whose length is the</span>
                    <span class="ruka-hl-comment">-- number of items</span>`} />
-<p>A record type prefix is a postfix <code>data-lit</code> on a type expression: <code>point &#123;x = 1.0&#125;</code>, <code>list(int) &#123;…&#125;</code>. Spaces may separate the prefix from its literal, but the <code>&#123;</code> must be on the same line: a <code>&#123;</code> on a new line starts a new statement.</p>
+<p>Brackets with one item, or none, are the start of an array's type when a type follows them on the same line, as in <code>[3]u8</code> and <code>[]string</code>, and an array literal otherwise. <code>[&amp;]</code> and <code>[_]</code> always start a type.</p>
+<p>A record type prefix is a postfix <code>record-lit</code> on a type expression: <code>point &#123; x = 1.0 &#125;</code>, <code>list(int) &#123; … &#125;</code>. Spaces may separate the prefix from its literal, but both must be on the same line: a <code>&#123;</code> or a <code>[</code> on a new line starts a new statement. After an expression, a <code>[</code> on the same line is an index, so the name of an array type is not a prefix.</p>
 <h3 id="function-expressions">Function expressions</h3>
 <CodeBlock html={`<span class="ruka-hl-function">function-expr</span> <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"("</span> param-list<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">")"</span> type-annot<span class="ruka-hl-operator">?</span> block
 
@@ -574,10 +581,13 @@
                <span class="ruka-hl-operator">|</span>   literal
                <span class="ruka-hl-operator">|</span>   range-pattern
                <span class="ruka-hl-operator">|</span>   pattern-qual<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"{"</span> pattern-items<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"}"</span>
-                   <span class="ruka-hl-comment">-- record or array; a qualifier distributes</span>
-               <span class="ruka-hl-operator">|</span>   identifier <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"."</span> identifier <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">*</span> <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"("</span> pattern <span class="ruka-hl-string">")"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span>
-                                                         <span class="ruka-hl-comment">-- variant tag with</span>
-                                                         <span class="ruka-hl-comment">-- optional payload</span>
+                   <span class="ruka-hl-comment">-- record; a qualifier distributes</span>
+               <span class="ruka-hl-operator">|</span>   pattern-qual<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"["</span> pattern-items<span class="ruka-hl-operator">?</span> <span class="ruka-hl-string">"]"</span>
+                   <span class="ruka-hl-comment">-- array; a qualifier distributes</span>
+               <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"#"</span> identifier <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"("</span> pattern <span class="ruka-hl-string">")"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span>
+                   <span class="ruka-hl-comment">-- variant tag without its type, with optional payload</span>
+               <span class="ruka-hl-operator">|</span>   identifier <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"."</span> identifier <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">+</span> <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">"("</span> pattern <span class="ruka-hl-string">")"</span> <span class="ruka-hl-operator">)</span><span class="ruka-hl-operator">?</span>
+                   <span class="ruka-hl-comment">-- variant tag through its type, with optional payload</span>
                <span class="ruka-hl-operator">|</span>   <span class="ruka-hl-string">"("</span> pattern <span class="ruka-hl-string">")"</span>
 
 <span class="ruka-hl-function">pattern-qual</span>  <span class="ruka-hl-keyword">::=</span>  <span class="ruka-hl-string">"var"</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"local"</span>
@@ -588,6 +598,6 @@
                    <span class="ruka-hl-comment">-- and "name as p" matches that field against p</span>
 
 <span class="ruka-hl-function">range-pattern</span> <span class="ruka-hl-keyword">::=</span>  literal<span class="ruka-hl-operator">?</span> <span class="ruka-hl-operator">(</span> <span class="ruka-hl-string">".."</span> <span class="ruka-hl-operator">|</span> <span class="ruka-hl-string">"..="</span> <span class="ruka-hl-operator">)</span> literal<span class="ruka-hl-operator">?</span>`} />
-<p>A bare identifier in pattern position binds a new name, unless the matched type is a variant with a payload-less tag of that name.</p>
+<p>A bare identifier in pattern position binds a new name. One that is a tag of the matched value's type is an error, as the tag is written with a <code>#</code>.</p>
 </section>
 </DocsShell>

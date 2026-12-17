@@ -16,7 +16,7 @@ export const snippets = {
 	inference: `\
 let name = "Ruka"
 let answer = 42
-var scores = {}
+var scores = []
 
 // scores becomes a []int
 scores.push(answer)
@@ -64,20 +64,20 @@ const read_port = (path: string): !int {
 let port = read_port("port.txt") catch 8080`,
 
 	patterns: `\
-let {x, y} = point
-let {quot, rem} = divmod(7, 2)
+let { x, y } = point
+let { quot, rem } = divmod(7, 2)
 
-if (some(name) = lookup(id)) {
+if (#some(name) = lookup(id)) {
     $println("hello, {name}")
 }
 
 // rows that failed are skipped
-for (ok(row) in rows) {
+for (#ok(row) in rows) {
     handle(row)
 }`,
 
 	compileTime: `\
-const stack = (const t: type) {
+const stack = (const t: type): type {
     const stack = record {
         items: []t
     }
@@ -93,7 +93,7 @@ const stack = (const t: type) {
     stack
 }
 
-var numbers: stack(int) = {items = {}}
+var numbers: stack(int) = { items = [] }
 
 numbers.push(1)
 numbers.push(2)`,
@@ -157,26 +157,26 @@ const expr = variant {
 
 const evaluate = (e: expr): float {
     match (e) {
-        number(value) => value,
-        add({left, right}) => evaluate(left) + evaluate(right),
-        multiply({left, right}) => evaluate(left) * evaluate(right),
-        negate(inner) => -evaluate(inner)
+        #number(value) => value,
+        #add({ left, right }) => evaluate(left) + evaluate(right),
+        #multiply({ left, right }) => evaluate(left) * evaluate(right),
+        #negate(inner) => -evaluate(inner)
     }
 }
 
 const show = (e: expr): string {
     match (e) {
-        number(value) => "{value}",
-        add({left, right}) => "({show(left)} + {show(right)})",
-        multiply({left, right}) => "{show(left)} * {show(right)}",
-        negate(inner) => "-{show(inner)}"
+        #number(value) => "{value}",
+        #add({ left, right }) => "({show(left)} + {show(right)})",
+        #multiply({ left, right }) => "{show(left)} * {show(right)}",
+        #negate(inner) => "-{show(inner)}"
     }
 }
 
 const main = () {
-    let tree: expr = multiply({
-        left = add({left = number(1.0), right = number(2.0)}),
-        right = negate(number(4.0))
+    let tree = #multiply({
+        left = #add({ left = #number(1.0), right = #number(2.0) }),
+        right = #negate(#number(4.0))
     })
 
     $println("{show(tree)} = {evaluate(tree)}")
@@ -193,26 +193,26 @@ const parse_setting = (line: string): setting!string {
     let parts = line.split("=")
 
     if (parts.len() != 2) {
-        return err("expected key = value, got '{line}'")
+        return #err("expected key = value, got '{line}'")
     }
 
     let key = parts[0].trim()
     let text = parts[1].trim()
 
     let value = text.parse_int() catch {
-        return err("'{text}' is not a number")
+        return #err("'{text}' is not a number")
     }
 
-    ok({key, value})
+    #ok({ key, value })
 }
 
 const main = () {
-    let lines = {"width = 800", "height = tall", "fullscreen"}
+    let lines = ["width = 800", "height = tall", "fullscreen"]
 
     for (line in lines) {
         match (parse_setting(line)) {
-            ok(parsed) => $println("{parsed.key} is {parsed.value}"),
-            err(message) => $println("skipped: {message}")
+            #ok(parsed) => $println("{parsed.key} is {parsed.value}"),
+            #err(message) => $println("skipped: {message}")
         }
     }
 }`,
@@ -235,11 +235,11 @@ const download = (name: string, milliseconds: int) {
 
 const main = () {
     // all three run at once
-    let downloads = {
+    let downloads = [
         async download("logo.png", 300),
         async download("index.html", 100),
         async download("app.wasm", 200)
-    }
+    ]
 
     for (result in $all(downloads)) {
         $println("finished {result}")
@@ -248,8 +248,8 @@ const main = () {
     let video = async download("video.mp4", 5000)
 
     match ($timeout(video, 1000)) {
-        some(result) => $println("finished {result}"),
-        none => $println("gave up on video.mp4 after a second")
+        #some(result) => $println("finished {result}"),
+        #none => $println("gave up on video.mp4 after a second")
     }
 }`,
 		output: `\

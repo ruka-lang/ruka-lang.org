@@ -217,6 +217,10 @@
 						{
 							"href": "/reference/the-language-in-detail#inline-records",
 							"title": "Inline records"
+						},
+						{
+							"href": "/reference/the-language-in-detail#records-without-a-name-in-front",
+							"title": "Records without a name in front"
 						}
 					]
 				},
@@ -370,7 +374,7 @@
 						},
 						{
 							"href": "/reference/the-language-in-detail#leaving-out-some-ok-and-err",
-							"title": "Leaving out some, ok, and err"
+							"title": "Leaving out #some, #ok, and #err"
 						},
 						{
 							"href": "/reference/the-language-in-detail#passing-errors-on",

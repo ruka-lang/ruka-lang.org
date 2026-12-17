@@ -114,7 +114,7 @@ const main = () {
 
 `source.read_line(): ?string`
 
-The next line, without the line end that closes it. It is `none` when there is nothing more to read.
+The next line, without the line end that closes it. It is `#none` when there is nothing more to read.
 
 ```ruka
 const std = $import("std")
@@ -122,7 +122,7 @@ const std = $import("std")
 const main = () {
     var count = 0
 
-    while (some(line) = std.console.input.read_line()) {
+    while (#some(line) = std.console.input.read_line()) {
         count = count + 1
     }
 
@@ -179,9 +179,9 @@ const std = $import("std")
 
 const main = () {
     match (std.files.read("notes.txt")) {
-        ok(text) => $println(text),
-        err(not_found) => $println("there are no notes yet"),
-        err(problem) => $println("could not read the notes: {problem}")
+        #ok(text) => $println(text),
+        #err(#not_found) => $println("there are no notes yet"),
+        #err(problem) => $println("could not read the notes: {problem}")
     }
 }
 ```
@@ -239,6 +239,12 @@ const main = (): !void {
 `std.files.remove(path: string): void!error`
 
 Removes a file or a link, or a folder that holds nothing.
+
+#### `remove_folder`
+
+`std.files.remove_folder(path: string): void!error`
+
+Removes a folder and everything in it. A link is removed itself, and what it stands for is left. A folder that is not there is left alone.
 
 #### `link`
 
@@ -308,12 +314,12 @@ const std = $import("std")
 
 const name_of = (text: string): ?string {
     let found = std.json.decode(text) catch (problem) {
-        return none
+        return #none
     }
 
     match (found.get("name")?) {
-        text(name) => some(name),
-        else => none
+        #text(name) => #some(name),
+        else => #none
     }
 }
 ```
@@ -328,13 +334,13 @@ A value as JSON text, with no blanks in it. A whole number is written with no fr
 const std = $import("std")
 
 const main = () {
-    let members: []std.json.member = {
-        {name = "name", value = text("Ruka")},
-        {name = "age", value = number(3.0)}
-    }
+    let members: []std.json.member = [
+        { name = "name", value = #text("Ruka") },
+        { name = "age", value = #number(3.0) }
+    ]
 
     // prints {"name":"Ruka","age":3}
-    $println(std.json.encode(object(members)))
+    $println(std.json.encode(#object(members)))
 }
 ```
 
@@ -342,7 +348,7 @@ const main = () {
 
 `value.get(name: string): ?value`
 
-The member of an object with that name. It is `none` when the object has none, or when the value is not an object.
+The member of an object with that name. It is `#none` when the object has none, or when the value is not an object.
 
 ## std.map
 
@@ -361,7 +367,7 @@ const main = () {
     ages.set("ana", 31)
     ages.set("bo", 27)
 
-    // some(31)
+    // #some(31)
     $println("{ages.get("ana")}")
 }
 ```
@@ -381,19 +387,19 @@ A map with no keys.
 A map of what `values` holds: an array of records with the fields `key` and `value`, or, for a map whose keys are strings, a record whose field names are the keys.
 
 ```ruka
-let names = std.map(int, string).from({
-    {key = 1, value = "one"},
-    {key = 2, value = "two"}
-})
+let names = std.map(int, string).from([
+    { key = 1, value = "one" },
+    { key = 2, value = "two" }
+])
 
-let scores = std.map(string, int).from({dave = 35, george = 27})
+let scores = std.map(string, int).from({ dave = 35, george = 27 })
 ```
 
 #### `get`
 
 `map.get(key: K): ?V`
 
-The value a key is set to, or `none` when it is not set.
+The value a key is set to, or `#none` when it is not set.
 
 #### `set`
 
@@ -405,7 +411,7 @@ Sets a key to a value, in place of any value it had. The map has to be a `var`.
 
 `map.remove(key: K): ?V`
 
-Removes a key, and gives the value it had, or `none` when it was not set. The map has to be a `var`.
+Removes a key, and gives the value it had, or `#none` when it was not set. The map has to be a `var`.
 
 #### `has`
 
@@ -481,6 +487,17 @@ The running program: what it was started with, and how it ends.
 
 Why a program could not be run. It is the same type as `std.files.error`.
 
+#### `ending`
+
+How a program ended: its exit code, and what it printed to standard output.
+
+```ruka
+const ending = record {
+    code: int,
+    text: string
+}
+```
+
 ### Functions
 
 #### `arguments`
@@ -510,7 +527,7 @@ const main = (): !void {
 
 `std.process.variable(name: string): ?string`
 
-What a variable of the program's environment holds, or `none` when it is not set.
+What a variable of the program's environment holds, or `#none` when it is not set.
 
 ```ruka
 let home = std.process.variable("HOME") or "/"
@@ -538,9 +555,25 @@ Runs the program at `path` with the arguments, waits for it to end, and gives it
 const std = $import("std")
 
 const main = (): !void {
-    let code = std.process.run("/bin/ls", {"-l", "."})?
+    let code = std.process.run("/bin/ls", ["-l", "."])?
 
     $println("ls ended with code {code}")
+}
+```
+
+#### `output`
+
+`std.process.output(path: string, arguments: [&]string): ending!error`
+
+Runs a program as `run` does, and gives what it printed to standard output along with its exit code. What it prints to standard error goes where this program's does.
+
+```ruka
+const std = $import("std")
+
+const main = (): !void {
+    let found = std.process.output("/bin/date", [])?
+
+    $println("it is {found.text.trim()}")
 }
 ```
 
@@ -552,7 +585,7 @@ Sets of items, each held once. `std.set(T)` is the type of a set of items of the
 const std = $import("std")
 
 const main = () {
-    var seen = std.set(string).from({"a", "b", "a"})
+    var seen = std.set(string).from(["a", "b", "a"])
 
     seen.add("c")
 

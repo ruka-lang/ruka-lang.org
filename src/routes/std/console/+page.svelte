@@ -42,13 +42,13 @@
 <span class="ruka-hl-punctuation">}</span>`} />
 <h3 id="read_line"><code>read_line</code></h3>
 <p><code>source.read_line(): ?string</code></p>
-<p>The next line, without the line end that closes it. It is <code>none</code> when there is nothing more to read.</p>
+<p>The next line, without the line end that closes it. It is <code>#none</code> when there is nothing more to read.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> count <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>
 
-    <span class="ruka-hl-keyword">while</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">some</span><span class="ruka-hl-punctuation">(</span>line<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">console</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">input</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_line</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">while</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">#some</span><span class="ruka-hl-punctuation">(</span>line<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">console</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">input</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_line</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
         count <span class="ruka-hl-operator">=</span> count <span class="ruka-hl-operator">+</span> <span class="ruka-hl-number">1</span>
     <span class="ruka-hl-punctuation">}</span>
 

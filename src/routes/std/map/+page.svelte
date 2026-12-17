@@ -17,7 +17,7 @@
     ages<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">set</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"ana"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">31</span><span class="ruka-hl-punctuation">)</span>
     ages<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">set</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"bo"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">27</span><span class="ruka-hl-punctuation">)</span>
 
-    <span class="ruka-hl-comment">// some(31)</span>
+    <span class="ruka-hl-comment">// #some(31)</span>
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>ages<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">get</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"ana"</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <section id="functions">
@@ -28,21 +28,21 @@
 <h3 id="from"><code>from</code></h3>
 <p><code>std.map(K, V).from(values): std.map(K, V)</code></p>
 <p>A map of what <code>values</code> holds: an array of records with the fields <code>key</code> and <code>value</code>, or, for a map whose keys are strings, a record whose field names are the keys.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">let</span> names <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">from</span><span class="ruka-hl-punctuation">({</span>
-    <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"one"</span><span class="ruka-hl-punctuation">},</span>
-    <span class="ruka-hl-punctuation">{</span><span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"two"</span><span class="ruka-hl-punctuation">}</span>
-<span class="ruka-hl-punctuation">})</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> names <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">from</span><span class="ruka-hl-punctuation">([</span>
+    <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"one"</span> <span class="ruka-hl-punctuation">},</span>
+    <span class="ruka-hl-punctuation">{</span> <span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">value</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"two"</span> <span class="ruka-hl-punctuation">}</span>
+<span class="ruka-hl-punctuation">])</span>
 
-<span class="ruka-hl-keyword">let</span> scores <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">from</span><span class="ruka-hl-punctuation">({</span><span class="ruka-hl-property">dave</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">35</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">george</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">27</span><span class="ruka-hl-punctuation">})</span>`} />
+<span class="ruka-hl-keyword">let</span> scores <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">map</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">).</span><span class="ruka-hl-function">from</span><span class="ruka-hl-punctuation">({</span> <span class="ruka-hl-property">dave</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">35</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">george</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">27</span> <span class="ruka-hl-punctuation">})</span>`} />
 <h3 id="get"><code>get</code></h3>
 <p><code>map.get(key: K): ?V</code></p>
-<p>The value a key is set to, or <code>none</code> when it is not set.</p>
+<p>The value a key is set to, or <code>#none</code> when it is not set.</p>
 <h3 id="set"><code>set</code></h3>
 <p><code>map.set(key: K, value: V)</code></p>
 <p>Sets a key to a value, in place of any value it had. The map has to be a <code>var</code>.</p>
 <h3 id="remove"><code>remove</code></h3>
 <p><code>map.remove(key: K): ?V</code></p>
-<p>Removes a key, and gives the value it had, or <code>none</code> when it was not set. The map has to be a <code>var</code>.</p>
+<p>Removes a key, and gives the value it had, or <code>#none</code> when it was not set. The map has to be a <code>var</code>.</p>
 <h3 id="has"><code>has</code></h3>
 <p><code>map.has(key: K): bool</code></p>
 <p>Whether a key is set.</p>

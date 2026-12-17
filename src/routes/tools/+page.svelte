@@ -21,20 +21,16 @@
 					]
 				},
 				{
-					"href": "#rukaup",
-					"title": "rukaup",
+					"href": "#versions-of-ruka",
+					"title": "Versions of Ruka",
 					"children": [
 						{
-							"href": "#versions",
-							"title": "Versions"
+							"href": "#a-version-for-each-package",
+							"title": "A version for each package"
 						},
 						{
 							"href": "#where-things-are-kept",
 							"title": "Where things are kept"
-						},
-						{
-							"href": "#updating-rukaup",
-							"title": "Updating rukaup"
 						}
 					]
 				},
@@ -55,6 +51,10 @@
 							"title": "Other machines"
 						},
 						{
+							"href": "#debug-builds-and-releases",
+							"title": "Debug builds and releases"
+						},
+						{
 							"href": "#errors",
 							"title": "Errors"
 						},
@@ -65,14 +65,58 @@
 						{
 							"href": "#memory",
 							"title": "Memory"
+						}
+					]
+				},
+				{
+					"href": "#packages",
+					"title": "Packages",
+					"children": [
+						{
+							"href": "#a-new-package",
+							"title": "A new package"
 						},
 						{
-							"href": "#what-is-not-here-yet",
-							"title": "What is not here yet"
+							"href": "#the-package-file",
+							"title": "The package file"
 						},
 						{
-							"href": "#coming-from-an-older-version",
-							"title": "Coming from an older version"
+							"href": "#dependencies",
+							"title": "Dependencies"
+						},
+						{
+							"href": "#the-lock-file",
+							"title": "The lock file"
+						},
+						{
+							"href": "#sharing-a-package",
+							"title": "Sharing a package"
+						}
+					]
+				},
+				{
+					"href": "#what-is-not-here-yet",
+					"title": "What is not here yet"
+				},
+				{
+					"href": "#coming-from-an-older-version",
+					"title": "Coming from an older version",
+					"children": [
+						{
+							"href": "#to-060",
+							"title": "To 0.6.0"
+						},
+						{
+							"href": "#to-050",
+							"title": "To 0.5.0"
+						},
+						{
+							"href": "#to-040",
+							"title": "To 0.4.0"
+						},
+						{
+							"href": "#to-030",
+							"title": "To 0.3.0"
 						}
 					]
 				},
@@ -103,57 +147,60 @@
 
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
-<p>Ruka comes with three tools. <code>rukaup</code> installs Ruka and keeps it up to date. <code>ruka</code> checks, builds, and tests your code. The editor plugins colour your code and show its errors as you type.</p>
-<p>This page describes version 0.5.0, which adds interfaces for functions that work on many types, types made by copying another, conversions between records, arrays built from a loop, and <code>ruka run</code>. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.31 or newer, which is Debian 11, Ubuntu 20.04 and later.</p>
+<p>Ruka is one tool, <code>ruka</code>. It checks, builds, and tests your code, manages packages, and installs new versions of itself. The editor plugins colour your code, show its errors as you type, and help you write it.</p>
+<p>This page describes version 0.6.0, which adds packages, finds more types for you, and writes arrays in brackets and tags with a <code>#</code>. <a href="#coming-from-an-older-version">Coming from an older version</a> lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
 <pre class="sh"><code>{`curl -fsSL https://raw.githubusercontent.com/ruka-lang/ruka/main/install.sh | sh`}</code></pre>
-<p>It fetches the <code>rukaup</code> for your machine, which then installs the newest version of Ruka. Everything goes in the folder <code>~/.ruka</code>. On Linux, <code>curl</code> and <code>tar</code> must be installed, as they are on most systems.</p>
-<p>At the end it prints a line to add to your shell's start file, which is <code>~/.zshrc</code> on macOS and usually <code>~/.bashrc</code> on Linux:</p>
-<pre class="sh"><code>{`export PATH="$HOME/.ruka/bin:$HOME/.ruka/current/bin:$PATH"`}</code></pre>
+<p>It asks two things, and pressing Enter picks the usual answer to each:</p>
+<ul>
+<li><strong>Which version to install.</strong> The latest, unless you type another.</li>
+<li><strong>Whether to put <code>ruka</code> on your <code>PATH</code>.</strong> It adds a line to your shell's start file, such as <code>~/.zshrc</code>. When there is no start file, it offers to create one, and does so only when you answer <code>y</code>.</li>
+</ul>
+<p>Everything else goes in the folder <code>~/.ruka</code>. On Linux, <code>curl</code> and <code>tar</code> must be installed, as they are on most systems.</p>
+<p>If you would rather add the line yourself, answer <code>n</code> and it is printed for you:</p>
+<pre class="sh"><code>{`export PATH="$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.5.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.6.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
 <h3 id="removing-ruka">Removing Ruka</h3>
 <p>Delete the <code>~/.ruka</code> folder, and take the <code>PATH</code> line out of your shell's start file.</p>
 </section>
-<section id="rukaup">
-<h2 id="rukaup">rukaup</h2>
-<p><code>rukaup</code> installs versions of Ruka, keeps several side by side, and decides which one <code>ruka</code> is.</p>
+<section id="versions-of-ruka">
+<h2 id="versions-of-ruka">Versions of Ruka</h2>
+<p><code>ruka self</code> installs versions of Ruka, keeps several side by side, and says which one is in use.</p>
 <table>
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
-<tr><td><code>rukaup install</code></td><td>installs the newest version</td></tr>
-<tr><td><code>rukaup install 0.5.0</code></td><td>installs that version</td></tr>
-<tr><td><code>rukaup update</code></td><td>installs the newest version and starts using it</td></tr>
-<tr><td><code>rukaup default 0.5.0</code></td><td>starts using a version that is installed</td></tr>
-<tr><td><code>rukaup list</code></td><td>shows the versions that are installed</td></tr>
-<tr><td><code>rukaup remove 0.4.0</code></td><td>removes a version</td></tr>
-<tr><td><code>rukaup version</code></td><td>prints the version of <code>rukaup</code></td></tr>
-<tr><td><code>rukaup help</code></td><td>prints the commands</td></tr>
+<tr><td><code>ruka self update</code></td><td>installs the newest version and starts using it</td></tr>
+<tr><td><code>ruka self install</code></td><td>lists the versions you can install</td></tr>
+<tr><td><code>ruka self install 0.6.0</code></td><td>installs that version</td></tr>
+<tr><td><code>ruka self use 0.6.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>ruka self list</code></td><td>shows the versions that are installed</td></tr>
+<tr><td><code>ruka self remove 0.6.0</code></td><td>removes a version that is not in use</td></tr>
 </tbody>
 </table>
-<h3 id="versions">Versions</h3>
-<p>A version is three numbers, such as <code>0.5.0</code>. The first one you install is the one in use. Installing another does not change that; <code>rukaup default</code> does.</p>
-<pre class="sh"><code>{`rukaup list`}</code></pre>
-<pre class="plain"><code>{`0.4.0
-0.5.0 (in use)`}</code></pre>
-<p><code>rukaup update</code> is the short way to move to the newest version: it installs it if needed and starts using it.</p>
-<p>Removing the version in use leaves none in use. Choose another with <code>rukaup default</code>.</p>
+<p>Installing a version does not start using it, unless none is in use. <code>ruka self use</code> does. Versions before 0.6.0 cannot be installed this way.</p>
+<h3 id="a-version-for-each-package">A version for each package</h3>
+<p>A package says in its <a href="#the-package-file">package file</a> which versions of Ruka build it. When the version in use is not one of them, <code>ruka</code> uses the newest installed one that is, with nothing for you to do. When none is installed, it says which to install:</p>
+<pre class="plain"><code>{`error: this package needs ruka 0.7.0 or newer, and this is 0.6.0
+  --> package.ruka:4:12
+   |
+ 4 |     ruka = #min("0.7.0")
+   |            ^^^^^^^^^^^^^
+   |
+help: install it with \`ruka self install 0.7.0\`: ruka uses it for this package once it is there`}</code></pre>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
-    bin/rukaup
     toolchains/
-        0.4.0/
-        0.5.0/
-    current`}</code></pre>
+        0.6.0/
+    current
+    default`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
-<h3 id="updating-rukaup">Updating rukaup</h3>
-<p>Run the install command again. It fetches the newest <code>rukaup</code> and leaves your installed versions as they are.</p>
 </section>
 <section id="the-ruka-tool">
 <h2 id="the-ruka-tool">The ruka tool</h2>
@@ -173,22 +220,32 @@
 <table>
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
+<tr><td><code>ruka new shapes</code></td><td>makes a <a href="#packages">package</a> in a new folder</td></tr>
 <tr><td><code>ruka check hello.ruka</code></td><td>reports the errors in a file and the files it imports, and writes nothing</td></tr>
 <tr><td><code>ruka run hello.ruka</code></td><td>compiles a program and runs it</td></tr>
 <tr><td><code>ruka build hello.ruka</code></td><td>compiles a program into <code>.ruka/build</code></td></tr>
 <tr><td><code>ruka build --target x86_64-linux hello.ruka</code></td><td>compiles a program for another machine</td></tr>
+<tr><td><code>ruka build --release hello.ruka</code></td><td>compiles a program for others to use</td></tr>
 <tr><td><code>ruka test hello.ruka</code></td><td>runs the tests in a file</td></tr>
 <tr><td><code>ruka test</code></td><td>runs the tests in every file under <code>src</code> and <code>tests</code></td></tr>
+<tr><td><code>ruka add</code>, <code>ruka remove</code></td><td>change what a package <a href="#dependencies">depends on</a></td></tr>
+<tr><td><code>ruka self</code></td><td>installs and changes <a href="#versions-of-ruka">versions of Ruka</a></td></tr>
 <tr><td><code>ruka version</code></td><td>prints the version</td></tr>
+<tr><td><code>ruka help</code></td><td>prints the commands</td></tr>
 <tr><td><code>ruka lsp</code></td><td>runs the language server, for an editor to talk to</td></tr>
 </tbody>
 </table>
+<p>In the folder of a package, <code>check</code>, <code>run</code> and <code>build</code> need no file: they work on the whole package.</p>
 <p>While a command works, a line in the terminal shows what it is doing, such as <code>checking 12 of 48 files</code>, and goes away when it is done.</p>
 <p>A command ends with code 0 when it did what was asked, 1 when the code has errors or a test failed, and 2 when the command itself was wrong. <code>ruka run</code> ends with the code of the program it ran.</p>
 <h3 id="other-machines">Other machines</h3>
 <p><code>ruka build</code> compiles for the machine it runs on. <code>--target</code> names another, and the program goes in a folder of that name, so it never takes the place of one for this machine.</p>
 <pre class="sh"><code>{`ruka build --target x86_64-linux hello.ruka`}</code></pre>
 <p>The program is written to <code>.ruka/build/x86_64-linux/hello</code>, ready to copy to that machine. The machines are <code>aarch64-macos</code>, <code>aarch64-linux</code> and <code>x86_64-linux</code>.</p>
+<h3 id="debug-builds-and-releases">Debug builds and releases</h3>
+<p><code>ruka build</code>, <code>ruka run</code> and <code>ruka test</code> make debug builds, for working on a program. <code>--release</code> makes one for the people who will use it, in a folder of its own.</p>
+<pre class="sh"><code>{`ruka build --release hello.ruka`}</code></pre>
+<p>The program is written to <code>.ruka/build/release/hello</code>. Both kinds hold the names of your functions, so a debugger such as <code>lldb</code> or <code>gdb</code> can show them, and both stop at an overflow or an index out of range. Add <code>--strip</code> to leave the names out of a release, which makes it a little smaller. For now that is the only difference; faster code for releases is planned.</p>
 <h3 id="errors">Errors</h3>
 <p>An error shows the line it is about, marks the exact place, and says what is wrong.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
@@ -241,14 +298,91 @@ shapes/square
 <h3 id="memory">Memory</h3>
 <p>A program frees the memory it no longer uses by itself. It does so each time it has taken as much new memory as it was using after the last time. The environment variable <code>RUKA_GC</code> changes how often, as a percentage of that: <code>RUKA_GC=200</code> lets the program take twice as much before it frees memory, which is faster and uses more, and <code>RUKA_GC=off</code> never frees it.</p>
 <pre class="sh"><code>{`RUKA_GC=200 ./my_program`}</code></pre>
-<h3 id="what-is-not-here-yet">What is not here yet</h3>
-<p>0.5.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet:</p>
+<p>A function that calls itself without end runs out of stack, which stops the program:</p>
+<pre class="plain"><code>{`panic: the program ran out of stack, most often since a function calls itself without end`}</code></pre>
+<p>A program has the stack your system gives, usually 8 MB. A package that needs more can ask for it with <a href="#the-package-file"><code>stack_megabytes</code></a>.</p>
+</section>
+<section id="packages">
+<h2 id="packages">Packages</h2>
+<p>A package is a folder that holds a program, code for others to use, or both. Use one for anything larger than a file.</p>
+<h3 id="a-new-package">A new package</h3>
+<pre class="sh"><code>{`ruka new shapes
+cd shapes
+ruka run`}</code></pre>
+<pre class="plain"><code>{`Hello from shapes`}</code></pre>
+<p>It holds a file that describes the package, and the code in <code>src</code>:</p>
+<pre class="plain"><code>{`shapes/
+    .gitignore
+    package.ruka
+    src/
+        main.ruka`}</code></pre>
+<p><code>ruka new --library units</code> makes a package for others to import in place of a program.</p>
+<h3 id="the-package-file">The package file</h3>
+<p><code>package.ruka</code> is a list of <code>const</code>s, each a plain value.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> package <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"shapes"</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-property">version</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"0.1.0"</span><span class="ruka-hl-punctuation">,</span>
+    <span class="ruka-hl-property">ruka</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">#min</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"0.6.0"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>
+
+<span class="ruka-hl-keyword">const</span> build <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-property">program</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"src/main.ruka"</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p><code>package</code> says what the package is. All three are needed.</p>
+<table>
+<thead><tr><th>Setting</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>the name of the package, and of its program</td></tr>
+<tr><td><code>version</code></td><td>three numbers, such as <code>"0.1.0"</code></td></tr>
+<tr><td><code>ruka</code></td><td>the versions of Ruka that build it: <code>#min("0.6.0")</code> for that one and any newer, or <code>#exact("0.6.0")</code> for only that one</td></tr>
+</tbody>
+</table>
+<p><code>build</code> says how it is built. Leave out what you do not need, but have a <code>program</code> or a <code>library</code>.</p>
+<table>
+<thead><tr><th>Setting</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td><code>program</code></td><td>the file a program starts in</td></tr>
+<tr><td><code>programs</code></td><td>more than one program, as <code>[&#123; name = "draw", file = "src/draw.ruka" &#125;]</code></td></tr>
+<tr><td><code>library</code></td><td>the file whose declarations other packages can use</td></tr>
+<tr><td><code>targets</code></td><td>the machines <code>ruka build</code> builds for, as <code>["aarch64-macos", "x86_64-linux"]</code></td></tr>
+<tr><td><code>strip</code></td><td><code>true</code> to leave the names of functions out of releases</td></tr>
+<tr><td><code>stack_megabytes</code></td><td>how much stack its programs get, when the usual is not enough</td></tr>
+<tr><td><code>step_limit</code></td><td>how many steps code that runs at compile time may take</td></tr>
+</tbody>
+</table>
+<p>With <code>programs</code>, <code>ruka run draw</code> runs one by its name.</p>
+<h3 id="dependencies">Dependencies</h3>
+<p>A dependency is another package that yours uses. Add one from a git repository, or from a folder on your machine:</p>
+<pre class="sh"><code>{`ruka add --git https://example.com/geometry
+ruka add --path ../units`}</code></pre>
+<p><code>ruka add --git</code> takes the newest version; <code>--version 1.2.0</code> picks one. Both write the dependency in <code>package.ruka</code>:</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> dependencies <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span>
+    <span class="ruka-hl-type">#git</span><span class="ruka-hl-punctuation">({</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"geometry"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">url</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"https://example.com/geometry"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">version</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"1.2.0"</span> <span class="ruka-hl-punctuation">}),</span>
+    <span class="ruka-hl-type">#path</span><span class="ruka-hl-punctuation">({</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"units"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">folder</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"../units"</span> <span class="ruka-hl-punctuation">})</span>
+<span class="ruka-hl-punctuation">]</span>`} />
+<p>Import it by its name to use what its library declares.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">const</span> units <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"units"</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>units<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">add</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p><code>ruka remove geometry</code> takes one out again. To move to a newer version, run <code>ruka add</code> again or change the number.</p>
+<p>Versions are exact, so a package never changes by itself. If two packages ask for different versions of a third, the newer is used when the two are compatible, which means the same first number, or before 1.0.0 the same first two. Otherwise it is an error.</p>
+<h3 id="the-lock-file">The lock file</h3>
+<p>When a package has git dependencies, <code>ruka</code> writes <code>lock.ruka</code> beside <code>package.ruka</code>. It records exactly which code was fetched, so everyone who builds your package gets the same. Commit it, and do not edit it.</p>
+<p>What is fetched is kept in the package's <code>.ruka</code> folder, which can be deleted at any time. Fetching needs <code>git</code>.</p>
+<h3 id="sharing-a-package">Sharing a package</h3>
+<p>Give it a <code>library</code>, push it to a git repository with <code>package.ruka</code> at the top, and tag each version, as <code>v0.1.0</code>. Anyone who can read the repository can then add it.</p>
+</section>
+<section id="what-is-not-here-yet">
+<h2 id="what-is-not-here-yet">What is not here yet</h2>
+<p>0.6.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet:</p>
 <ul>
-<li><strong>Packages.</strong> The commands for them, <code>ruka new</code>, <code>ruka add</code> and <code>ruka remove</code>, come with them. Until then a command is given the file to work on.</li>
 <li><strong>Tasks,</strong> which are <code>async</code> and <code>await</code>.</li>
 <li><strong>Arrays of an interface type,</strong> and any other value whose type is an interface. An interface can be the type of a <code>const</code> parameter.</li>
 <li><strong>Methods the language uses.</strong> Writing <code>format</code>, <code>eq</code>, <code>compare</code>, <code>iter</code>, <code>add</code> or <code>cast</code> for a type does not change how it prints, compares, loops, adds or converts in this version. <code>for</code> goes over arrays and ranges.</li>
-<li><strong>The methods of floats,</strong> such as <code>sqrt</code>.</li>
+<li><strong>The methods of floats,</strong> such as <code>sqrt</code>, and some of those of strings and arrays, such as <code>split</code> and <code>map</code>.</li>
+<li><strong><code>|&gt;</code>,</strong> and <code>break</code> with a value.</li>
 </ul>
 <p>Using one of these gives an error, such as:</p>
 <pre class="plain"><code>{`error: async is not built yet
@@ -256,19 +390,57 @@ shapes/square
    |
  1 | const fetch = async (): int {
    |               ^^^^^^^^^^^^^^^`}</code></pre>
-<h3 id="coming-from-an-older-version">Coming from an older version</h3>
-<p>In 0.5.0, a method attached to another name for a type belongs to that name alone.</p>
+</section>
+<section id="coming-from-an-older-version">
+<h2 id="coming-from-an-older-version">Coming from an older version</h2>
+<h3 id="to-060">To 0.6.0</h3>
+<p>Two changes of syntax touch most files. <code>ruka check</code> finds each place, and its errors show what to write.</p>
+<table>
+<thead><tr><th>Before</th><th>Now</th></tr></thead>
+<tbody>
+<tr><td><code>&#123;1, 2, 3&#125;</code></td><td><code>[1, 2, 3]</code></td></tr>
+<tr><td><code>&#123;x * x for (x in 0..5)&#125;</code></td><td><code>[x * x for (x in 0..5)]</code></td></tr>
+<tr><td><code>let &#123;first, second&#125; = numbers</code></td><td><code>let [first, second] = numbers</code></td></tr>
+<tr><td><code>some(x)</code>, <code>none</code>, <code>ok(x)</code>, <code>err(e)</code></td><td><code>#some(x)</code>, <code>#none</code>, <code>#ok(x)</code>, <code>#err(e)</code></td></tr>
+<tr><td><code>circle(2.0)</code>, for a tag without its type</td><td><code>#circle(2.0)</code></td></tr>
+</tbody>
+</table>
+<pre class="plain"><code>{`error: an array is written in brackets
+  --> old.ruka:3:13
+   |
+ 3 |     let y = { 1, 2 }
+   |             ^^^^^^^^
+   |
+help: write [1, 2]`}</code></pre>
+<p>A tag after its type, as <code>shape.circle(2.0)</code>, stays as it was, and so do the tags listed in a <code>variant</code>.</p>
+<p>These change too:</p>
+<ul>
+<li><strong><code>rukaup</code> is gone.</strong> Run the <a href="#installing">install command</a> again: it installs 0.6.0, removes <code>rukaup</code>, and puts the new folder on your <code>PATH</code>. Then take the old line, the one with <code>.ruka/bin</code>, out of your shell's start file. <code>ruka self</code> does what <code>rukaup</code> did.</li>
+<li><strong>Braces are always a record.</strong> <code>&#123; quot, rem &#125;</code> was an array where nothing said otherwise, and is now a record with those fields. Write <code>[quot, rem]</code> for the array.</li>
+<li><strong>Printed values look as they are written:</strong> <code>[1, 2, 3]</code>, <code>point &#123; x = 1, y = 2 &#125;</code> and <code>#circle(2.0)</code>. Code that printed a tag to get its name now gets the <code>#</code> as well; use a <code>match</code> to write the name.</li>
+<li><strong>The type of a <code>const</code> parameter is always written:</strong> <code>(const t: type, x: t)</code>, where <code>(const t, x: t)</code> was allowed.</li>
+<li><strong>A function that uses <code>?</code> and has no written result</strong> wraps its last value in <code>#ok</code>. Where the error was a string, a string at the end was taken as the error. Write <code>#err(…)</code> for an error.</li>
+<li><strong>A parameter that is only compared with text, or added to it,</strong> is now a <code>strand</code> and not a <code>string</code>. Write <code>string</code> where you need one.</li>
+<li><strong>An <code>if</code> without an <code>else</code></strong> can no longer be used as a value.</li>
+<li><strong>Some mistakes are found sooner:</strong> a number used as an index and then as a float, or an operator used on a parameter that turns out to be a string.</li>
+<li><strong>A function that returns <code>!int</code> but never fails</strong> can no longer be passed where <code>() -&gt; int!string</code> is wanted. Write that type as its result.</li>
+<li><strong>On Linux, glibc 2.35 or newer is needed.</strong> Debian 11 and Ubuntu 20.04 are older.</li>
+</ul>
+<h3 id="to-050">To 0.5.0</h3>
+<p>A method attached to another name for a type belongs to that name alone.</p>
 <ul>
 <li><strong>The name becomes a type of its own.</strong> After <code>const meters = f64</code>, a method declared with <code>(self: meters)</code> makes <code>meters</code> a copy of <code>f64</code>, where it used to add the method to <code>f64</code> itself. A value that is already an <code>f64</code> has to be converted with <code>$cast</code>, and the error is <code>expected an f64, found a meters</code> or the other way about.</li>
 <li><strong>A method cannot be added to a type from elsewhere by its own name,</strong> as <code>(self: string)</code>. Give the type a name in your file, and attach the method to that.</li>
 <li><strong><code>takes_self</code> is gone</strong> from what <code>$type_info</code> gives for a method. The method's type says it: <code>(circle) () -&gt; f64</code>.</li>
 </ul>
-<p>Since 0.4.0, assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a <code>var</code> parameter, or make a <a href="/reference">reference</a> with <code>$ref</code>.</p>
+<h3 id="to-040">To 0.4.0</h3>
+<p>Assigning a value always copies it. A growable array, a map, or a set is no longer shared by the names it is assigned to; to share one, pass it as a <code>var</code> parameter, or make a <a href="/reference">reference</a> with <code>$ref</code>.</p>
 <ul>
 <li><strong><code>clone()</code> is gone.</strong> Assigning copies, so <code>var copy = items</code> does what <code>items.clone()</code> did. A view is copied into an array with <code>to_array()</code>. A call of <code>clone()</code> is the error <code>[]int has no method named clone</code>.</li>
 <li><strong>A part of a string is a <code>strand</code>.</strong> <code>text[0..5]</code> and <code>text.trim()</code> give one, and a strand is not a string. Where a string is wanted, write <code>.to_string()</code> to copy it into one; the error says so.</li>
 <li><strong>A view only reads.</strong> Changing the items of an array through a view is done with a <code>var</code> view parameter.</li>
 </ul>
+<h3 id="to-030">To 0.3.0</h3>
 <p>0.3.0 finished the change of spellings that 0.2.0 began. These are the spellings of 0.1.0, and what is written now.</p>
 <table>
 <thead><tr><th>Before</th><th>Now</th><th>Is</th></tr></thead>
@@ -285,14 +457,18 @@ shapes/square
 <section id="editors">
 <h2 id="editors">Editors</h2>
 <h3 id="the-language-server">The language server</h3>
-<p><code>ruka lsp</code> is a language server: a program an editor starts to learn about your code. The plugins below start it for you when <code>ruka</code> is on your <code>PATH</code>. It gives an editor four things:</p>
+<p><code>ruka lsp</code> is a language server: a program an editor starts to learn about your code. The plugins below start it for you when <code>ruka</code> is on your <code>PATH</code>. It gives an editor:</p>
 <ul>
-<li><strong>Errors as you type.</strong> The same errors <code>ruka check</code> reports, in every file you have open.</li>
+<li><strong>Errors as you type.</strong> The same errors <code>ruka check</code> reports. In a package, they are shown for every file in it, so a change that breaks another file shows there at once.</li>
 <li><strong>Go to definition.</strong> Jump from a name to where it is declared, in your files or in the standard library. A method used through an interface leads to where the interface lists it.</li>
+<li><strong>Find references.</strong> List everywhere a name is used, in the whole package.</li>
+<li><strong>Rename.</strong> Change a name everywhere it is used. A rename that would change what the code means is refused, with the reason. Names inside strings and comments are left alone.</li>
+<li><strong>Completion.</strong> After a <code>.</code>, the fields and methods of a value, or what a type or a file has. After a <code>#</code>, the tags that fit. Inside a record, the fields not written yet.</li>
 <li><strong>Hover.</strong> See a name's type, and its doc comment when it has one. A type shows how it is declared, a method used through an interface shows what the interface lists, and the functions, types and methods that come with the language say what they do.</li>
 <li><strong>Inlay hints.</strong> Types shown after names the code does not give one, after parameters without a type, and after the names a pattern takes out, and the name of each parameter before the argument given for it.</li>
 </ul>
 <p>Each kind of hint can be switched off in the editor's settings for the server, which are <code>inlayHints.types</code>, <code>inlayHints.parameterTypes</code>, <code>inlayHints.patterns</code> and <code>inlayHints.parameterNames</code>. Each is on unless it is set to <code>false</code>.</p>
+<p>A package is checked with the version of Ruka its package file asks for. After changing that, restart the server.</p>
 <p>Any editor that speaks the Language Server Protocol can use it by running <code>ruka lsp</code> for files that end in <code>.ruka</code>.</p>
 <h3 id="neovim">Neovim</h3>
 <p><a href="https://github.com/ruka-lang/ruka.nvim">ruka.nvim</a> adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later and a C compiler.</p>
@@ -304,7 +480,7 @@ shapes/square
         require("ruka").build()
     end
 }`}</code></pre>
-<p>Opening a Ruka file starts the language server. <code>gd</code> goes to where a name is declared, <code>K</code> shows its type and doc comment, and inlay hints are shown in the file.</p>
+<p>Opening a Ruka file starts the language server. <code>gd</code> goes to where a name is declared, <code>K</code> shows its type and doc comment, and inlay hints are shown in the file. Neovim's own keys do the rest: <code>grr</code> lists the references of a name, and <code>grn</code> renames it. Completion comes from the server, so it works with a completion plugin such as <a href="https://github.com/hrsh7th/nvim-cmp">nvim-cmp</a>, or with <code>Ctrl-X Ctrl-O</code>.</p>
 <p><code>:RukaBuild</code> builds the highlighting again after an update to the plugin.</p>
 <p>To use a <code>ruka</code> that is not on your <code>PATH</code>, or to start no server:</p>
 <pre class="lua"><code>{`require("ruka").setup({ server = { "~/tools/ruka/bin/ruka", "lsp" } })

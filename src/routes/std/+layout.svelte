@@ -151,6 +151,10 @@
 							"title": "remove"
 						},
 						{
+							"href": "/std/files#remove_folder",
+							"title": "remove_folder"
+						},
+						{
 							"href": "/std/files#link",
 							"title": "link"
 						},
@@ -291,6 +295,10 @@
 						{
 							"href": "/std/process#error",
 							"title": "error"
+						},
+						{
+							"href": "/std/process#ending",
+							"title": "ending"
 						}
 					]
 				},
@@ -317,6 +325,10 @@
 						{
 							"href": "/std/process#run",
 							"title": "run"
+						},
+						{
+							"href": "/std/process#output",
+							"title": "output"
 						}
 					]
 				}
