@@ -37,7 +37,7 @@
 <h3 id="decode"><code>decode</code></h3>
 <p><code>std.json.decode(text: string): value!error</code></p>
 <p>The value a JSON text says. Nothing but blanks may follow the value, and lists and objects may be up to 256 deep inside one another.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">name_of</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">):</span> <span class="ruka-hl-operator">?</span><span class="ruka-hl-type">string</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> found <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">decode</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">catch</span> <span class="ruka-hl-punctuation">(</span>problem<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -52,7 +52,7 @@
 <h3 id="encode"><code>encode</code></h3>
 <p><code>std.json.encode(found: value): string</code></p>
 <p>A value as JSON text, with no blanks in it. A whole number is written with no fraction. A number JSON cannot say, an infinity or not a number, is written as <code>null</code>.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> members<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[]</span><span class="ruka-hl-type">std</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">json</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-type">member</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span>
@@ -69,6 +69,6 @@
 </section>
 
 <nav class="pager" aria-label="Pages">
-<a class="previous" href="/std/files"><span>Previous</span>std.files</a>
+<a class="previous" href="/std/http"><span>Previous</span>std.http</a>
 <a class="next" href="/std/map"><span>Next</span>std.map</a>
 </nav>

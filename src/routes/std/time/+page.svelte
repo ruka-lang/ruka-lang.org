@@ -6,8 +6,8 @@
 <svelte:head><title>std.time 💐 Ruka Programming Language</title></svelte:head>
 
 <h1>std.time</h1>
-<p>A clock for measuring how long something takes. It only goes forward, and its readings mean something only when two are compared. A clock of the date and time is planned.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<p>A clock for measuring how long something takes, and waiting. It only goes forward, and its readings mean something only when two are compared. A clock of the date and time is planned.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> started <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">time</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">now</span><span class="ruka-hl-punctuation">()</span>
@@ -37,9 +37,12 @@
 <h3 id="nanoseconds"><code>nanoseconds</code></h3>
 <p><code>duration.nanoseconds(): int</code></p>
 <p>The duration in nanoseconds. <code>microseconds()</code>, <code>milliseconds()</code> and <code>seconds()</code> give it in those units, leaving out any part of one.</p>
+<h3 id="sleep"><code>sleep</code></h3>
+<p><code>std.time.sleep(milliseconds: int)</code></p>
+<p>Waits that long, while other tasks run.</p>
 </section>
 
 <nav class="pager" aria-label="Pages">
-<a class="previous" href="/std/set"><span>Previous</span>std.set</a>
+<a class="previous" href="/std/terminal"><span>Previous</span>std.terminal</a>
 <span></span>
 </nav>

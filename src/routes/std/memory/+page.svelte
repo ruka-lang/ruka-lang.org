@@ -7,7 +7,7 @@
 
 <h1>std.memory</h1>
 <p>The memory the program uses. Ruka frees memory the program can no longer reach by itself; these functions are for watching it work, in programs and tests.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">memory</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">collect</span><span class="ruka-hl-punctuation">()</span>
@@ -26,5 +26,5 @@
 
 <nav class="pager" aria-label="Pages">
 <a class="previous" href="/std/map"><span>Previous</span>std.map</a>
-<a class="next" href="/std/process"><span>Next</span>std.process</a>
+<a class="next" href="/std/network"><span>Next</span>std.network</a>
 </nav>

@@ -103,6 +103,10 @@
 					"title": "Coming from an older version",
 					"children": [
 						{
+							"href": "#to-070",
+							"title": "To 0.7.0"
+						},
+						{
 							"href": "#to-060",
 							"title": "To 0.6.0"
 						},
@@ -148,7 +152,7 @@
 <DocsShell title="Tools" {groups}>
 <h1>Tools</h1>
 <p>Ruka is one tool, <code>ruka</code>. It checks, builds, and tests your code, manages packages, and installs new versions of itself. The editor plugins colour your code, show its errors as you type, and help you write it.</p>
-<p>This page describes version 0.6.0, which adds packages, finds more types for you, and writes arrays in brackets and tags with a <code>#</code>. <a href="#coming-from-an-older-version">Coming from an older version</a> lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.</p>
+<p>This page describes version 0.7.0, which adds tasks, with <code>async</code> and <code>await</code>, and with them network connections, an HTTP client and server, other programs read as they run, and the terminal. <a href="#coming-from-an-older-version">Coming from an older version</a> lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.</p>
 <section id="installing">
 <h2 id="installing">Installing</h2>
 <p>Run this in a terminal:</p>
@@ -163,7 +167,7 @@
 <pre class="sh"><code>{`export PATH="$HOME/.ruka/current/bin:$PATH"`}</code></pre>
 <p>Open a new terminal and check that it worked:</p>
 <pre class="sh"><code>{`ruka version`}</code></pre>
-<pre class="plain"><code>{`ruka 0.6.0`}</code></pre>
+<pre class="plain"><code>{`ruka 0.7.0`}</code></pre>
 <h3 id="another-folder">Another folder</h3>
 <p>To keep Ruka somewhere other than <code>~/.ruka</code>, set <code>RUKA_HOME</code> to the folder before installing, and keep it set afterwards.</p>
 <pre class="sh"><code>{`export RUKA_HOME="$HOME/tools/ruka"`}</code></pre>
@@ -178,8 +182,8 @@
 <tbody>
 <tr><td><code>ruka self update</code></td><td>installs the newest version and starts using it</td></tr>
 <tr><td><code>ruka self install</code></td><td>lists the versions you can install</td></tr>
-<tr><td><code>ruka self install 0.6.0</code></td><td>installs that version</td></tr>
-<tr><td><code>ruka self use 0.6.0</code></td><td>starts using a version that is installed</td></tr>
+<tr><td><code>ruka self install 0.7.0</code></td><td>installs that version</td></tr>
+<tr><td><code>ruka self use 0.7.0</code></td><td>starts using a version that is installed</td></tr>
 <tr><td><code>ruka self list</code></td><td>shows the versions that are installed</td></tr>
 <tr><td><code>ruka self remove 0.6.0</code></td><td>removes a version that is not in use</td></tr>
 </tbody>
@@ -187,17 +191,18 @@
 <p>Installing a version does not start using it, unless none is in use. <code>ruka self use</code> does. Versions before 0.6.0 cannot be installed this way.</p>
 <h3 id="a-version-for-each-package">A version for each package</h3>
 <p>A package says in its <a href="#the-package-file">package file</a> which versions of Ruka build it. When the version in use is not one of them, <code>ruka</code> uses the newest installed one that is, with nothing for you to do. When none is installed, it says which to install:</p>
-<pre class="plain"><code>{`error: this package needs ruka 0.7.0 or newer, and this is 0.6.0
+<pre class="plain"><code>{`error: this package needs ruka 0.8.0 or newer, and this is 0.7.0
   --> package.ruka:4:12
    |
- 4 |     ruka = #min("0.7.0")
+ 4 |     ruka = #min("0.8.0")
    |            ^^^^^^^^^^^^^
    |
-help: install it with \`ruka self install 0.7.0\`: ruka uses it for this package once it is there`}</code></pre>
+help: install it with \`ruka self install 0.8.0\`: ruka uses it for this package once it is there`}</code></pre>
 <h3 id="where-things-are-kept">Where things are kept</h3>
 <pre class="plain"><code>{`~/.ruka/
     toolchains/
         0.6.0/
+        0.7.0/
     current
     default`}</code></pre>
 <p>Each version has its own folder under <code>toolchains</code>, holding <code>ruka</code> and the standard library. <code>current</code> points at the version in use, which is how <code>ruka</code> on your <code>PATH</code> is always that one.</p>
@@ -263,7 +268,7 @@ help: install it with \`ruka self install 0.7.0\`: ruka uses it for this package
 <p><code>hello.ruka:3:17</code> is the file, the line, and the column. Every error in the program is reported, not only the first.</p>
 <h3 id="tests">Tests</h3>
 <p>A <code>test</code> sits in the same file as the code it checks.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">add</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>a<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">,</span> b<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-type">int</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     a <span class="ruka-hl-operator">+</span> b
@@ -322,7 +327,7 @@ ruka run`}</code></pre>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> package <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"shapes"</span><span class="ruka-hl-punctuation">,</span>
     <span class="ruka-hl-property">version</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"0.1.0"</span><span class="ruka-hl-punctuation">,</span>
-    <span class="ruka-hl-property">ruka</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">#min</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"0.6.0"</span><span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-property">ruka</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-type">#min</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"0.7.0"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>
 
 <span class="ruka-hl-keyword">const</span> build <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">{</span>
@@ -334,7 +339,7 @@ ruka run`}</code></pre>
 <tbody>
 <tr><td><code>name</code></td><td>the name of the package, and of its program</td></tr>
 <tr><td><code>version</code></td><td>three numbers, such as <code>"0.1.0"</code></td></tr>
-<tr><td><code>ruka</code></td><td>the versions of Ruka that build it: <code>#min("0.6.0")</code> for that one and any newer, or <code>#exact("0.6.0")</code> for only that one</td></tr>
+<tr><td><code>ruka</code></td><td>the versions of Ruka that build it: <code>#min("0.7.0")</code> for that one and any newer, or <code>#exact("0.7.0")</code> for only that one</td></tr>
 </tbody>
 </table>
 <p><code>build</code> says how it is built. Leave out what you do not need, but have a <code>program</code> or a <code>library</code>.</p>
@@ -361,7 +366,7 @@ ruka add --path ../units`}</code></pre>
     <span class="ruka-hl-type">#path</span><span class="ruka-hl-punctuation">({</span> <span class="ruka-hl-property">name</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"units"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">folder</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-string">"../units"</span> <span class="ruka-hl-punctuation">})</span>
 <span class="ruka-hl-punctuation">]</span>`} />
 <p>Import it by its name to use what its library declares.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> units <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"units"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> units <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"units"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">{</span>units<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">add</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-number">2</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-number">3</span><span class="ruka-hl-punctuation">)}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
@@ -376,23 +381,28 @@ ruka add --path ../units`}</code></pre>
 </section>
 <section id="what-is-not-here-yet">
 <h2 id="what-is-not-here-yet">What is not here yet</h2>
-<p>0.6.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet:</p>
+<p>0.7.0 is an early release. The <a href="/reference">reference</a> describes the whole language, and some of it is not built yet:</p>
 <ul>
-<li><strong>Tasks,</strong> which are <code>async</code> and <code>await</code>.</li>
 <li><strong>Arrays of an interface type,</strong> and any other value whose type is an interface. An interface can be the type of a <code>const</code> parameter.</li>
 <li><strong>Methods the language uses.</strong> Writing <code>format</code>, <code>eq</code>, <code>compare</code>, <code>iter</code>, <code>add</code> or <code>cast</code> for a type does not change how it prints, compares, loops, adds or converts in this version. <code>for</code> goes over arrays and ranges.</li>
 <li><strong>The methods of floats,</strong> such as <code>sqrt</code>, and some of those of strings and arrays, such as <code>split</code> and <code>map</code>.</li>
 <li><strong><code>|&gt;</code>,</strong> and <code>break</code> with a value.</li>
 </ul>
 <p>Using one of these gives an error, such as:</p>
-<pre class="plain"><code>{`error: async is not built yet
-  --> fetch.ruka:1:15
+<pre class="plain"><code>{`error: the checker does not handle this yet
+  --> pipe.ruka:6:14
    |
- 1 | const fetch = async (): int {
-   |               ^^^^^^^^^^^^^^^`}</code></pre>
+ 6 |     $println(4 |> double)
+   |              ^^^^^^^^^^^`}</code></pre>
 </section>
 <section id="coming-from-an-older-version">
 <h2 id="coming-from-an-older-version">Coming from an older version</h2>
+<h3 id="to-070">To 0.7.0</h3>
+<p>Nothing changes in how code is written. Two mistakes that were let through are now errors, and <code>ruka check</code> finds each place:</p>
+<ul>
+<li><strong>A result that is dropped is an error wherever it is dropped,</strong> also inside another value, as an array of results, and as the body of an <code>if</code> or a loop without braces. Handle it, or write <code>let _ =</code> to drop it on purpose.</li>
+<li><strong><code>errdefer</code> in a function that cannot return an error</strong> is an error, since it could never run. Use <code>defer</code>, or take it out.</li>
+</ul>
 <h3 id="to-060">To 0.6.0</h3>
 <p>Two changes of syntax touch most files. <code>ruka check</code> finds each place, and its errors show what to write.</p>
 <table>
@@ -471,17 +481,14 @@ help: write [1, 2]`}</code></pre>
 <p>A package is checked with the version of Ruka its package file asks for. After changing that, restart the server.</p>
 <p>Any editor that speaks the Language Server Protocol can use it by running <code>ruka lsp</code> for files that end in <code>.ruka</code>.</p>
 <h3 id="neovim">Neovim</h3>
-<p><a href="https://github.com/ruka-lang/ruka.nvim">ruka.nvim</a> adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later and a C compiler.</p>
+<p><a href="https://github.com/ruka-lang/ruka.nvim">ruka.nvim</a> adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later, <code>git</code> and a C compiler.</p>
 <p>With <a href="https://github.com/folke/lazy.nvim">lazy.nvim</a>:</p>
 <pre class="lua"><code>{`{
     "ruka-lang/ruka.nvim",
-    ft = "ruka",
-    build = function()
-        require("ruka").build()
-    end
+    ft = "ruka"
 }`}</code></pre>
+<p>The first Ruka file you open is highlighted after a moment, once the plugin has built what it needs.</p>
 <p>Opening a Ruka file starts the language server, through Neovim's built-in client, and shows inlay hints in the file. Completion comes from the server, so it works with a completion plugin such as <a href="https://github.com/hrsh7th/nvim-cmp">nvim-cmp</a>.</p>
-<p><code>:RukaBuild</code> builds the highlighting again after an update to the plugin.</p>
 <p>To use a <code>ruka</code> that is not on your <code>PATH</code>, or to start no server:</p>
 <pre class="lua"><code>{`require("ruka").setup({ server = { "~/tools/ruka/bin/ruka", "lsp" } })
 require("ruka").setup({ server = false })`}</code></pre>

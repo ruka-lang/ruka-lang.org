@@ -99,7 +99,7 @@ numbers.push(1)
 numbers.push(2)`,
 
 	testing: `\
-const std = $import("std")
+private std = $import("std")
 
 const add = (a: int, b: int) {
     a + b
@@ -116,7 +116,7 @@ export const examples: ExampleSource[] = [
 		id: "word-count",
 		label: "Word count",
 		source: `\
-const std = $import("std")
+private std = $import("std")
 
 const text =
     |"
@@ -225,7 +225,7 @@ skipped: expected key = value, got 'fullscreen'`
 		id: "downloads",
 		label: "Downloads",
 		source: `\
-const std = $import("std")
+private std = $import("std")
 
 const download = (name: string, milliseconds: int) {
     std.time.sleep(milliseconds)

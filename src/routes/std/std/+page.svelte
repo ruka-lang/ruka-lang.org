@@ -9,7 +9,7 @@
 <section id="importing">
 <h2 id="importing">Importing</h2>
 <p><code>std</code> is imported by name, and its modules are reached through it.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> text <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"notes.txt"</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>
@@ -25,12 +25,15 @@
 <tr><td><a href="/std/check"><code>std.check</code></a></td><td>checks, for tests</td></tr>
 <tr><td><a href="/std/console"><code>std.console</code></a></td><td>printing, and reading what the program is given</td></tr>
 <tr><td><a href="/std/files"><code>std.files</code></a></td><td>files and folders</td></tr>
+<tr><td><a href="/std/http"><code>std.http</code></a></td><td>asking web servers, and being one</td></tr>
 <tr><td><a href="/std/json"><code>std.json</code></a></td><td>reading and writing JSON</td></tr>
 <tr><td><a href="/std/map"><code>std.map</code></a></td><td>maps from keys to values</td></tr>
 <tr><td><a href="/std/memory"><code>std.memory</code></a></td><td>the memory the program uses</td></tr>
-<tr><td><a href="/std/process"><code>std.process</code></a></td><td>the running program: its arguments, its environment, and how it ends</td></tr>
+<tr><td><a href="/std/network"><code>std.network</code></a></td><td>connections to other programs and machines</td></tr>
+<tr><td><a href="/std/process"><code>std.process</code></a></td><td>the running program, and the programs it runs</td></tr>
 <tr><td><a href="/std/set"><code>std.set</code></a></td><td>sets of items, each held once</td></tr>
-<tr><td><a href="/std/time"><code>std.time</code></a></td><td>measuring how long something takes</td></tr>
+<tr><td><a href="/std/terminal"><code>std.terminal</code></a></td><td>keys as they are typed, and drawing on the screen</td></tr>
+<tr><td><a href="/std/time"><code>std.time</code></a></td><td>measuring how long something takes, and waiting</td></tr>
 </tbody>
 </table>
 </section>

@@ -509,6 +509,10 @@
 							"title": "Lifetime"
 						},
 						{
+							"href": "/reference/advanced#cancelling",
+							"title": "Cancelling"
+						},
+						{
 							"href": "/reference/advanced#waiting-for-several-tasks",
 							"title": "Waiting for several tasks"
 						}

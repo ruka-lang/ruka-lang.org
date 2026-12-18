@@ -167,6 +167,72 @@
 			]
 		},
 		{
+			"href": "/std/http",
+			"title": "std.http",
+			"sections": [
+				{
+					"href": "/std/http#types",
+					"title": "Types",
+					"children": [
+						{
+							"href": "/std/http#request",
+							"title": "request"
+						},
+						{
+							"href": "/std/http#response",
+							"title": "response"
+						},
+						{
+							"href": "/std/http#headers",
+							"title": "headers"
+						},
+						{
+							"href": "/std/http#limits",
+							"title": "limits"
+						},
+						{
+							"href": "/std/http#error",
+							"title": "error"
+						}
+					]
+				},
+				{
+					"href": "/std/http#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/http#get",
+							"title": "get"
+						},
+						{
+							"href": "/std/http#post",
+							"title": "post"
+						},
+						{
+							"href": "/std/http#send",
+							"title": "send"
+						},
+						{
+							"href": "/std/http#close_idle",
+							"title": "close_idle"
+						},
+						{
+							"href": "/std/http#serve",
+							"title": "serve"
+						},
+						{
+							"href": "/std/http#serve_on",
+							"title": "serve_on"
+						},
+						{
+							"href": "/std/http#respond",
+							"title": "respond"
+						}
+					]
+				}
+			]
+		},
+		{
 			"href": "/std/json",
 			"title": "std.json",
 			"sections": [
@@ -285,6 +351,72 @@
 			]
 		},
 		{
+			"href": "/std/network",
+			"title": "std.network",
+			"sections": [
+				{
+					"href": "/std/network#types",
+					"title": "Types",
+					"children": [
+						{
+							"href": "/std/network#listener",
+							"title": "listener"
+						},
+						{
+							"href": "/std/network#connection",
+							"title": "connection"
+						},
+						{
+							"href": "/std/network#error",
+							"title": "error"
+						}
+					]
+				},
+				{
+					"href": "/std/network#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/network#listen",
+							"title": "listen"
+						},
+						{
+							"href": "/std/network#port",
+							"title": "port"
+						},
+						{
+							"href": "/std/network#accept",
+							"title": "accept"
+						},
+						{
+							"href": "/std/network#connect",
+							"title": "connect"
+						},
+						{
+							"href": "/std/network#read",
+							"title": "read"
+						},
+						{
+							"href": "/std/network#write",
+							"title": "write"
+						},
+						{
+							"href": "/std/network#has_more",
+							"title": "has_more"
+						},
+						{
+							"href": "/std/network#end_writing",
+							"title": "end_writing"
+						},
+						{
+							"href": "/std/network#close",
+							"title": "close"
+						}
+					]
+				}
+			]
+		},
+		{
 			"href": "/std/process",
 			"title": "std.process",
 			"sections": [
@@ -329,6 +461,10 @@
 						{
 							"href": "/std/process#output",
 							"title": "output"
+						},
+						{
+							"href": "/std/process#start",
+							"title": "start"
 						}
 					]
 				}
@@ -379,6 +515,68 @@
 			]
 		},
 		{
+			"href": "/std/terminal",
+			"title": "std.terminal",
+			"sections": [
+				{
+					"href": "/std/terminal#types",
+					"title": "Types",
+					"children": [
+						{
+							"href": "/std/terminal#key",
+							"title": "key"
+						},
+						{
+							"href": "/std/terminal#size",
+							"title": "size"
+						},
+						{
+							"href": "/std/terminal#error",
+							"title": "error"
+						}
+					]
+				},
+				{
+					"href": "/std/terminal#functions",
+					"title": "Functions",
+					"children": [
+						{
+							"href": "/std/terminal#open",
+							"title": "open"
+						},
+						{
+							"href": "/std/terminal#read_key",
+							"title": "read_key"
+						},
+						{
+							"href": "/std/terminal#size-1",
+							"title": "size"
+						},
+						{
+							"href": "/std/terminal#clear",
+							"title": "clear"
+						},
+						{
+							"href": "/std/terminal#move_to",
+							"title": "move_to"
+						},
+						{
+							"href": "/std/terminal#hide_cursor",
+							"title": "hide_cursor"
+						},
+						{
+							"href": "/std/terminal#enter_screen",
+							"title": "enter_screen"
+						},
+						{
+							"href": "/std/terminal#close",
+							"title": "close"
+						}
+					]
+				}
+			]
+		},
+		{
 			"href": "/std/time",
 			"title": "std.time",
 			"sections": [
@@ -415,6 +613,10 @@
 						{
 							"href": "/std/time#nanoseconds",
 							"title": "nanoseconds"
+						},
+						{
+							"href": "/std/time#sleep",
+							"title": "sleep"
 						}
 					]
 				}

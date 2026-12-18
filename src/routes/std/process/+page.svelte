@@ -6,7 +6,7 @@
 <svelte:head><title>std.process 💐 Ruka Programming Language</title></svelte:head>
 
 <h1>std.process</h1>
-<p>The running program: what it was started with, and how it ends.</p>
+<p>The running program: what it was started with, how it ends, and the programs it runs.</p>
 <section id="types">
 <h2 id="types">Types</h2>
 <h3 id="error"><code>error</code></h3>
@@ -23,7 +23,7 @@
 <h3 id="arguments"><code>arguments</code></h3>
 <p><code>std.process.arguments(): [&amp;]string</code></p>
 <p>What was written after the program's name when it was started.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> arguments <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">arguments</span><span class="ruka-hl-punctuation">()</span>
@@ -50,7 +50,7 @@
 <h3 id="run"><code>run</code></h3>
 <p><code>std.process.run(path: string, arguments: [&amp;]string): int!error</code></p>
 <p>Runs the program at <code>path</code> with the arguments, waits for it to end, and gives its exit code. What it prints goes where this program's own output goes. The path is the full path of the program: no folders are searched for it.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> code <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">run</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/bin/ls"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-string">"-l"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-string">"."</span><span class="ruka-hl-punctuation">])</span><span class="ruka-hl-operator">?</span>
@@ -60,16 +60,45 @@
 <h3 id="output"><code>output</code></h3>
 <p><code>std.process.output(path: string, arguments: [&amp;]string): ending!error</code></p>
 <p>Runs a program as <code>run</code> does, and gives what it printed to standard output along with its exit code. What it prints to standard error goes where this program's does.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> found <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">output</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/bin/date"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">[])</span><span class="ruka-hl-operator">?</span>
 
     <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"it is </span><span class="ruka-hl-punctuation">{</span>found<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">text</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">trim</span><span class="ruka-hl-punctuation">()}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<p>Other tasks run while <code>run</code> and <code>output</code> wait. Cancelling a task that is in one of them stops the program.</p>
+<h3 id="start"><code>start</code></h3>
+<p><code>std.process.start(path: string, arguments: [&amp;]string): running!error</code></p>
+<p>Starts a program and carries on while it runs, to write to its input and read what it prints. It keeps running when the function that started it returns.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-keyword">let</span> sorting <span class="ruka-hl-operator">=</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">process</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">start</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"/usr/bin/sort"</span><span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-punctuation">[])</span><span class="ruka-hl-operator">?</span>
+
+    sorting<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">input</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">write</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"pear</span><span class="ruka-hl-escape">\\n</span><span class="ruka-hl-string">apple</span><span class="ruka-hl-escape">\\n</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span>
+    sorting<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">input</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">close</span><span class="ruka-hl-punctuation">()</span>
+
+    <span class="ruka-hl-keyword">while</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-type">#some</span><span class="ruka-hl-punctuation">(</span>line<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> sorting<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">output</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_line</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
+        <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span>line<span class="ruka-hl-punctuation">)</span>
+    <span class="ruka-hl-punctuation">}</span>
+
+    <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"sort ended with code </span><span class="ruka-hl-punctuation">{</span>sorting<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">exit_code</span><span class="ruka-hl-punctuation">()</span><span class="ruka-hl-operator">?</span><span class="ruka-hl-punctuation">}</span><span class="ruka-hl-string">"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<table>
+<thead><tr><th>Written</th><th>Gives</th></tr></thead>
+<tbody>
+<tr><td><code>running.input.write(text)</code></td><td>writes to the program's standard input</td></tr>
+<tr><td><code>running.input.close()</code></td><td>ends its input</td></tr>
+<tr><td><code>running.output.read_line()</code></td><td>the next line it prints, or <code>#none</code> when it will print no more</td></tr>
+<tr><td><code>running.output.read()</code></td><td>the bytes it has printed since the last read, or <code>#none</code></td></tr>
+<tr><td><code>running.exit_code()</code></td><td>waits for it to end, and gives its exit code</td></tr>
+<tr><td><code>running.stop()</code></td><td>asks it to end, and makes it after five seconds</td></tr>
+</tbody>
+</table>
 </section>
 
 <nav class="pager" aria-label="Pages">
-<a class="previous" href="/std/memory"><span>Previous</span>std.memory</a>
+<a class="previous" href="/std/network"><span>Previous</span>std.network</a>
 <a class="next" href="/std/set"><span>Next</span>std.set</a>
 </nav>

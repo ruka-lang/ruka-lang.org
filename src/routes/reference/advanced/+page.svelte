@@ -25,7 +25,7 @@
 <span class="ruka-hl-keyword">let</span> sum <span class="ruka-hl-operator">=</span> <span class="ruka-hl-function">checksum</span><span class="ruka-hl-punctuation">(</span>scratch<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="moving">Moving</h3>
 <p>A <code>move</code> parameter takes its argument over: the caller cannot use the variable afterwards. The call says <code>move</code>. A method takes its value over with <code>(move self)</code>.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`private std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">close</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">move</span> <span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-function">release</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">self</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">handle</span><span class="ruka-hl-punctuation">)</span>
@@ -179,9 +179,15 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 
     first_page<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">len</span><span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-operator">+</span> second_page<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">len</span><span class="ruka-hl-punctuation">()</span>
 <span class="ruka-hl-punctuation">}</span>`} />
-<p>One task runs at a time. Another task gets to run while the current one is waiting, at an <code>.await</code> or during something like reading a file.</p>
+<p>One task runs at a time. Another task gets to run while the current one is waiting: at an <code>.await</code>, in <code>std.time.sleep</code>, or while it waits for a connection, another program or a key. A new task starts the next time the task that started it waits.</p>
+<p>Reading and writing files does not let other tasks run yet.</p>
+<p>A task whose result can be an error must be used, like any result.</p>
+<CodeBlock html={`<span class="ruka-hl-comment">// error: this task can fail, and is not used</span>
+<span class="ruka-hl-error"><span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">save</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span></span>
+
+<span class="ruka-hl-keyword">let</span> _ <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">save</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span>`} />
 <h3 id="lifetime">Lifetime</h3>
-<p>A task belongs to the block that started it and cannot outlive it. A task that is still running when its block ends is cancelled: it stops where it was waiting, and its <code>defer</code>s run.</p>
+<p>A task belongs to the function that started it and cannot outlive it. A task that is still running when its function returns is cancelled: it stops where it was waiting, and its <code>defer</code>s run. The function returns once the task has stopped.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">warm_cache</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">let</span> first <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">0</span><span class="ruka-hl-punctuation">])</span>
     <span class="ruka-hl-keyword">let</span> second <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">[</span><span class="ruka-hl-number">1</span><span class="ruka-hl-punctuation">])</span>
@@ -190,14 +196,22 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
 
     <span class="ruka-hl-comment">// second is cancelled here if it has not finished</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<p>A task started in a loop keeps running after its turn of the loop.</p>
+<h3 id="cancelling">Cancelling</h3>
+<p><code>cancel()</code> stops a task before its function returns, and waits until it has stopped.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> loading <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">load</span><span class="ruka-hl-punctuation">(</span>path<span class="ruka-hl-punctuation">)</span>
+
+<span class="ruka-hl-keyword">if</span> <span class="ruka-hl-punctuation">(</span>changed_my_mind<span class="ruka-hl-punctuation">)</span> loading<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">cancel</span><span class="ruka-hl-punctuation">()</span>`} />
+<p>A cancelled task has no result, so awaiting one is a panic. <code>outcome()</code> waits like <code>.await</code> and gives an option: <code>#none</code> when the task was cancelled.</p>
+<CodeBlock html={`<span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>loading<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">outcome</span><span class="ruka-hl-punctuation">())</span> <span class="ruka-hl-punctuation">{</span>
+    <span class="ruka-hl-type">#some</span><span class="ruka-hl-punctuation">(</span>loaded<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">show</span><span class="ruka-hl-punctuation">(</span>loaded<span class="ruka-hl-punctuation">),</span>
+    <span class="ruka-hl-type">#none</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"cancelled"</span><span class="ruka-hl-punctuation">)</span>
+<span class="ruka-hl-punctuation">}</span>`} />
+<p>A cancelled task runs its <code>defer</code>s but not its <code>errdefer</code>s, since it returns no error.</p>
 <h3 id="waiting-for-several-tasks">Waiting for several tasks</h3>
 <p><code>$all</code> waits for every task and gives all the results.</p>
 <CodeBlock html={`<span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">fetch_all</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">(</span>urls<span class="ruka-hl-punctuation">:</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-operator">&amp;</span><span class="ruka-hl-punctuation">]</span><span class="ruka-hl-type">string</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-keyword">var</span> requests <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[]</span>
-
-    <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>url <span class="ruka-hl-keyword">in</span> urls<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
-        requests<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">push</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>url<span class="ruka-hl-punctuation">))</span>
-    <span class="ruka-hl-punctuation">}</span>
+    <span class="ruka-hl-keyword">let</span> requests <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">[</span><span class="ruka-hl-keyword">async</span> <span class="ruka-hl-function">fetch_page</span><span class="ruka-hl-punctuation">(</span>url<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>url <span class="ruka-hl-keyword">in</span> urls<span class="ruka-hl-punctuation">)]</span>
 
     <span class="ruka-hl-builtin">$all</span><span class="ruka-hl-punctuation">(</span>requests<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
@@ -216,11 +230,11 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-function">show</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p>With a record of tasks, <code>$first</code> gives a variant that says which one finished.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">let</span> incoming <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> socket<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">receive</span><span class="ruka-hl-punctuation">()</span>
-<span class="ruka-hl-keyword">let</span> typed <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> keyboard<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_key</span><span class="ruka-hl-punctuation">()</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">let</span> incoming <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> connection<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">()</span>
+<span class="ruka-hl-keyword">let</span> typed <span class="ruka-hl-operator">=</span> <span class="ruka-hl-keyword">async</span> terminal<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read_key</span><span class="ruka-hl-punctuation">()</span>
 
 <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span><span class="ruka-hl-builtin">$first</span><span class="ruka-hl-punctuation">({</span> <span class="ruka-hl-property">message</span> <span class="ruka-hl-operator">=</span> incoming<span class="ruka-hl-punctuation">,</span> <span class="ruka-hl-property">key</span> <span class="ruka-hl-operator">=</span> typed <span class="ruka-hl-punctuation">}))</span> <span class="ruka-hl-punctuation">{</span>
-    <span class="ruka-hl-type">#message</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">handle_message</span><span class="ruka-hl-punctuation">(</span>text<span class="ruka-hl-punctuation">),</span>
+    <span class="ruka-hl-type">#message</span><span class="ruka-hl-punctuation">(</span>bytes<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">handle_message</span><span class="ruka-hl-punctuation">(</span>bytes<span class="ruka-hl-punctuation">),</span>
     <span class="ruka-hl-type">#key</span><span class="ruka-hl-punctuation">(</span>pressed<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">handle_key</span><span class="ruka-hl-punctuation">(</span>pressed<span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
 <p><code>$timeout</code> waits for a task for a number of milliseconds, and gives <code>#none</code> if it takes longer.</p>
@@ -230,6 +244,7 @@ numbers<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">
     <span class="ruka-hl-type">#some</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-function">show</span><span class="ruka-hl-punctuation">(</span>page<span class="ruka-hl-punctuation">),</span>
     <span class="ruka-hl-type">#none</span> <span class="ruka-hl-operator">=&gt;</span> <span class="ruka-hl-builtin">$println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"timed out after five seconds"</span><span class="ruka-hl-punctuation">)</span>
 <span class="ruka-hl-punctuation">}</span>`} />
+<p>None of these cancels a task. One that was not first, or took too long, keeps running until it is cancelled or its function returns.</p>
 </section>
 <section id="the-prelude">
 <h2 id="the-prelude">The prelude</h2>

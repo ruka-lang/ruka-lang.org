@@ -34,7 +34,7 @@
 <h3 id="println"><code>println</code></h3>
 <p><code>stream.println(value)</code></p>
 <p>Prints a value to the stream, and ends the line.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">console</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">out</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">println</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"done"</span><span class="ruka-hl-punctuation">)</span>
@@ -43,7 +43,7 @@
 <h3 id="read_line"><code>read_line</code></h3>
 <p><code>source.read_line(): ?string</code></p>
 <p>The next line, without the line end that closes it. It is <code>#none</code> when there is nothing more to read.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">var</span> count <span class="ruka-hl-operator">=</span> <span class="ruka-hl-number">0</span>

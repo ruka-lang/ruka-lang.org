@@ -29,7 +29,7 @@
 <h3 id="read"><code>read</code></h3>
 <p><code>std.files.read(path: string): string!error</code></p>
 <p>The text of a file, which must be UTF-8.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">()</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">match</span> <span class="ruka-hl-punctuation">(</span>std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">read</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"notes.txt"</span><span class="ruka-hl-punctuation">))</span> <span class="ruka-hl-punctuation">{</span>
@@ -56,7 +56,7 @@
 <h3 id="list"><code>list</code></h3>
 <p><code>std.files.list(path: string): []entry!error</code></p>
 <p>What a folder holds, in order of name. What the folders inside it hold is not listed.</p>
-<CodeBlock html={`<span class="ruka-hl-keyword">const</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
+<CodeBlock html={`<span class="ruka-hl-keyword">private</span> std <span class="ruka-hl-operator">=</span> <span class="ruka-hl-builtin">$import</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"std"</span><span class="ruka-hl-punctuation">)</span>
 
 <span class="ruka-hl-keyword">const</span> <span class="ruka-hl-function">main</span> <span class="ruka-hl-operator">=</span> <span class="ruka-hl-punctuation">():</span> <span class="ruka-hl-operator">!</span><span class="ruka-hl-type">void</span> <span class="ruka-hl-punctuation">{</span>
     <span class="ruka-hl-keyword">for</span> <span class="ruka-hl-punctuation">(</span>entry <span class="ruka-hl-keyword">in</span> std<span class="ruka-hl-punctuation">.</span><span class="ruka-hl-property">files</span><span class="ruka-hl-punctuation">.</span><span class="ruka-hl-function">list</span><span class="ruka-hl-punctuation">(</span><span class="ruka-hl-string">"."</span><span class="ruka-hl-punctuation">)</span><span class="ruka-hl-operator">?</span><span class="ruka-hl-punctuation">)</span> <span class="ruka-hl-punctuation">{</span>
@@ -81,5 +81,5 @@
 
 <nav class="pager" aria-label="Pages">
 <a class="previous" href="/std/console"><span>Previous</span>std.console</a>
-<a class="next" href="/std/json"><span>Next</span>std.json</a>
+<a class="next" href="/std/http"><span>Next</span>std.http</a>
 </nav>

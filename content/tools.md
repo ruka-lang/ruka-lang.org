@@ -2,7 +2,7 @@
 
 Ruka is one tool, `ruka`. It checks, builds, and tests your code, manages packages, and installs new versions of itself. The editor plugins colour your code, show its errors as you type, and help you write it.
 
-This page describes version 0.6.0, which adds packages, finds more types for you, and writes arrays in brackets and tags with a `#`. [Coming from an older version](#coming-from-an-older-version) lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.
+This page describes version 0.7.0, which adds tasks, with `async` and `await`, and with them network connections, an HTTP client and server, other programs read as they run, and the terminal. [Coming from an older version](#coming-from-an-older-version) lists what to change in code you already have. It runs on macOS on Apple silicon, and on Linux on aarch64 and x86-64 with glibc 2.35 or newer, which is Debian 12, Ubuntu 22.04 and later.
 
 ## Installing
 
@@ -32,7 +32,7 @@ ruka version
 ```
 
 ```
-ruka 0.6.0
+ruka 0.7.0
 ```
 
 ### Another folder
@@ -55,8 +55,8 @@ Delete the `~/.ruka` folder, and take the `PATH` line out of your shell's start 
 | --- | --- |
 | `ruka self update` | installs the newest version and starts using it |
 | `ruka self install` | lists the versions you can install |
-| `ruka self install 0.6.0` | installs that version |
-| `ruka self use 0.6.0` | starts using a version that is installed |
+| `ruka self install 0.7.0` | installs that version |
+| `ruka self use 0.7.0` | starts using a version that is installed |
 | `ruka self list` | shows the versions that are installed |
 | `ruka self remove 0.6.0` | removes a version that is not in use |
 
@@ -67,13 +67,13 @@ Installing a version does not start using it, unless none is in use. `ruka self 
 A package says in its [package file](#the-package-file) which versions of Ruka build it. When the version in use is not one of them, `ruka` uses the newest installed one that is, with nothing for you to do. When none is installed, it says which to install:
 
 ```
-error: this package needs ruka 0.7.0 or newer, and this is 0.6.0
+error: this package needs ruka 0.8.0 or newer, and this is 0.7.0
   --> package.ruka:4:12
    |
- 4 |     ruka = #min("0.7.0")
+ 4 |     ruka = #min("0.8.0")
    |            ^^^^^^^^^^^^^
    |
-help: install it with `ruka self install 0.7.0`: ruka uses it for this package once it is there
+help: install it with `ruka self install 0.8.0`: ruka uses it for this package once it is there
 ```
 
 ### Where things are kept
@@ -82,6 +82,7 @@ help: install it with `ruka self install 0.7.0`: ruka uses it for this package o
 ~/.ruka/
     toolchains/
         0.6.0/
+        0.7.0/
     current
     default
 ```
@@ -195,7 +196,7 @@ error: nothing here is named tru
 A `test` sits in the same file as the code it checks.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const add = (a: int, b: int) {
     a + b
@@ -296,7 +297,7 @@ shapes/
 const package = {
     name = "shapes",
     version = "0.1.0",
-    ruka = #min("0.6.0")
+    ruka = #min("0.7.0")
 }
 
 const build = {
@@ -310,7 +311,7 @@ const build = {
 | --- | --- |
 | `name` | the name of the package, and of its program |
 | `version` | three numbers, such as `"0.1.0"` |
-| `ruka` | the versions of Ruka that build it: `#min("0.6.0")` for that one and any newer, or `#exact("0.6.0")` for only that one |
+| `ruka` | the versions of Ruka that build it: `#min("0.7.0")` for that one and any newer, or `#exact("0.7.0")` for only that one |
 
 `build` says how it is built. Leave out what you do not need, but have a `program` or a `library`.
 
@@ -347,7 +348,7 @@ const dependencies = [
 Import it by its name to use what its library declares.
 
 ```ruka
-const units = $import("units")
+private units = $import("units")
 
 const main = () {
     $println("{units.add(2, 3)}")
@@ -370,9 +371,8 @@ Give it a `library`, push it to a git repository with `package.ruka` at the top,
 
 ## What is not here yet
 
-0.6.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet:
+0.7.0 is an early release. The [reference](./reference.md) describes the whole language, and some of it is not built yet:
 
-- **Tasks,** which are `async` and `await`.
 - **Arrays of an interface type,** and any other value whose type is an interface. An interface can be the type of a `const` parameter.
 - **Methods the language uses.** Writing `format`, `eq`, `compare`, `iter`, `add` or `cast` for a type does not change how it prints, compares, loops, adds or converts in this version. `for` goes over arrays and ranges.
 - **The methods of floats,** such as `sqrt`, and some of those of strings and arrays, such as `split` and `map`.
@@ -381,14 +381,21 @@ Give it a `library`, push it to a git repository with `package.ruka` at the top,
 Using one of these gives an error, such as:
 
 ```
-error: async is not built yet
-  --> fetch.ruka:1:15
+error: the checker does not handle this yet
+  --> pipe.ruka:6:14
    |
- 1 | const fetch = async (): int {
-   |               ^^^^^^^^^^^^^^^
+ 6 |     $println(4 |> double)
+   |              ^^^^^^^^^^^
 ```
 
 ## Coming from an older version
+
+### To 0.7.0
+
+Nothing changes in how code is written. Two mistakes that were let through are now errors, and `ruka check` finds each place:
+
+- **A result that is dropped is an error wherever it is dropped,** also inside another value, as an array of results, and as the body of an `if` or a loop without braces. Handle it, or write `let _ =` to drop it on purpose.
+- **`errdefer` in a function that cannot return an error** is an error, since it could never run. Use `defer`, or take it out.
 
 ### To 0.6.0
 
@@ -479,23 +486,20 @@ Any editor that speaks the Language Server Protocol can use it by running `ruka 
 
 ### Neovim
 
-[ruka.nvim](https://github.com/ruka-lang/ruka.nvim) adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later and a C compiler.
+[ruka.nvim](https://github.com/ruka-lang/ruka.nvim) adds highlighting, indentation, and the language server. It needs Neovim 0.12 or later, `git` and a C compiler.
 
 With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
     "ruka-lang/ruka.nvim",
-    ft = "ruka",
-    build = function()
-        require("ruka").build()
-    end
+    ft = "ruka"
 }
 ```
 
-Opening a Ruka file starts the language server, through Neovim's built-in client, and shows inlay hints in the file. Completion comes from the server, so it works with a completion plugin such as [nvim-cmp](https://github.com/hrsh7th/nvim-cmp).
+The first Ruka file you open is highlighted after a moment, once the plugin has built what it needs.
 
-`:RukaBuild` builds the highlighting again after an update to the plugin.
+Opening a Ruka file starts the language server, through Neovim's built-in client, and shows inlay hints in the file. Completion comes from the server, so it works with a completion plugin such as [nvim-cmp](https://github.com/hrsh7th/nvim-cmp).
 
 To use a `ruka` that is not on your `PATH`, or to start no server:
 

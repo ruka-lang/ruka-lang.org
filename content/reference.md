@@ -397,8 +397,8 @@ let port = parse_port(text) catch (e) {
 Each file is a module. `$import` loads another file, and its declarations are reached through the name you give it. Destructuring brings chosen names in directly.
 
 ```ruka
-const math = $import("math.ruka")
-const { clamp, lerp } = $import("math.ruka")
+private math = $import("math.ruka")
+private { clamp, lerp } = $import("math.ruka")
 
 let half = math.lerp(0.0, 10.0, 0.5)
 ```
@@ -406,7 +406,7 @@ let half = math.lerp(0.0, 10.0, 0.5)
 The standard library is the package `std`.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const main = () {
     let text = std.files.read("notes.txt")?
@@ -487,7 +487,7 @@ Its starting value has to be known when the program is compiled, as a `const`'s 
 Another file can read the variable through an import, but cannot change it. To let other files change it, give them a function that does, like `visit` above. `private var` hides it from other files altogether.
 
 ```ruka
-const counter = $import("counter.ruka")
+private counter = $import("counter.ruka")
 
 let so_far = counter.hits
 
@@ -626,7 +626,7 @@ let braces = "\{not inserted\}"
 
 The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, and `\u{…}` for a character by its code.
 
-A string held by a `var` can grow: `append` adds text to its end, `push` adds a character, and `clear` empties it. `len()` counts bytes, and `runes()` gives the characters one at a time. `trim()` gives the string without the spaces, tabs, and line ends at its two ends.
+A string held by a `var` can grow: `append` adds text to its end, `push` adds a character, and `clear` empties it. `len()` counts bytes, and `runes()` gives the characters one at a time. `trim()` gives the string without the spaces, tabs, and line ends at its two ends. `bytes()` gives its bytes, as a `[&]u8`, and `to_text()` on an array of `u8` gives a string back, or `#none` when the bytes are not text.
 
 ```ruka
 let word = "héllo"
@@ -872,7 +872,7 @@ for (digit in digits) {
 Maps and sets come from the standard library. Looking up a key gives an option. Like a growable array, a map is copied when it is assigned.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 var ages = std.map(string, int).from({ ana = 31, bo = 27 })
 let ana = ages.get("ana") or 0
@@ -1188,7 +1188,7 @@ for (var score in scores) {
 `defer` runs an expression or a block when the surrounding block ends, however it ends. Several defers run last to first. `errdefer` runs only when the function is returning an error.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const save = (path: string, data: string): !void {
     let file = std.files.create(path)?
@@ -1490,7 +1490,7 @@ const length (self) = () {
 
 ```ruka
 // main.ruka
-const vector = $import("vector.ruka")
+private vector = $import("vector.ruka")
 
 const main = () {
     let v = vector.t.new(3.0, 4.0)
@@ -1720,7 +1720,7 @@ const name_of = (id: int): string!string {
 `?` after a result gives the value, or returns the error from the current function. On an option it returns `#none`.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const first_line = (path: string): !string {
     let text = std.files.open(path)?.read_all()?
@@ -1732,7 +1732,7 @@ const first_line = (path: string): !string {
 A function that uses `?` does not have to write its result type. It gives a result, and its last value is wrapped in `#ok`. When the `?` is on an option, it gives an option, wrapped in `#some`.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 // gives a !int
 const size_of = (path: string) {
@@ -1905,8 +1905,8 @@ const negated_double = (number: int) {
 `$import` gives the public declarations of another file, found relative to the file doing the importing.
 
 ```ruka
-const math = $import("math.ruka")
-const { clamp, lerp } = $import("math.ruka")
+private math = $import("math.ruka")
+private { clamp, lerp } = $import("math.ruka")
 ```
 
 A [file-scope variable](#file-scope-variables) is reached through the import's name. It cannot be taken out by destructuring, since the new name would be a copy that no longer follows the variable.
@@ -1938,14 +1938,14 @@ const dependencies = [
 Other packages are imported by name.
 
 ```ruka
-const std = $import("std")
-const geometry = $import("geometry")
+private std = $import("std")
+private geometry = $import("geometry")
 ```
 
 `main` returns nothing or a result. An error returned from `main` is printed and the program exits with code 1.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const main = (): !void {
     let text = std.files.read("notes.txt")?
@@ -1984,7 +1984,7 @@ const error = variant {
 ```
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const main = (): !void {
     let arguments = std.process.arguments()
@@ -2005,7 +2005,7 @@ A program that reaches the end of `main` exits with code 0.
 Reading lines until there are no more:
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const main = () {
     var count = 0
@@ -2066,7 +2066,7 @@ let sum = checksum(scratch)
 A `move` parameter takes its argument over: the caller cannot use the variable afterwards. The call says `move`. A method takes its value over with `(move self)`.
 
 ```ruka
-const std = $import("std")
+private std = $import("std")
 
 const close (move self) = () {
     release(self.handle)
@@ -2276,11 +2276,22 @@ const total_size = (a: string, b: string) {
 }
 ```
 
-One task runs at a time. Another task gets to run while the current one is waiting, at an `.await` or during something like reading a file.
+One task runs at a time. Another task gets to run while the current one is waiting: at an `.await`, in `std.time.sleep`, or while it waits for a connection, another program or a key. A new task starts the next time the task that started it waits.
+
+Reading and writing files does not let other tasks run yet.
+
+A task whose result can be an error must be used, like any result.
+
+```ruka
+// error: this task can fail, and is not used
+async save(page)
+
+let _ = async save(page)
+```
 
 #### Lifetime
 
-A task belongs to the block that started it and cannot outlive it. A task that is still running when its block ends is cancelled: it stops where it was waiting, and its `defer`s run.
+A task belongs to the function that started it and cannot outlive it. A task that is still running when its function returns is cancelled: it stops where it was waiting, and its `defer`s run. The function returns once the task has stopped.
 
 ```ruka
 const warm_cache = (urls: [&]string) {
@@ -2293,17 +2304,36 @@ const warm_cache = (urls: [&]string) {
 }
 ```
 
+A task started in a loop keeps running after its turn of the loop.
+
+#### Cancelling
+
+`cancel()` stops a task before its function returns, and waits until it has stopped.
+
+```ruka
+let loading = async load(path)
+
+if (changed_my_mind) loading.cancel()
+```
+
+A cancelled task has no result, so awaiting one is a panic. `outcome()` waits like `.await` and gives an option: `#none` when the task was cancelled.
+
+```ruka
+match (loading.outcome()) {
+    #some(loaded) => show(loaded),
+    #none => $println("cancelled")
+}
+```
+
+A cancelled task runs its `defer`s but not its `errdefer`s, since it returns no error.
+
 #### Waiting for several tasks
 
 `$all` waits for every task and gives all the results.
 
 ```ruka
 const fetch_all = (urls: [&]string) {
-    var requests = []
-
-    for (url in urls) {
-        requests.push(async fetch_page(url))
-    }
+    let requests = [async fetch_page(url) for (url in urls)]
 
     $all(requests)
 }
@@ -2334,11 +2364,11 @@ if (#ok(page) = $first([primary, mirror])) {
 With a record of tasks, `$first` gives a variant that says which one finished.
 
 ```ruka
-let incoming = async socket.receive()
-let typed = async keyboard.read_key()
+let incoming = async connection.read()
+let typed = async terminal.read_key()
 
 match ($first({ message = incoming, key = typed })) {
-    #message(text) => handle_message(text),
+    #message(bytes) => handle_message(bytes),
     #key(pressed) => handle_key(pressed)
 }
 ```
@@ -2353,6 +2383,8 @@ match ($timeout(request, 5000)) {
     #none => $println("timed out after five seconds")
 }
 ```
+
+None of these cancels a task. One that was not first, or took too long, keeps running until it is cancelled or its function returns.
 
 ### The prelude
 
